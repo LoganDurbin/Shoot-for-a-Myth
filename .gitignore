@@ -1,0 +1,22 @@
+# Wally packages (restored with `wally install`)
+/Packages/
+/ServerPackages/
+/DevPackages/
+
+# Rojo / editor artifacts
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+*.rbxm
+*.rbxmx
+
+# Selene generated standard library
+roblox.yml
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,35 @@
+{
+	"name": "Collector_Game",
+	"tree": {
+		"$className": "DataModel",
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"Shared": {
+				"$path": "src/shared"
+			},
+			"Packages": {
+				"$path": { "optional": "Packages" }
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"$path": "src/server",
+			"ServerPackages": {
+				"$path": { "optional": "ServerPackages" }
+			},
+			"Vendor": {
+				"$className": "Folder",
+				"ProfileStore": {
+					"$path": "vendor/ProfileStore/ProfileStore.luau"
+				}
+			}
+		},
+		"StarterPlayer": {
+			"$className": "StarterPlayer",
+			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
+				"$path": "src/client"
+			}
+		}
+	}
+}
