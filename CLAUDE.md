@@ -44,12 +44,35 @@ selene src           # lint
 - `src/server/Util/RateLimiter.luau` — per-player token bucket.
 - `src/server/Config/DataTemplate.luau` — default saved-data shape.
 - `src/shared/Remotes.luau` — client lookup of remotes.
+- `src/server/Services/ShotService.luau` — shooting stance (shoot zone → placed on the starting spot with walking, jumping and turning off, not anchored, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
+- `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
+- `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`), never by path.
+- `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
+- `src/server/Util/WeightedRandom.luau` — picks from odds entries.
+- `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
+- `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
+- `src/client/ShotController.luau` — follows the server's stance, input (Input Action System: hold E / gamepad X to shoot, Q / gamepad B to leave; SHOOT button on touch only), shot flow.
+- `src/client/ShotCamera.luau` — stance camera 65° around from behind the shooter toward their right (tuned with Logan); follows the ball during a shot.
+- `src/client/BallFlight.luau` — local ball flight for a result the server already decided (make, rim-out, airball), with a placeholder trail.
+- `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
+- `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
+- `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's looped stance routine and its shot. While an animation id is empty, Studio playtests fall back to the KeyframeSequence in `ReplicatedStorage.DevAnimations` (live games play nothing).
+- `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled between both hands in stance, timed from the stance animation; shared ball builder (ball 1.5 studs).
+
+## Map (built in Studio, not in Rojo)
+
+`Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
+- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
+- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25), attribute `RimRadius` 1.4, sized for the 1.5-stud ball), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
+- `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
+- `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
+- Animations are published (ids in `Config/ShotStyles`); the rig and unpublished copies were removed. To edit one, import it into the Clip Editor by id. In Studio playtests a KeyframeSequence in `ReplicatedStorage.DevAnimations` overrides the published id, for previewing; delete the preview copy once its animation is published.
 
 ## Decisions
 
 - **Persistence:** ProfileStore, vendored at a pinned upstream commit (see `vendor/ProfileStore/SOURCE.md`). The public Wally index has only third-party forks, none from the author.
 - **Data keys:** store `PlayerData_v1` (`PlayerData_v1_Studio` when running in Studio, so tests never touch live data), key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
-- **Version control:** local git only for now (no remote configured). Revisit when Logan decides.
+- **Version control:** GitHub `LoganDurbin/Shoot-for-a-Myth` (`origin`). `main` is pushed; feature work goes on `feature/*` branches.
 - **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is on; Studio playtests save to the `PlayerData_v1_Studio` store.
 - **Testing note:** `execute_luau` gets its own copy of each required ModuleScript, separate from the running game's. To test a service from it, start a separate copy (e.g. `DataService.Start()`) rather than reading the live one.
 
@@ -60,10 +83,10 @@ selene src           # lint
 - **Eggs** are a separate purchase with in-game cash only, hatching passively on a timer that grows with tier.
 - **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
 - **Plots:** 6 per server.
-- **Theme:** moving away from brainrot; original collectible characters, theme undecided.
+- **Theme:** mythical creatures (title: Shoot for a Myth). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
+- **Miss payout** is zero at the first spot, so deliberate misses can't be farmed.
 
 ## Open questions
 
-- Character theme and the unit roster.
-- GitHub remote: waiting for Logan to create an empty private repository (or install `gh`).
+- Final unit roster, art, and the original myths.
 - Whether to enable Workspace `AuthorityMode = Server` (Server Authority).

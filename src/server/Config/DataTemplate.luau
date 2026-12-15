@@ -4,17 +4,39 @@
 --
 -- Rules (from ProfileStore): only strings, numbers, booleans and plain tables.
 -- No Instances, no Vector3/Color3/CFrame, no functions, no mixed or gapped arrays.
---
--- The fields below are placeholders until the core loop is decided.
+
+export type OwnedUnit = {
+	Id: string, -- key into shared Config/Units
+	Mutation: string, -- key into shared Config/Mutations
+	ObtainedAt: number, -- os.time()
+}
 
 export type Data = {
-	Currency: number,
-	Inventory: { [string]: number },
+	Cash: number,
+	-- Keyed by a per-player unit uid (string), so entries can be removed
+	-- without leaving gaps in an array.
+	Units: { [string]: OwnedUnit },
+	NextUnitUid: number,
+	Stats: {
+		SeriesStarted: number,
+		Shots: number,
+		Makes: number,
+		CashOuts: number,
+		BestSpot: number, -- furthest spot index made
+	},
 }
 
 local DataTemplate: Data = {
-	Currency = 0,
-	Inventory = {},
+	Cash = 0,
+	Units = {},
+	NextUnitUid = 1,
+	Stats = {
+		SeriesStarted = 0,
+		Shots = 0,
+		Makes = 0,
+		CashOuts = 0,
+		BestSpot = 0,
+	},
 }
 
 return DataTemplate

@@ -1,0 +1,92 @@
+# Collector_Game
+
+A basketball-shooting collector/grinder for Roblox: make shots to roll collectible units, place them on plots for income. Logan is lead scripter. The game design lives in `docs/DESIGN.md`; keep it current when design decisions change.
+
+## Ground rules
+
+- **The repo is the source of truth for scripts.** Edit Luau here and let Rojo sync it into Studio. Never create or edit scripts through Studio MCP tools.
+- **Studio MCP is for inspection and non-script content only:** inspecting the place, playtesting, reading output, and building parts/models.
+- **Server-authoritative everything.** The client sends requests; the server validates and decides. Never trust client values for currency, ownership, rewards, prices or odds.
+- **All saved-data changes go through `DataService.Mutate(player, fn)`.** The mutator must not yield. It runs on a copy, which is committed only if the mutator finishes without erroring or yielding.
+- **Robux rewards are granted only in `MarketplaceService.ProcessReceipt`**, never from a RemoteEvent.
+- **Every client-to-server remote is created via `Net.HandleEvent` / `Net.HandleFunction`** with a per-player rate limit. Handlers validate the type and range of every argument.
+- **Paid random items** (eggs/rolls bought with Robux, or with Robux-bought currency) require a per-player `PolicyService` check (`ArePaidRandomItemsRestricted`) enforced on the server, and visible % odds before purchase.
+- Small, reviewable changes. A new git branch per feature worth isolating. Commit when a piece works.
+- Playtest after changes and read the output for errors before claiming something works.
+- Ask before deleting or restructuring anything, or making large Studio changes.
+- Keep `wally.toml` valid. Tone for project work: formal and professional.
+
+## Toolchain
+
+Pinned in `rokit.toml` (run `rokit install`): Rojo 7.6.1, Wally 0.3.2, StyLua 2.5.2, Selene 0.31.0.
+
+```
+wally install        # restore packages (none yet)
+rojo serve           # live sync into Studio (Rojo plugin must be connected)
+rojo build -o build.rbxl
+stylua src           # format
+selene src           # lint
+```
+
+## Layout
+
+| Repo path | Studio location |
+|---|---|
+| `src/server` | `ServerScriptService` |
+| `src/client` | `StarterPlayer.StarterPlayerScripts` |
+| `src/shared` | `ReplicatedStorage.Shared` |
+| `vendor/ProfileStore/ProfileStore.luau` | `ServerScriptService.Vendor.ProfileStore` |
+| `Packages` / `ServerPackages` (Wally, git-ignored) | `ReplicatedStorage.Packages` / `ServerScriptService.ServerPackages` |
+
+- `src/server/Main.server.luau` — server entry; starts services.
+- `src/server/Services/DataService.luau` — ProfileStore sessions, `Mutate`, `GetSnapshot`, `OnChanged`.
+- `src/server/Services/Net.luau` — creates remotes under `ReplicatedStorage.Remotes`, with rate limiting.
+- `src/server/Util/RateLimiter.luau` — per-player token bucket.
+- `src/server/Config/DataTemplate.luau` — default saved-data shape.
+- `src/shared/Remotes.luau` — client lookup of remotes.
+- `src/server/Services/ShotService.luau` — shooting stance (shoot zone → placed on the starting spot with walking, jumping and turning off, not anchored, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
+- `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
+- `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`), never by path.
+- `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
+- `src/server/Util/WeightedRandom.luau` — picks from odds entries.
+- `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
+- `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
+- `src/client/ShotController.luau` — follows the server's stance, input (Input Action System: hold E / gamepad X to shoot, Q / gamepad B to leave; SHOOT button on touch only), shot flow.
+- `src/client/ShotCamera.luau` — over-the-shoulder stance camera; follows the ball during a shot.
+- `src/client/BallFlight.luau` — local ball flight for a result the server already decided (make, rim-out, airball), with a placeholder trail.
+- `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
+- `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
+- `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's looped stance routine and its shot. While an animation id is empty, Studio playtests fall back to the KeyframeSequence in `ReplicatedStorage.DevAnimations` (live games play nothing).
+- `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled in stance, timed from the stance animation; shared ball builder.
+
+## Map (built in Studio, not in Rojo)
+
+`Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
+- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
+- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
+- `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
+- `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
+- `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES` + `ReplicatedStorage.DevAnimations`: the unpublished `JumpShot` and `StanceDribble` KeyframeSequences; remove after publishing.
+
+## Decisions
+
+- **Persistence:** ProfileStore, vendored at a pinned upstream commit (see `vendor/ProfileStore/SOURCE.md`). The public Wally index has only third-party forks, none from the author.
+- **Data keys:** store `PlayerData_v1` (`PlayerData_v1_Studio` when running in Studio, so tests never touch live data), key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
+- **Version control:** GitHub `LoganDurbin/Shoot-for-a-Myth` (`origin`). `main` is pushed; feature work goes on `feature/*` branches.
+- **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is on; Studio playtests save to the `PlayerData_v1_Studio` store.
+- **Testing note:** `execute_luau` gets its own copy of each required ModuleScript, separate from the running game's. To test a service from it, start a separate copy (e.g. `DataService.Start()`) rather than reading the live one.
+
+## Design decisions (2026-12-14)
+
+- **Cash-out** rolls a unit directly (rarity, then mutation). No egg in the shot loop.
+- **A miss** ends the series and pays a small cash amount that grows with distance, always clearly worth less than cashing out.
+- **Eggs** are a separate purchase with in-game cash only, hatching passively on a timer that grows with tier.
+- **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
+- **Plots:** 6 per server.
+- **Theme:** mythical creatures (title: Shoot for a Myth). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
+- **Miss payout** is zero at the first spot, so deliberate misses can't be farmed.
+
+## Open questions
+
+- Final unit roster, art, and the original myths.
+- Whether to enable Workspace `AuthorityMode = Server` (Server Authority).

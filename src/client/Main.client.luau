@@ -2,6 +2,6 @@
 -- Client entry point. The client only renders state and sends requests;
 -- the server validates every request and decides the outcome.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ShotController = require(script.Parent.ShotController)
 
-local _remotes = ReplicatedStorage:WaitForChild("Remotes")
+ShotController.Start()

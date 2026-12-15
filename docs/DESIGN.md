@@ -1,6 +1,6 @@
 # Game Design (working draft)
 
-Working title: TBD. Theme: original collectible characters (not brainrot memes); theme not yet chosen.
+Title: **Shoot for a Myth**. Theme: mythical creatures. Well-known myths fill the lower tiers; myths with grander lore sit higher; original myths created for the game fill gaps and the top tiers.
 Numbers marked *tune* are placeholders to balance during playtesting.
 
 ## Core loop
@@ -9,15 +9,37 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 2. **After a make, choose:**
    - **Cash out:** roll a unit directly, using the odds for the current spot.
    - **Step back:** move to the next spot (harder shot, better odds).
-3. **After a miss:** the series ends and the pending roll is lost. The player gets a small cash payout that grows with distance, always worth clearly less than cashing out at that spot (*tune*).
+3. **After a miss:** the series ends and the pending roll is lost. The player gets a small cash payout that grows with distance, always worth clearly less than cashing out at that spot (*tune*). A miss from the first spot (Free Throw) pays nothing, so deliberately missing can't be farmed with an autoclicker.
 4. **Place units on a plot** to earn income, and claim it at the plot's collect pad.
 5. **Spend cash** on upgrades and eggs, and push further next series.
 
 ## Shot meter
 
-- Zones: **green** (near-certain make), **yellow** (chance), **red/grey** (miss).
-- The server starts each shot, chooses meter speed and green-zone position (slightly randomised per shot), and judges the release from its own arrival time, adjusted by the player's measured ping. The client only animates and sends "release".
+- Zones: **green** (near-certain make), **grey** (coin flip, 50%), **red** (certain miss).
+- Look (2K style): a curved meter beside the player that fills upward while the shot is held; release stops the fill. Clear, separately coloured sections.
+- Input: in shooting stance a text prompt shows "Press E" (gamepad: X). Hold to start the shot animation and meter; release to shoot. Touch devices get a SHOOT button only while in stance.
+- Animations: the default jump shot for everyone. Later, special shot animations sold for Robux, plus some free but hard to obtain (e.g. index or rebirth rewards).
+- The server starts each shot, chooses the green-zone position (randomised per shot), and judges the release. The client reports how long it held on its own meter; the server credits that only within (measured ping + 0.1 s frame slack, capped at 0.35 s) of its own measurement, so lag isn't punished and timing can't be rewound further than the connection explains.
+- Playtest measurement: using ping alone left releases ~55 ms late (frame scheduling isn't in `GetNetworkPing`); with the bounded client report, honest releases land within ~20 ms.
 - The client never reports a result, a distance, or a reward.
+
+## Shooting flow (planned)
+
+1. **Shoot zone.** The player steps onto the shoot zone pad in the lobby. The server teleports them to their selected starting spot and puts them into shooting stance.
+2. **Starting spot.** Chosen in a settings/loadout menu that lists every spot the player has unlocked (Starting Spot upgrade, stages reached). The server validates the choice.
+3. **Shot camera.** In stance the camera switches to an offset over-the-shoulder angle that frames the player, the hoop, the "Hold E / X" prompt and the shot meter.
+4. **Ball flight.** On release the server's result decides make or miss. The client plays a ball flight to match: a clean make, a rim-in or a miss off the rim, backboard or air ball. The camera follows the ball through its flight and wherever it lands, then returns to the player when the sequence ends.
+5. **Step back** moves the player to the next spot in the court (or the next section beyond it) with the same camera flow. Cashing out or missing returns them to the lobby, or lets them shoot again.
+
+Multiple players shoot at the same hoop. Player-to-player collision should be off in the shooting area, and each client shows its own ball flight; other players see a simpler version.
+
+## Map
+
+- **Hub:** a pathway runs away from the court. The court teleporter (shoot zone) is at the court end; three plots line each side of the path; the misc area (shop, upgrades, eggs, ball wheel, leaderboards) is at the far end. Players spawn mid-path.
+- **Shooting area:** a long rectangular prism with an open top: floor, two side walls and a back wall behind the hoop. It extends away from the hoop, and nothing is built past its far end, so sections can keep being added.
+- **Sections:** the court is section 1. Each further section starts at the same kind of divider line across the floor. Every section is a new environment (stage) with its own spots and either a stat bonus for reaching it or a special item/shop. Section 2 is built as an empty shell to show the pattern.
+- **Plots:** see Plots below.
+- **Scenery (later):** decorative pieces around the hub and court, and a background scene or boundary wall around the whole map so the baseplate edge isn't visible.
 
 ## Spots, stages and environments
 
@@ -29,7 +51,8 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 ## Units
 
 - Each cash-out makes two rolls: **rarity** (shaped by spot and Roll Luck), then **mutation** (shaped by Mutation Luck).
-- Rarity tiers: Common → … → Secret (list TBD). Mutations: None → Gold → Diamond → Rainbow → … (list TBD).
+- Rarity tiers (draft): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret. Mutations (draft): None, Gold, Diamond, Rainbow.
+- Roster (draft, in `src/shared/Config/Units.luau`): folklore creatures such as Pixie and Gnome at Common, rising through Griffin and Minotaur, Phoenix and Kraken, to Fenrir and Jormungandr at Mythic. Secret holds original myths (first: the Hoopwyrm).
 - Odds are always shown as percentages, including any active boosts.
 - Sell unwanted units for cash. Fusing duplicates for a mutation chance is a later candidate.
 
@@ -46,6 +69,7 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 - Units placed on a plot accrue income: `rarity base × mutation multiplier × global multipliers` (upgrades, gamepasses, boosts, rebirths).
 - Income is computed from seconds since the last claim and capped at an offline limit (upgradeable). No per-tick server loop.
 - Claim at the plot's collect pad.
+- Layout: unit slots line the plot's inner walls (14 on the ground floor). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
 ## Upgrades (bought with in-game cash, saved)
 
@@ -54,13 +78,27 @@ Each shot upgrade changes a different part of the shot:
 | Upgrade | Visible effect | Effect on the shot (decided by the server) |
 |---|---|---|
 | Green Zone | Wider green band | Larger near-certain window |
-| Bigger Rim | Larger hoop | Higher make chance in the yellow zone |
-| Smaller Ball | Smaller ball | The edge of red becomes yellow |
+| Bigger Rim | Larger hoop | Higher make chance in the grey zone |
+| Smaller Ball | Smaller ball | The edge of red becomes grey |
 | Starting Spot | Start further back | Unlocks later starting spots |
 
 Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Plot Slots, Offline Cap, Egg Slots.
 
-**Equippable balls** are collectible items with small stats (size, luck, income), from the shop, index rewards or rebirths.
+## Cosmetics and styles (planned)
+
+Each style type is separate, owned per player, and equipped in the loadout menu:
+
+| Style | What it changes | Sources |
+|---|---|---|
+| **Shot style** | The shooting animation and the routine while waiting in stance (default: a two-hand free-throw dribble) | Default jumper for everyone; special styles sold for Robux; some free but hard to obtain (index, rebirth, events) |
+| **Dribble style** | The dribble animation while moving with the ball | Same sources as shot styles |
+| **Ball** | The basketball's look; special balls may carry small stats (size, luck, income) | Rolled on a separate **ball wheel**; some from shop, index or rebirth rewards |
+| **Shot trail** | A trail behind the ball in flight | Shop, Robux, rewards |
+| **Shot explosion** | An effect when a shot goes in (like Rocket League goal explosions) | Shop, Robux, rewards |
+
+- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style.
+- **Ball wheel:** a separate spin for balls. If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
+- Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
 ## Retention (later milestones)
 
@@ -85,8 +123,10 @@ Rules:
 
 ## Build order
 
-1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory.
-2. Plots: assignment, placing units, income and claiming.
-3. Upgrades, eggs, and the cash economy.
-4. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
-5. Retention: index, rebirth, events, leaderboards, stages beyond the court.
+1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
+2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
+3. Plots: assignment, placing units, income and claiming.
+4. Upgrades, eggs, starting-spot menu, and the cash economy.
+5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
+6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
+7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.
