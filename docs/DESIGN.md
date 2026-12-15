@@ -23,6 +23,23 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 - Playtest measurement: using ping alone left releases ~55 ms late (frame scheduling isn't in `GetNetworkPing`); with the bounded client report, honest releases land within ~20 ms.
 - The client never reports a result, a distance, or a reward.
 
+## Shooting flow (planned)
+
+1. **Shoot zone.** The player steps onto the shoot zone pad in the lobby. The server teleports them to their selected starting spot and puts them into shooting stance.
+2. **Starting spot.** Chosen in a settings/loadout menu that lists every spot the player has unlocked (Starting Spot upgrade, stages reached). The server validates the choice.
+3. **Shot camera.** In stance the camera switches to an offset over-the-shoulder angle that frames the player, the hoop, the "Hold E / X" prompt and the shot meter.
+4. **Ball flight.** On release the server's result decides make or miss. The client plays a ball flight to match: a clean make, a rim-in or a miss off the rim, backboard or air ball. The camera follows the ball through its flight and wherever it lands, then returns to the player when the sequence ends.
+5. **Step back** moves the player to the next spot in the court (or the next section beyond it) with the same camera flow. Cashing out or missing returns them to the lobby, or lets them shoot again.
+
+Multiple players shoot at the same hoop. Player-to-player collision should be off in the shooting area, and each client shows its own ball flight; other players see a simpler version.
+
+## Map
+
+- **Lobby / spawn** sits behind the hoop end of the court, with the shoot zone pad and the path to the plots.
+- **Shooting area:** a long rectangular prism with an open top: floor, two side walls and a back wall behind the hoop. It extends away from the hoop, and nothing is built past its far end, so sections can keep being added.
+- **Sections:** the court is section 1. Each further section starts at the same kind of divider line across the floor. Every section is a new environment (stage) with its own spots and either a stat bonus for reaching it or a special item/shop. Section 2 is built as an empty shell to show the pattern.
+- **Plot area:** six plots beside the lobby, each with unit slots, a collect pad and an owner sign.
+
 ## Spots, stages and environments
 
 - The series moves through spots, starting on the court and continuing past it into new environments (stages). Further spots have smaller green zones and better rarity odds.
@@ -65,7 +82,21 @@ Each shot upgrade changes a different part of the shot:
 
 Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Plot Slots, Offline Cap, Egg Slots.
 
-**Equippable balls** are collectible items with small stats (size, luck, income), from the shop, index rewards or rebirths.
+## Cosmetics and styles (planned)
+
+Each style type is separate, owned per player, and equipped in the loadout menu:
+
+| Style | What it changes | Sources |
+|---|---|---|
+| **Shot style** | The shooting animation | Default jumper for everyone; special styles sold for Robux; some free but hard to obtain (index, rebirth, events) |
+| **Dribble style** | The dribble animation while moving with the ball | Same sources as shot styles |
+| **Ball** | The basketball's look; special balls may carry small stats (size, luck, income) | Rolled on a separate **ball wheel**; some from shop, index or rebirth rewards |
+| **Shot trail** | A trail behind the ball in flight | Shop, Robux, rewards |
+| **Shot explosion** | An effect when a shot goes in (like Rocket League goal explosions) | Shop, Robux, rewards |
+
+- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style.
+- **Ball wheel:** a separate spin for balls. If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
+- Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
 ## Retention (later milestones)
 
@@ -90,8 +121,10 @@ Rules:
 
 ## Build order
 
-1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory.
-2. Plots: assignment, placing units, income and claiming.
-3. Upgrades, eggs, and the cash economy.
-4. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
-5. Retention: index, rebirth, events, leaderboards, stages beyond the court.
+1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
+2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera, published jump-shot animation.
+3. Plots: assignment, placing units, income and claiming.
+4. Upgrades, eggs, starting-spot menu, and the cash economy.
+5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
+6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
+7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

@@ -54,6 +54,15 @@ selene src           # lint
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
 - `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's animation (default style has no animation id yet).
 
+## Map (built in Studio, not in Rojo)
+
+`Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
+- `Lobby`: `Plaza`, `Spawn` (z −45), `ShootZone` (attribute `Zone="Shoot"`).
+- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
+- `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
+- `Plots.Plot1..6` (`PlotIndex`): `Base`, `Slots.Slot1..10`, `CollectPad`, `OwnerSign`, `Home`.
+- `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES`: the unpublished JumpShot KeyframeSequence; remove after publishing.
+
 ## Decisions
 
 - **Persistence:** ProfileStore, vendored at a pinned upstream commit (see `vendor/ProfileStore/SOURCE.md`). The public Wally index has only third-party forks, none from the author.
