@@ -247,6 +247,26 @@ Spots.List = {
 	},
 } :: { SpotInfo }
 
+-- Stage odds rules (*tune*), applied by Odds.rarity on top of each spot's
+-- weights, so every stage, including future ones, follows them:
+-- - Each stage past the first raises the HighTiers weights by
+--   STAGE_HIGH_TIER_STEP (stage 2 x1.15, stage 3 x1.3, ...).
+-- - Every TIER_DROP_STAGES stages the lowest remaining tier leaves the pool:
+--   Common from stage 4, Uncommon from stage 7, and so on.
+Spots.STAGE_HIGH_TIER_STEP = 0.15
+Spots.TIER_DROP_STAGES = 3
+Spots.HighTiers = { Legendary = true, Mythic = true, Secret = true } :: { [Rarities.RarityId]: boolean }
+
+-- Multiplier on the HighTiers weights at a stage.
+function Spots.HighTierMultiplier(stage: number): number
+	return 1 + Spots.STAGE_HIGH_TIER_STEP * (stage - 1)
+end
+
+-- How many of the lowest tiers (in Rarities.Order) are out of the pool at a stage.
+function Spots.DroppedTiers(stage: number): number
+	return (stage - 1) // Spots.TIER_DROP_STAGES
+end
+
 export type StageInfo = {
 	Name: string,
 	-- Permanent Roll Luck added the first time a series steps into this stage.
