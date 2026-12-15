@@ -87,7 +87,7 @@ selene src           # lint
 
 ## Unit art
 
-`ServerStorage.UnitModels.<unit Id>` (a Model) is used for a placed unit when present; otherwise a placeholder block. Convention: the pivot is at the model's feet and it faces along the pivot's LookVector. Build at any size: the server scales it to fit the spot. Mutation visuals for real art are not done yet (the placeholder has a mutation-coloured cap).
+`ServerStorage.UnitModels.<unit Id>` (a Model) is used for a placed unit when present; otherwise a placeholder block. Convention: the pivot is at the model's feet and it faces along the pivot's LookVector. Build at any size: the server scales it to fit the spot. All 24 units have a part-built model (saved in the place, not the repo). `src/server/Util/MutationLook.luau` restyles a placed copy for its mutation (Gold metal, Diamond glass, Rainbow colour bands by height, plus sparkles and a light); parts named `Eye`, `Pupil`, `Glint` or `LightSource` are left alone. The placeholder block (with a mutation-coloured cap) remains for any unit without a model.
 
 ## Map (built in Studio, not in Rojo)
 

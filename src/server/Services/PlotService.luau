@@ -14,6 +14,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local MutationLook = require(ServerScriptService.Util.MutationLook)
 local PlotMap = require(ServerScriptService.Util.PlotMap)
 
 local Shared = ReplicatedStorage.Shared
@@ -148,7 +149,11 @@ end
 
 local function buildUnitModel(plot: Plot, slot: BasePart, unit: { Id: string, Mutation: string }): Model
 	local info = Units.ById[unit.Id]
-	local model = artModel(unit.Id) or placeholderModel(unit)
+	local art = artModel(unit.Id)
+	if art then
+		MutationLook.Apply(art, unit.Mutation)
+	end
+	local model = art or placeholderModel(unit)
 	model.Name = "PlacedUnit"
 	model:PivotTo(CFrame.new())
 	fitToSpot(model, Rarities.Info[info.Rarity].DisplayScale)
