@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 
 export type State = {
 	Levels: Upgrades.Levels,
@@ -293,5 +294,7 @@ end
 function UpgradeUI.Close()
 	gui.Enabled = false
 end
+
+Panels.Register(gui, "Enabled", UpgradeUI.Close)
 
 return UpgradeUI

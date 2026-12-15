@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local Odds = require(ReplicatedStorage.Shared.Odds)
@@ -382,5 +383,7 @@ end
 function ShopUI.IsStale(): boolean
 	return state == nil or workspace:GetServerTimeNow() >= state.EndsAt
 end
+
+Panels.Register(panel, "Visible")
 
 return ShopUI

@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Perks = require(ReplicatedStorage.Shared.Perks)
 
@@ -334,5 +335,7 @@ function StoreUI.SetState(newState: State)
 		tick()
 	end
 end
+
+Panels.Register(panel, "Visible")
 
 return StoreUI

@@ -13,6 +13,7 @@ local PerkState = {}
 
 local state: Perks.State = {}
 local listeners: { (rarityLuck: number, mutationLuck: number) -> () } = {}
+local changeListeners: { () -> () } = {}
 local lastRarity, lastMutation = 1, 1
 local expiryTimer: thread? = nil
 
@@ -72,6 +73,12 @@ function PerkState.OnLuckChanged(listener: (rarityLuck: number, mutationLuck: nu
 	task.spawn(listener, PerkState.Luck())
 end
 
+-- Calls `listener()` whenever the passes or boosts change (and once now).
+function PerkState.OnChanged(listener: () -> ())
+	table.insert(changeListeners, listener)
+	task.spawn(listener)
+end
+
 function PerkState.Start()
 	local function applyUpgrades(payload: any)
 		if type(payload) == "table" and type(payload.Levels) == "table" then
@@ -84,6 +91,9 @@ function PerkState.Start()
 			state = { Upgrades = state.Upgrades, Robux = { Passes = payload.Passes, Boosts = payload.Boosts } }
 			notify()
 			scheduleExpiry()
+			for _, listener in changeListeners do
+				task.spawn(listener)
+			end
 		end
 	end
 	Remotes.Event("Upgrades_Update").OnClientEvent:Connect(applyUpgrades)

@@ -10,6 +10,7 @@ local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 
 export type Choice = { Uid: string, Id: string, Mutation: string }
 
@@ -199,5 +200,7 @@ end
 function PlotUI.IsOpen(): boolean
 	return gui.Enabled
 end
+
+Panels.Register(gui, "Enabled", PlotUI.Close)
 
 return PlotUI
