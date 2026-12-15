@@ -14,13 +14,14 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
 local Incubator = require(ServerScriptService.Util.Incubator)
+local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
 local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 
 local Shared = ReplicatedStorage.Shared
 local Eggs = require(Shared.Config.Eggs)
 local Odds = require(Shared.Odds)
-local Upgrades = require(Shared.Config.Upgrades)
+local Perks = require(Shared.Perks)
 
 type Data = DataService.Data
 
@@ -42,7 +43,7 @@ local function payload(data: Data): { [string]: any }
 	end)
 	return {
 		Eggs = eggs,
-		Slots = Upgrades.EggSlots(data.Upgrades),
+		Slots = Perks.EggSlots(data),
 		Cash = data.Cash,
 	}
 end
@@ -54,6 +55,10 @@ local function buy(player: Player, eggId: unknown)
 	local egg = Eggs.ById[eggId]
 	local reason: string? = nil
 	local ok = DataService.Mutate(player, function(data)
+		if not PaidRandomPolicy.MayBuyRandomWithCash(player, data.Robux.BoughtCurrency) then
+			reason = "Restricted"
+			return
+		end
 		if not Incubator.HasRoom(data) then
 			reason = "IncubatorFull"
 			return
@@ -89,7 +94,7 @@ local function hatch(player: Player, uid: unknown)
 	end
 
 	-- Roll outside the mutator; the mutator re-checks the egg is still there.
-	local rollLuck, mutationLuck = Upgrades.Luck(data.Upgrades)
+	local rollLuck, mutationLuck = Perks.Luck(data, os.time())
 	local rolled = UnitRoll.Roll(rng, Odds.egg(egg, rollLuck), mutationLuck)
 	local reason: string? = nil
 	local unitUid: string? = nil

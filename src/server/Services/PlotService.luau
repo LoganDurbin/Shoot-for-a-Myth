@@ -19,6 +19,8 @@ local PlotMap = require(ServerScriptService.Util.PlotMap)
 local Shared = ReplicatedStorage.Shared
 local Income = require(Shared.Income)
 local Mutations = require(Shared.Config.Mutations)
+local Monetization = require(Shared.Config.Monetization)
+local Perks = require(Shared.Perks)
 local Rarities = require(Shared.Config.Rarities)
 local Units = require(Shared.Config.Units)
 
@@ -334,12 +336,16 @@ local function getInventory(player: Player)
 	return if data then inventoryPayload(data) else nil
 end
 
-local function collect(player: Player)
+-- Moves pending income into cash. `quiet` (Auto-Collect) skips the pad
+-- cooldown and the toast.
+local function collect(player: Player, quiet: boolean?)
 	local now = os.clock()
-	if now - (lastCollect[player] or 0) < COLLECT_COOLDOWN then
-		return
+	if not quiet then
+		if now - (lastCollect[player] or 0) < COLLECT_COOLDOWN then
+			return
+		end
+		lastCollect[player] = now
 	end
-	lastCollect[player] = now
 	local amount = 0
 	DataService.Mutate(player, function(data)
 		local pending = Income.Pending(data, os.time())
@@ -351,8 +357,21 @@ local function collect(player: Player)
 		data.IncomeBanked = pending - amount
 		data.IncomeSince = os.time()
 	end)
-	if amount > 0 then
+	if amount > 0 and not quiet then
 		collected:FireClient(player, amount)
+	end
+end
+
+-- Auto-Collect pass: income goes to cash every AUTO_COLLECT_SECONDS.
+local function autoCollectLoop()
+	while true do
+		task.wait(Monetization.AUTO_COLLECT_SECONDS)
+		for _, player in Players:GetPlayers() do
+			local data = DataService.GetSnapshot(player)
+			if data and Perks.HasPass(data, "AutoCollect") then
+				collect(player, true)
+			end
+		end
 	end
 end
 
@@ -397,6 +416,7 @@ local function refreshPads()
 end
 
 function PlotService.Start()
+	task.spawn(autoCollectLoop)
 	plots = PlotMap.All()
 	for _, plot in plots do
 		setUpPlot(plot)

@@ -29,6 +29,7 @@ local Odds = require(ReplicatedStorage.Shared.Odds)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Perks = require(ReplicatedStorage.Shared.Perks)
 
 type Shot = {
 	Id: number,
@@ -59,17 +60,17 @@ local inStance: { [Player]: boolean } = {}
 local entering: { [Player]: boolean } = {}
 local nextShotId = 0
 
-local function upgradeLevels(player: Player): Upgrades.Levels?
-	local data = DataService.GetSnapshot(player)
-	return if data then data.Upgrades else nil
+-- Upgrades, passes and boosts (shared Perks); defaults if data isn't loaded.
+local function perkState(player: Player): Perks.State
+	return DataService.GetSnapshot(player) or {}
 end
 
 local function modifiersFor(player: Player): ShotRules.Modifiers
-	return Upgrades.ShotModifiers(upgradeLevels(player))
+	return Perks.ShotModifiers(perkState(player), os.time())
 end
 
 local function luckFor(player: Player): (number, number)
-	return Upgrades.Luck(upgradeLevels(player))
+	return Perks.Luck(perkState(player), os.time())
 end
 
 -- The starting spot the player picked, within what Starting Spot unlocks.

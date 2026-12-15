@@ -1,0 +1,69 @@
+--!strict
+-- What a player's upgrades, gamepasses and active boosts add up to. Shared,
+-- so the server decides with the same numbers the menus show. `now` is
+-- os.time() on the server, workspace:GetServerTimeNow() on a client.
+
+local Config = script.Parent.Config
+local Monetization = require(Config.Monetization)
+local ShotRules = require(script.Parent.ShotRules)
+local Upgrades = require(Config.Upgrades)
+
+export type BoostWindow = { Start: number, End: number }
+
+export type RobuxState = {
+	Passes: { [string]: boolean },
+	Boosts: { [string]: BoostWindow },
+}
+
+export type State = {
+	Upgrades: Upgrades.Levels?,
+	Robux: RobuxState?,
+}
+
+local Perks = {}
+
+function Perks.HasPass(state: State, key: Monetization.PassKey): boolean
+	return state.Robux ~= nil and state.Robux.Passes[key] == true
+end
+
+-- The boost's window, or nil if it was never bought.
+function Perks.Boost(state: State, key: Monetization.BoostKey): BoostWindow?
+	return if state.Robux then state.Robux.Boosts[key] else nil
+end
+
+function Perks.BoostActive(state: State, key: Monetization.BoostKey, now: number): boolean
+	local window = Perks.Boost(state, key)
+	return window ~= nil and now >= window.Start and now < window.End
+end
+
+-- (rarity luck, mutation luck): Roll and Mutation Luck upgrades, with the
+-- Luck boost doubling rarity luck while active.
+function Perks.Luck(state: State, now: number): (number, number)
+	local rarity, mutation = Upgrades.Luck(state.Upgrades)
+	if Perks.BoostActive(state, "Luck", now) then
+		rarity *= Monetization.BOOST_LUCK_MULTIPLIER
+	end
+	return rarity, mutation
+end
+
+function Perks.ShotModifiers(state: State, now: number): ShotRules.Modifiers
+	local modifiers = Upgrades.ShotModifiers(state.Upgrades)
+	if Perks.BoostActive(state, "Green", now) then
+		modifiers.GreenWidthMultiplier *= Monetization.BOOST_GREEN_MULTIPLIER
+	end
+	return modifiers
+end
+
+function Perks.EggSlots(state: State): number
+	local extra = if Perks.HasPass(state, "VIP") then Monetization.VIP_EGG_SLOTS else 0
+	return Upgrades.EggSlots(state.Upgrades) + extra
+end
+
+-- The steady income multiplier: the Income upgrade and the 2x Income pass.
+-- The Income boost is time-limited and handled by Income.Pending.
+function Perks.IncomeMultiplier(state: State): number
+	local pass = if Perks.HasPass(state, "DoubleIncome") then Monetization.PASS_INCOME_MULTIPLIER else 1
+	return Upgrades.IncomeMultiplier(state.Upgrades) * pass
+end
+
+return Perks
