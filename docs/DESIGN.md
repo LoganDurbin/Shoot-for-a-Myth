@@ -62,6 +62,10 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Each egg tier has its own odds and a hatch timer that grows with tier (*tune*).
 - Hatching runs on server timestamps (`hatchesAt`), so it continues while offline.
 - The number of eggs hatching at once is limited (upgradeable, *tune*).
+- *(built)* Tiers (draft, `Config/Eggs`): Basic $1,000 / 1 min (Common–Legendary), Golden $15,000 / 5 min (Uncommon–Mythic), Mythic $250,000 / 20 min (Rare–Secret).
+- A bought egg goes straight into the incubator (2 slots, +1 per Egg Slots level up to 6). Once its timer ends the player presses Hatch; the unit is rolled then (rarity with Roll Luck, then mutation with Mutation Luck), exactly like a cash-out.
+- The panel shows every tier's odds as percentages, including the player's Roll Luck, before purchase.
+- Eggs cost in-game cash only, so they are not paid random items. If cash is ever sold for Robux, eggs need the PolicyService check.
 
 ## Plots
 
@@ -87,7 +91,7 @@ Each shot upgrade changes a different part of the shot:
 | Smaller Ball | Smaller ball | The edge of red becomes grey |
 | Starting Spot | Start further back | Unlocks later starting spots |
 
-Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap *(built)*; Plot Slots and Egg Slots come with extra floors and eggs.
+Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap, Egg Slots *(built)*; Plot Slots comes with extra floors.
 
 - Bought at the Upgrades stall in the hub. Each has levels with a cost growing per level and its effect shown before buying (draft numbers in `Config/Upgrades`, *tune*).
 - Starting Spot: each level unlocks the next spot as a start, but only after the player has made a shot from it. The panel lets the player pick any unlocked start, including closer ones.
@@ -137,7 +141,7 @@ Rules:
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
 2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
-4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades and the starting-spot menu done; eggs and selling next)*
+4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu and eggs done; selling units next)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
 6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

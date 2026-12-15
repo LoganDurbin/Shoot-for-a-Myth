@@ -18,6 +18,7 @@ export type UpgradeId =
 	| "MutationLuck"
 	| "IncomeMultiplier"
 	| "OfflineCap"
+	| "EggSlots"
 
 export type UpgradeInfo = {
 	Id: UpgradeId,
@@ -48,6 +49,7 @@ local MUTATION_LUCK_PER_LEVEL = 0.08
 local INCOME_PER_LEVEL = 0.1
 local OFFLINE_CAP_BASE_HOURS = 2
 local OFFLINE_CAP_PER_LEVEL_HOURS = 1
+local EGG_SLOTS_BASE = 2
 
 Upgrades.List = {
 	{
@@ -138,6 +140,17 @@ Upgrades.List = {
 			return `{OFFLINE_CAP_BASE_HOURS + OFFLINE_CAP_PER_LEVEL_HOURS * level} hours`
 		end,
 	},
+	{
+		Id = "EggSlots",
+		Name = "Egg Slots",
+		Description = "Hatch more eggs at once.",
+		MaxLevel = 4,
+		BaseCost = 5000,
+		CostGrowth = 2.5,
+		Format = function(level)
+			return `{EGG_SLOTS_BASE + level} eggs at once`
+		end,
+	},
 } :: { UpgradeInfo }
 
 Upgrades.ById = {} :: { [string]: UpgradeInfo }
@@ -195,6 +208,11 @@ end
 
 function Upgrades.IncomeCapSeconds(levels: Levels?): number
 	return (OFFLINE_CAP_BASE_HOURS + OFFLINE_CAP_PER_LEVEL_HOURS * Upgrades.Level(levels, "OfflineCap")) * 3600
+end
+
+-- How many eggs may incubate at once.
+function Upgrades.EggSlots(levels: Levels?): number
+	return EGG_SLOTS_BASE + Upgrades.Level(levels, "EggSlots")
 end
 
 -- The furthest spot index a player may start from.

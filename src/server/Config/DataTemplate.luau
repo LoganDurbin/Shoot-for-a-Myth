@@ -11,6 +11,12 @@ export type OwnedUnit = {
 	ObtainedAt: number, -- os.time()
 }
 
+export type IncubatingEgg = {
+	EggId: string, -- key into shared Config/Eggs
+	BoughtAt: number, -- os.time()
+	HatchesAt: number, -- os.time() when it may be hatched
+}
+
 export type Data = {
 	Cash: number,
 	-- Keyed by a per-player unit uid (string), so entries can be removed
@@ -26,6 +32,10 @@ export type Data = {
 	-- ticks on the server. See shared Income.
 	IncomeBanked: number,
 	IncomeSince: number,
+	-- Eggs in the incubator, keyed by a per-player egg uid. At most
+	-- Upgrades.EggSlots at once; the unit is rolled when hatched.
+	Eggs: { [string]: IncubatingEgg },
+	NextEggUid: number,
 	-- Upgrade id (shared Config/Upgrades) to level bought.
 	Upgrades: { [string]: number },
 	-- Spot index a series starts from; at most Upgrades.MaxStartSpot.
@@ -36,6 +46,7 @@ export type Data = {
 		Makes: number,
 		CashOuts: number,
 		BestSpot: number, -- furthest spot index made
+		EggsHatched: number,
 	},
 }
 
@@ -46,6 +57,8 @@ local DataTemplate: Data = {
 	Placed = {},
 	IncomeBanked = 0,
 	IncomeSince = 0,
+	Eggs = {},
+	NextEggUid = 1,
 	Upgrades = {},
 	StartSpot = 1,
 	Stats = {
@@ -54,6 +67,7 @@ local DataTemplate: Data = {
 		Makes = 0,
 		CashOuts = 0,
 		BestSpot = 0,
+		EggsHatched = 0,
 	},
 }
 

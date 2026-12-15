@@ -4,17 +4,16 @@
 -- (ShotService for the shot and luck, shared Income for plot income) through
 -- shared Config/Upgrades, so the server and the panel use the same numbers.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 
 local Shared = ReplicatedStorage.Shared
 local Income = require(Shared.Income)
-local MapTags = require(Shared.MapTags)
 local Spots = require(Shared.Config.Spots)
 local Upgrades = require(Shared.Config.Upgrades)
 
@@ -98,28 +97,12 @@ local function get(player: Player)
 	return if data then payload(data) else nil
 end
 
-local function setUpStall()
-	for _, part in CollectionService:GetTagged(MapTags.Stall) do
-		if part:IsA("BasePart") and part:GetAttribute("StallId") == STALL_ID then
-			local prompt = Instance.new("ProximityPrompt")
-			prompt.Name = "StallPrompt"
-			prompt.ActionText = "Open"
-			prompt.ObjectText = "Upgrades"
-			prompt.HoldDuration = 0
-			prompt.MaxActivationDistance = 12
-			prompt.RequiresLineOfSight = false
-			prompt:SetAttribute("StallId", STALL_ID)
-			prompt.Parent = part
-		end
-	end
-end
-
 function UpgradeService.Start()
 	update = Net.ServerToClient("Upgrades_Update")
 	Net.HandleFunction("Upgrade_Buy", REMOTE_LIMIT, buy)
 	Net.HandleFunction("Upgrade_SetStartSpot", REMOTE_LIMIT, setStartSpot)
 	Net.HandleFunction("Upgrades_Get", REMOTE_LIMIT, get)
-	setUpStall()
+	StallPrompt.Create(STALL_ID, "Upgrades")
 
 	DataService.OnChanged(function(player, data)
 		if player.Parent == Players then

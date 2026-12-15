@@ -23,13 +23,12 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local CourtMap = require(ServerScriptService.Util.CourtMap)
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
-local WeightedRandom = require(ServerScriptService.Util.WeightedRandom)
+local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
-local Units = require(ReplicatedStorage.Shared.Config.Units)
 
 type Shot = {
 	Id: number,
@@ -297,18 +296,12 @@ end
 local function cashOut(player: Player, series: Series)
 	local spot = Spots.List[series.SpotIndex]
 	local rollLuck, mutationLuck = luckFor(player)
-	local rarity = WeightedRandom.pick(rng, Odds.rarity(spot, rollLuck))
-	local pool = Units.ByRarity[rarity]
-	local unit = pool[rng:NextInteger(1, #pool)]
-	local mutation = WeightedRandom.pick(rng, Odds.mutation(mutationLuck))
+	local rolled = UnitRoll.Roll(rng, Odds.rarity(spot, rollLuck), mutationLuck)
 
 	local uid: string? = nil
 	local ok = DataService.Mutate(player, function(data)
-		local newUid = tostring(data.NextUnitUid)
-		data.NextUnitUid += 1
-		data.Units[newUid] = { Id = unit.Id, Mutation = mutation, ObtainedAt = os.time() }
 		data.Stats.CashOuts += 1
-		uid = newUid
+		uid = UnitRoll.Add(data, rolled)
 	end)
 	if not ok then
 		-- Keep the decision open so the player can retry.
@@ -320,7 +313,7 @@ local function cashOut(player: Player, series: Series)
 	return {
 		Ok = true,
 		Choice = "CashOut",
-		Unit = { Uid = uid, Id = unit.Id, Rarity = rarity, Mutation = mutation },
+		Unit = { Uid = uid, Id = rolled.Id, Rarity = rolled.Rarity, Mutation = rolled.Mutation },
 	}
 end
 

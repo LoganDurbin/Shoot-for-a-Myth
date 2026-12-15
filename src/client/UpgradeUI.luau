@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local FitPanel = require(script.Parent.FitPanel)
 
 export type State = {
 	Levels: Upgrades.Levels,
@@ -72,6 +73,7 @@ local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
 panel.Size = UDim2.fromOffset(520, 470)
+FitPanel.Attach(panel, Vector2.new(520, 470))
 panel.BackgroundColor3 = COLORS.Panel
 panel.BackgroundTransparency = 0.05
 panel.Parent = gui
