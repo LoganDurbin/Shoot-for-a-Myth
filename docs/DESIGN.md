@@ -141,9 +141,9 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 
 | Type | Candidates |
 |---|---|
-| Gamepasses | 2× Income, VIP (extra plot slots, chat tag), Auto-Collect, Lucky Shooter |
-| Developer products | Cash packs, 15-minute boosts (income, luck, green zone), Second Chance (continue after a miss), starter pack |
-| Direct purchase | A rotating shop of specific units or balls at fixed prices |
+| Gamepasses | 2× Income, VIP (extra incubator slot, chat tag), Auto-Collect, Lucky Shooter (+25% Roll Luck) *(built)* |
+| Developer products | Cash packs, 15-minute boosts (income, luck, green zone), Second Chance *(built: a saved token; after a miss past the starting spot, 10 s to continue from the same spot, once per series, cash-out odds shown)*, starter pack |
+| Direct purchase | *(built)* Featured Beasts: one specific Epic, Legendary and Mythic a day (no mutation) at fixed prices, the same for everyone; the non-random alternative for restricted players |
 
 Rules:
 - All Robux rewards are granted only in `MarketplaceService.ProcessReceipt`, idempotently, with processed receipt IDs stored in the profile.

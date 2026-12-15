@@ -44,13 +44,16 @@ function Perks.BoostActive(state: State, key: Monetization.BoostKey, now: number
 end
 
 -- (rarity luck, mutation luck): Roll and Mutation Luck upgrades, with the
--- Luck boost doubling rarity luck while active, rebirths and stages reached
+-- Lucky Shooter pass raising and the Luck boost doubling rarity luck, rebirths and stages reached
 -- raising rarity luck and Index mutation sets raising mutation luck.
 function Perks.Luck(state: State, now: number): (number, number)
 	local rarity, mutation = Upgrades.Luck(state.Upgrades)
 	rarity *= Rebirth.LuckMultiplier(state.Rebirths)
 	rarity *= Spots.StageLuckMultiplier(state.StageReached)
 	mutation *= Index.MutationLuckMultiplier(state.Index)
+	if Perks.HasPass(state, "LuckyShooter") then
+		rarity *= Monetization.PASS_LUCK_MULTIPLIER
+	end
 	if Perks.BoostActive(state, "Luck", now) then
 		rarity *= Monetization.BOOST_LUCK_MULTIPLIER
 	end

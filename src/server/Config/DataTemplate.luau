@@ -82,6 +82,11 @@ export type Data = {
 		BoughtCurrency: boolean,
 		Passes: { [string]: boolean },
 		Boosts: { [string]: { Start: number, End: number } },
+		-- Second Chances bought and not yet used.
+		SecondChances: number,
+		-- Featured product key to the beast it was offered for when its
+		-- prompt opened, so a late receipt grants what the player saw.
+		FeaturedPending: { [string]: string },
 	},
 	-- The Index (shared Index): "<unitId>:<mutation>" to true for every unit
 	-- and mutation ever obtained, kept when units are sold.
@@ -123,6 +128,8 @@ local DataTemplate: Data = {
 		BoughtCurrency = false,
 		Passes = {},
 		Boosts = {},
+		SecondChances = 0,
+		FeaturedPending = {},
 	},
 	Index = {},
 	Rebirths = 0,
