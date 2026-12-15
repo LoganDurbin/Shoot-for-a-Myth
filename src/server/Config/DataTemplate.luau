@@ -40,6 +40,9 @@ export type Data = {
 	Upgrades: { [string]: number },
 	-- Spot index a series starts from; at most Upgrades.MaxStartSpot.
 	StartSpot: number,
+	-- Rebirths done (shared Config/Rebirth). Each resets cash and upgrades
+	-- for a permanent income and luck bonus.
+	Rebirths: number,
 	-- Cosmetics (shared Config/Cosmetics). Defaults are owned without being
 	-- listed. Equipped: category ("Ball", "Trail", "Explosion") to item id.
 	Cosmetics: {
@@ -106,6 +109,7 @@ local DataTemplate: Data = {
 		Boosts = {},
 	},
 	Index = {},
+	Rebirths = 0,
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,

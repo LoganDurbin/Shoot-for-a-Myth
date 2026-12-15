@@ -1,6 +1,7 @@
 --!strict
--- The local player's upgrade levels, passes, boosts and Index, as the server
--- last sent them (Upgrades_Update, Store_Update, Index_Update), for menus that show numbers
+-- The local player's upgrade levels, rebirths, passes, boosts and Index, as
+-- the server last sent them (Upgrades_Update, Store_Update, Index_Update),
+-- for menus that show numbers
 -- that depend on them (shared Perks). OnLuckChanged also fires when a boost
 -- starts or runs out, so shown odds always match what the server will use.
 
@@ -82,17 +83,16 @@ end
 function PerkState.Start()
 	local function applyUpgrades(payload: any)
 		if type(payload) == "table" and type(payload.Levels) == "table" then
-			state = { Upgrades = payload.Levels, Robux = state.Robux, Index = state.Index }
+			state = table.clone(state)
+			state.Upgrades = payload.Levels
+			state.Rebirths = if type(payload.Rebirths) == "number" then payload.Rebirths else 0
 			notify()
 		end
 	end
 	local function applyStore(payload: any)
 		if type(payload) == "table" and type(payload.Passes) == "table" and type(payload.Boosts) == "table" then
-			state = {
-				Upgrades = state.Upgrades,
-				Robux = { Passes = payload.Passes, Boosts = payload.Boosts },
-				Index = state.Index,
-			}
+			state = table.clone(state)
+			state.Robux = { Passes = payload.Passes, Boosts = payload.Boosts }
 			notify()
 			scheduleExpiry()
 			for _, listener in changeListeners do
@@ -102,7 +102,8 @@ function PerkState.Start()
 	end
 	local function applyIndex(payload: any)
 		if type(payload) == "table" and type(payload.Found) == "table" then
-			state = { Upgrades = state.Upgrades, Robux = state.Robux, Index = payload.Found }
+			state = table.clone(state)
+			state.Index = payload.Found
 			notify()
 		end
 	end

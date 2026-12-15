@@ -1,5 +1,8 @@
 --!strict
--- Upgrades bought with in-game cash, and the starting-spot choice. Opened
+-- Upgrades bought with in-game cash, the starting-spot choice and Rebirth
+-- (shared Config/Rebirth: cash, uncollected income, upgrades and the
+-- starting spot reset for a permanent bonus; units, the Index, cosmetics,
+-- eggs and Robux items are kept). Opened
 -- from the Upgrades stall in the hub. Effects are read where they apply
 -- (ShotService for the shot and luck, shared Income for plot income) through
 -- shared Config/Upgrades, so the server and the panel use the same numbers.
@@ -10,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local RebirthReset = require(ServerScriptService.Util.RebirthReset)
 local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 
 local Shared = ReplicatedStorage.Shared
@@ -35,6 +39,7 @@ local function payload(data: Data): { [string]: any }
 		StartSpot = data.StartSpot,
 		BestSpot = data.Stats.BestSpot,
 		Cash = data.Cash,
+		Rebirths = data.Rebirths,
 	}
 end
 
@@ -92,6 +97,23 @@ local function setStartSpot(player: Player, index: unknown)
 	return { Ok = ok }
 end
 
+local function rebirth(player: Player, expected: unknown)
+	if type(expected) ~= "number" or expected ~= math.floor(expected) or expected < 0 then
+		return { Ok = false, Reason = "BadRequest" }
+	end
+	if player:GetAttribute("ShotStance") then
+		return { Ok = false, Reason = "InStance" }
+	end
+	local reason: string? = nil
+	local ok = DataService.Mutate(player, function(data)
+		reason = RebirthReset.Apply(data, expected :: number, os.time())
+	end)
+	if reason then
+		return { Ok = false, Reason = reason }
+	end
+	return { Ok = ok }
+end
+
 local function get(player: Player)
 	local data = DataService.GetSnapshot(player)
 	return if data then payload(data) else nil
@@ -102,6 +124,7 @@ function UpgradeService.Start()
 	Net.HandleFunction("Upgrade_Buy", REMOTE_LIMIT, buy)
 	Net.HandleFunction("Upgrade_SetStartSpot", REMOTE_LIMIT, setStartSpot)
 	Net.HandleFunction("Upgrades_Get", REMOTE_LIMIT, get)
+	Net.HandleFunction("Rebirth", { Capacity = 2, RefillPerSecond = 0.2 }, rebirth)
 	StallPrompt.Create(STALL_ID, "Upgrades")
 
 	DataService.OnChanged(function(player, data)

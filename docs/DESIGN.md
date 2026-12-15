@@ -130,7 +130,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 ## Retention (later milestones)
 
 - **Index:** *(built)* every unit in every mutation ever obtained (96 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).
-- **Rebirth:** reset cash and upgrades for a permanent multiplier and a cosmetic unlock.
+- **Rebirth:** *(built)* from the Upgrades panel, for $1M, then ×3 each time (*tune*). Resets cash, uncollected plot income, upgrades and the starting spot; keeps beasts and their placements, the Index, cosmetics, eggs and Robux items. Each rebirth permanently adds +50% plot income and +10% Roll Luck (*tune*); the first unlocks the Reborn trail. A second click confirms.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
 - **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.
 - **Daily goals:** daily bonus, playtime rewards, simple quests.
