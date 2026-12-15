@@ -66,6 +66,14 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - A bought egg goes straight into the incubator (2 slots, +1 per Egg Slots level up to 6). Once its timer ends the player presses Hatch; the unit is rolled then (rarity with Roll Luck, then mutation with Mutation Luck), exactly like a cash-out.
 - The panel shows every tier's odds as percentages, including the player's Roll Luck, before purchase.
 - Eggs cost in-game cash only, so they are not paid random items. If cash is ever sold for Robux, eggs need the PolicyService check.
+- *(built)* Shop-only eggs appear in the rotating shop, not at the Eggs stall: Crystal $60,000 / 10 min (Rare–Secret), Celestial $600,000 / 30 min (Epic–Secret).
+
+## Rotating shop *(built)*
+
+- The Shop stall sells a rotation of 4 items that changes every 15 minutes, the same in every server (worked out from the clock, so nothing is stored or synced). A countdown shows when the next set arrives.
+- The pool is every Shop cosmetic and every shop-only egg. Rarer items are drawn less often (weights per rarity, *tune*): over many rotations, Sparks and Street appear in about 69% of rotations, Rainbow Trail in 13%, the Crystal Egg in 28% and the Celestial Egg in 6% (about once every 4 hours).
+- Cosmetics are owned once. Each shop egg can be bought up to 3 times per player per rotation, and only with room in the incubator. Egg cards show % odds (with Roll Luck) before purchase.
+- Everything is bought with in-game cash.
 
 ## Plots
 
@@ -101,7 +109,7 @@ Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap, Egg Sl
 
 ## Cosmetics and styles
 
-*(built: balls, trails, explosions, the Loadout, a cash Shop and the Ball Wheel; shots are drawn for every player with the shooter's cosmetics. Shot styles beyond the default, dribble styles and the basketball tool wait on animations.)*
+*(built: balls, trails, explosions, the Loadout, the rotating Shop and the Ball Wheel; shots are drawn for every player with the shooter's cosmetics. Shot styles beyond the default, dribble styles and the basketball tool wait on animations.)*
 
 Each style type is separate, owned per player, and equipped in the loadout menu:
 

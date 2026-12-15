@@ -13,6 +13,7 @@ local ShotService = require(ServerScriptService.Services.ShotService)
 local CosmeticService = require(ServerScriptService.Services.CosmeticService)
 local EggService = require(ServerScriptService.Services.EggService)
 local InventoryService = require(ServerScriptService.Services.InventoryService)
+local ShopService = require(ServerScriptService.Services.ShopService)
 local UpgradeService = require(ServerScriptService.Services.UpgradeService)
 
 -- Listeners and remotes first, then DataService starts loading players.
@@ -24,4 +25,5 @@ UpgradeService.Start()
 EggService.Start()
 CosmeticService.Start()
 InventoryService.Start()
+ShopService.Start()
 DataService.Start()

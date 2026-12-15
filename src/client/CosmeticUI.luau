@@ -1,7 +1,7 @@
 --!strict
 -- Cosmetic panels: the Loadout (HUD button; equip owned balls, trails and
--- explosions), the Shop (Shop stall; buy with cash) and the Ball Wheel
--- (BallWheel stall; % odds shown before spinning). Placeholder visuals;
+-- explosions) and the Ball Wheel (BallWheel stall; % odds shown before
+-- spinning). The rotating shop is ShopUI. Placeholder visuals;
 -- every button sends a request the server validates.
 
 local Players = game:GetService("Players")
@@ -20,7 +20,6 @@ export type State = {
 
 export type Handlers = {
 	Equip: (id: string) -> (),
-	Buy: (id: string) -> (),
 	Spin: () -> (),
 }
 
@@ -40,7 +39,6 @@ local COLORS = {
 }
 local PANEL_SIZE = Vector2.new(560, 440)
 local SOURCE_TEXT = { Shop = "Shop", Wheel = "Ball Wheel", Default = "" }
-local CATEGORY_SINGULAR = { Ball = "Ball", Trail = "Trail", Explosion = "Explosion" }
 
 local CosmeticUI = {}
 
@@ -333,45 +331,6 @@ loadoutButton.Activated:Connect(function()
 end)
 
 --------------------------------------------------------------------------
--- Shop
-
-local shop = makePanel("Shop", "Shop")
-local shopGrid = grid(shop.Body, 0)
-
-local function renderShop()
-	if state == nil then
-		return
-	end
-	shop.Cash.Text = formatCash(state.Cash)
-	clear(shopGrid)
-	local order = 0
-	for _, item in Cosmetics.List do
-		if item.Source ~= "Shop" then
-			continue
-		end
-		order += 1
-		local _, status, action = card(item, order, shopGrid)
-		local price = item.Price :: number
-		status.Text = CATEGORY_SINGULAR[item.Category] -- the name's colour shows the rarity
-		if owns(item) then
-			action.Text = "Owned"
-			action.BackgroundColor3 = COLORS.Disabled
-			action.AutoButtonColor = false
-		else
-			local affordable = state.Cash >= price
-			action.Text = formatCash(price)
-			action.BackgroundColor3 = if affordable then COLORS.Action else COLORS.Disabled
-			action.AutoButtonColor = affordable
-			action.Activated:Connect(function()
-				if handlers then
-					handlers.Buy(item.Id)
-				end
-			end)
-		end
-	end
-end
-
---------------------------------------------------------------------------
 -- Ball wheel
 
 local wheel = makePanel("BallWheel", "Ball Wheel")
@@ -519,9 +478,6 @@ local function render()
 	if loadout.Frame.Visible then
 		renderLoadout()
 	end
-	if shop.Frame.Visible then
-		renderShop()
-	end
 	if wheel.Frame.Visible then
 		renderWheel()
 	end
@@ -535,11 +491,6 @@ end
 function CosmeticUI.SetState(newState: State)
 	state = newState
 	render()
-end
-
-function CosmeticUI.OpenShop()
-	shop.Frame.Visible = true
-	renderShop()
 end
 
 function CosmeticUI.OpenWheel()

@@ -1,7 +1,6 @@
 --!strict
 -- The local player's side of cosmetics: keeps the server's cosmetic state,
--- opens the Shop and Ball Wheel at their stalls, and sends equip, buy and
--- spin requests.
+-- opens the Ball Wheel at its stall, and sends equip and spin requests.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -33,18 +32,11 @@ end
 
 function CosmeticController.Start()
 	local equipRemote = Remotes.Function("Cosmetic_Equip")
-	local buyRemote = Remotes.Function("Cosmetic_Buy")
 	local spinRemote = Remotes.Function("Wheel_Spin")
 
 	CosmeticUI.Mount({
 		Equip = function(id)
 			report(equipRemote:InvokeServer(id))
-		end,
-		Buy = function(id)
-			if report(buyRemote:InvokeServer(id)) then
-				local item = Cosmetics.ById[id]
-				ShotUI.Toast(`Bought {item.Name}! Equip it in your Loadout.`, Rarities.Info[item.Rarity].Color)
-			end
 		end,
 		Spin = function()
 			local result = spinRemote:InvokeServer()
@@ -78,9 +70,7 @@ function CosmeticController.Start()
 			return
 		end
 		local stall = prompt:GetAttribute("StallId")
-		if stall == "Shop" then
-			CosmeticUI.OpenShop()
-		elseif stall == "BallWheel" then
+		if stall == "BallWheel" then
 			CosmeticUI.OpenWheel()
 		end
 	end)

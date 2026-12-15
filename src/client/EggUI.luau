@@ -218,11 +218,11 @@ for index = 1, MAX_SLOTS_SHOWN do
 	slotViews[index] = { Frame = frame, Name = name, Timer = timer, Hatch = hatch }
 end
 
-for order, egg in Eggs.List do
+for order, egg in Eggs.StallList do
 	local card = Instance.new("Frame")
 	card.Name = egg.Id
 	card.LayoutOrder = order
-	card.Size = UDim2.new(1 / #Eggs.List, -7, 1, 0)
+	card.Size = UDim2.new(1 / #Eggs.StallList, -7, 1, 0)
 	card.BackgroundColor3 = COLORS.Card
 	card.Parent = cards
 	corner(card)
@@ -275,7 +275,7 @@ for order, egg in Eggs.List do
 end
 
 local function renderOdds()
-	for _, egg in Eggs.List do
+	for _, egg in Eggs.StallList do
 		local view = cardViews[egg.Id]
 		for _, child in view.Odds:GetChildren() do
 			if child:IsA("TextLabel") then
@@ -340,7 +340,7 @@ local function render()
 		end
 	end
 
-	for _, egg in Eggs.List do
+	for _, egg in Eggs.StallList do
 		local view = cardViews[egg.Id]
 		local canBuy = not full and current.Cash >= egg.Price
 		view.Buy.Text = if full then "Incubator full" else formatCash(egg.Price)

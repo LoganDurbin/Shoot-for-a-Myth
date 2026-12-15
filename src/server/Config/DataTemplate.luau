@@ -46,6 +46,12 @@ export type Data = {
 		Owned: { [string]: boolean },
 		Equipped: { [string]: string },
 	},
+	-- Eggs bought in the current shop rotation (shared ShopRotation), to
+	-- enforce EGG_LIMIT. Reset when Rotation is not the current one.
+	ShopPurchases: {
+		Rotation: number,
+		Counts: { [string]: number },
+	},
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -71,6 +77,10 @@ local DataTemplate: Data = {
 	Cosmetics = {
 		Owned = {},
 		Equipped = {},
+	},
+	ShopPurchases = {
+		Rotation = 0,
+		Counts = {},
 	},
 	Stats = {
 		SeriesStarted = 0,

@@ -1,6 +1,6 @@
 --!strict
--- Cosmetics: owning and equipping balls, trails and explosions, the cash
--- shop at the Shop stall, and the ball wheel at the BallWheel stall.
+-- Cosmetics: owning and equipping balls, trails and explosions, and the
+-- ball wheel at the BallWheel stall. Shop cosmetics are sold by ShopService.
 -- Equipped items are copied to player attributes (Cosmetics.AttributeName)
 -- so every client draws each player's shots with them.
 
@@ -73,31 +73,6 @@ local function equip(player: Player, id: unknown)
 	return { Ok = ok }
 end
 
-local function buy(player: Player, id: unknown)
-	local item = readItem(id)
-	if item == nil or item.Source ~= "Shop" or item.Price == nil then
-		return { Ok = false, Reason = "BadRequest" }
-	end
-	local price = item.Price :: number
-	local reason: string? = nil
-	local ok = DataService.Mutate(player, function(data)
-		if owns(data, item) then
-			reason = "AlreadyOwned"
-			return
-		end
-		if data.Cash < price then
-			reason = "NotEnoughCash"
-			return
-		end
-		data.Cash -= price
-		data.Cosmetics.Owned[item.Id] = true
-	end)
-	if reason then
-		return { Ok = false, Reason = reason }
-	end
-	return { Ok = ok }
-end
-
 local function spin(player: Player)
 	local id = WeightedRandom.pick(rng, BallWheel.Odds())
 	local reason: string? = nil
@@ -145,10 +120,8 @@ end
 function CosmeticService.Start()
 	update = Net.ServerToClient("Cosmetics_Update")
 	Net.HandleFunction("Cosmetic_Equip", REMOTE_LIMIT, equip)
-	Net.HandleFunction("Cosmetic_Buy", REMOTE_LIMIT, buy)
 	Net.HandleFunction("Wheel_Spin", REMOTE_LIMIT, spin)
 	Net.HandleFunction("Cosmetics_Get", REMOTE_LIMIT, get)
-	StallPrompt.Create("Shop", "Shop")
 	StallPrompt.Create("BallWheel", "Ball Wheel")
 
 	DataService.OnChanged(function(player, data)
