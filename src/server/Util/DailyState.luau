@@ -8,7 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataTemplate = require(ServerScriptService.Config.DataTemplate)
+local Incubator = require(ServerScriptService.Util.Incubator)
 local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 
 type Data = DataTemplate.Data
 
@@ -41,16 +43,39 @@ function DailyState.Progress(data: Data, quest: Daily.Quest, day: number): numbe
 	return math.clamp(stat(data, quest.Stat) - start, 0, quest.Goal)
 end
 
-function DailyState.ClaimLogin(data: Data, day: number): (string?, number?)
+-- Adds held streak eggs while the incubator has room. Returns how many.
+function DailyState.DeliverEggs(data: Data, now: number): number
+	local added = 0
+	while data.Daily.PendingEggs > 0 and Incubator.HasRoom(data) do
+		Incubator.Add(data, Eggs.ById[Daily.STREAK_EGG], now)
+		data.Daily.PendingEggs -= 1
+		added += 1
+	end
+	return added
+end
+
+export type LoginReward = { Cash: number, Egg: string?, EggHeld: boolean?, Cosmetic: string? }
+
+function DailyState.ClaimLogin(data: Data, day: number, now: number): (string?, LoginReward?)
 	if data.Daily.LoginDay == day then
 		return "AlreadyClaimed", nil
 	end
 	local streak = Daily.NextStreak(data.Daily.LoginDay, data.Daily.Streak, day)
-	local cash = Daily.Cash(Daily.LOGIN_REWARDS[Daily.CycleDay(streak)], data.Rebirths)
+	local cycleDay = Daily.CycleDay(streak)
+	local reward: LoginReward = { Cash = Daily.Cash(Daily.LOGIN_REWARDS[cycleDay], data.Rebirths) }
 	data.Daily.LoginDay = day
 	data.Daily.Streak = streak
-	data.Cash += cash
-	return nil, cash
+	data.Cash += reward.Cash
+	if cycleDay == Daily.STREAK_DAY then
+		data.Daily.PendingEggs += 1
+		reward.Egg = Daily.STREAK_EGG
+		reward.EggHeld = DailyState.DeliverEggs(data, now) == 0
+		if not data.Cosmetics.Owned[Daily.STREAK_COSMETIC] then
+			data.Cosmetics.Owned[Daily.STREAK_COSMETIC] = true
+			reward.Cosmetic = Daily.STREAK_COSMETIC
+		end
+	end
+	return nil, reward
 end
 
 function DailyState.ClaimQuest(data: Data, questId: string, day: number): (string?, number?)

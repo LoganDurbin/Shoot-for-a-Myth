@@ -12,7 +12,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
 local DailyState = require(ServerScriptService.Util.DailyState)
+local Incubator = require(ServerScriptService.Util.Incubator)
+local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Daily = require(ReplicatedStorage.Shared.Config.Daily)
+local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 
 type Data = DataService.Data
 
@@ -55,13 +58,25 @@ local function payload(data: Data): { [string]: any }
 		LoginClaimed = claimedToday,
 		Streak = streak,
 		CycleDay = Daily.CycleDay(streak),
+		StreakDay = Daily.STREAK_DAY,
+		StreakEgg = Eggs.ById[Daily.STREAK_EGG].Name,
+		StreakCosmetic = if data.Cosmetics.Owned[Daily.STREAK_COSMETIC]
+			then nil
+			else Cosmetics.ById[Daily.STREAK_COSMETIC].Name,
+		PendingEggs = data.Daily.PendingEggs,
 		LoginRewards = loginRewards,
 		Quests = quests,
 	}
 end
 
 local function signature(body: { [string]: any }): string
-	local parts = { tostring(body.EndsAt), tostring(body.LoginClaimed), tostring(body.Streak) }
+	local parts = {
+		tostring(body.EndsAt),
+		tostring(body.LoginClaimed),
+		tostring(body.Streak),
+		tostring(body.StreakCosmetic),
+		tostring(body.PendingEggs),
+	}
 	for _, quest in body.Quests do
 		table.insert(parts, `{quest.Id}{quest.Progress}{quest.Claimed}{quest.Reward}`)
 	end
@@ -87,14 +102,29 @@ local function roll(player: Player)
 end
 
 local function claimLogin(player: Player)
-	local reason: string?, cash: number? = nil, nil
+	local reason: string?, reward: DailyState.LoginReward? = nil, nil
 	local ok = DataService.Mutate(player, function(data)
-		reason, cash = DailyState.ClaimLogin(data, today())
+		reason, reward = DailyState.ClaimLogin(data, today(), os.time())
 	end)
-	if reason then
+	if reason or reward == nil then
 		return { Ok = false, Reason = reason }
 	end
-	return { Ok = ok, Cash = cash }
+	return {
+		Ok = ok,
+		Cash = reward.Cash,
+		Egg = reward.Egg,
+		EggHeld = reward.EggHeld,
+		Cosmetic = reward.Cosmetic,
+	}
+end
+
+-- Streak eggs held while the incubator was full.
+local delivering: { [Player]: boolean } = {}
+local function deliverEggs(player: Player)
+	delivering[player] = nil
+	DataService.Mutate(player, function(data)
+		DailyState.DeliverEggs(data, os.time())
+	end)
 end
 
 local function claimQuest(player: Player, questId: unknown)
@@ -127,10 +157,15 @@ function DailyService.Start()
 		if lastSent[player] == nil then
 			task.defer(roll, player)
 		end
+		if data.Daily.PendingEggs > 0 and Incubator.HasRoom(data) and not delivering[player] then
+			delivering[player] = true
+			task.defer(deliverEggs, player)
+		end
 		sendIfChanged(player, data)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastSent[player] = nil
+		delivering[player] = nil
 	end)
 	task.spawn(function()
 		while true do

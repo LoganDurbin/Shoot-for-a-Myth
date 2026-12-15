@@ -46,13 +46,15 @@ export type Data = {
 	-- Daily goals (shared Config/Daily; days are os.time() // DAY_SECONDS).
 	-- Day: the day quests were last rolled; Baseline: Stats values when it
 	-- began; Claimed: quest id to true. LoginDay: day the login reward was
-	-- last claimed; Streak: consecutive days claimed.
+	-- last claimed; Streak: consecutive days claimed. PendingEggs: streak
+	-- eggs won while the incubator was full, added once there is room.
 	Daily: {
 		Day: number,
 		Baseline: { [string]: number },
 		Claimed: { [string]: boolean },
 		LoginDay: number,
 		Streak: number,
+		PendingEggs: number,
 	},
 	-- Cosmetics (shared Config/Cosmetics). Defaults are owned without being
 	-- listed. Equipped: category ("Ball", "Trail", "Explosion") to item id.
@@ -121,7 +123,7 @@ local DataTemplate: Data = {
 	},
 	Index = {},
 	Rebirths = 0,
-	Daily = { Day = 0, Baseline = {}, Claimed = {}, LoginDay = 0, Streak = 0 },
+	Daily = { Day = 0, Baseline = {}, Claimed = {}, LoginDay = 0, Streak = 0, PendingEggs = 0 },
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,

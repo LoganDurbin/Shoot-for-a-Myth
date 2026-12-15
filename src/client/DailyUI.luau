@@ -23,6 +23,10 @@ export type State = {
 	LoginClaimed: boolean,
 	Streak: number,
 	CycleDay: number,
+	StreakDay: number,
+	StreakEgg: string,
+	StreakCosmetic: string?, -- nil once owned
+	PendingEggs: number,
 	LoginRewards: { number },
 	Quests: { QuestView },
 }
@@ -47,8 +51,10 @@ local COLORS = {
 	Close = Color3.fromRGB(120, 45, 45),
 	Hud = Color3.fromRGB(30, 34, 46),
 	Badge = Color3.fromRGB(220, 60, 60),
+	Streak = Color3.fromRGB(120, 60, 170),
+	Egg = Color3.fromRGB(255, 120, 200),
 }
-local PANEL_SIZE = Vector2.new(560, 420)
+local PANEL_SIZE = Vector2.new(560, 440)
 local QUEST_ROWS = 3
 
 local DailyUI = {}
@@ -180,7 +186,7 @@ end)
 local loginRow = Instance.new("Frame")
 loginRow.Name = "Login"
 loginRow.Position = UDim2.fromOffset(14, 52)
-loginRow.Size = UDim2.new(1, -28, 0, 132)
+loginRow.Size = UDim2.new(1, -28, 0, 152)
 loginRow.BackgroundColor3 = COLORS.Row
 loginRow.Parent = panel
 corner(loginRow)
@@ -196,6 +202,16 @@ local loginClaim = button({
 	Position = UDim2.new(1, -10, 0, 6),
 	Size = UDim2.fromOffset(120, 30),
 	TextSize = 15,
+	Parent = loginRow,
+})
+local streakNote = text({
+	Name = "StreakNote",
+	Position = UDim2.fromOffset(12, 126),
+	Size = UDim2.new(1, -24, 0, 18),
+	Font = Enum.Font.Gotham,
+	TextSize = 13,
+	TextColor3 = COLORS.Egg,
+	TextTruncate = Enum.TextTruncate.AtEnd,
 	Parent = loginRow,
 })
 type DayBox = { Frame: Frame, Day: TextLabel, Amount: TextLabel }
@@ -228,7 +244,7 @@ end
 
 -- Quests.
 text({
-	Position = UDim2.fromOffset(18, 194),
+	Position = UDim2.fromOffset(18, 214),
 	Size = UDim2.fromOffset(200, 24),
 	TextSize = 16,
 	Text = "Today's quests",
@@ -239,7 +255,7 @@ local questRows: { QuestRow } = {}
 for i = 1, QUEST_ROWS do
 	local row = Instance.new("Frame")
 	row.Name = `Quest{i}`
-	row.Position = UDim2.fromOffset(14, 222 + (i - 1) * 64)
+	row.Position = UDim2.fromOffset(14, 242 + (i - 1) * 64)
 	row.Size = UDim2.new(1, -28, 0, 58)
 	row.BackgroundColor3 = COLORS.Row
 	row.Parent = panel
@@ -316,20 +332,32 @@ local function render()
 	badge.Visible = claimable(current)
 	resetLabel.Text = `New day in {formatTime(current.EndsAt - workspace:GetServerTimeNow())}`
 
+	streakNote.Text = `Day {current.StreakDay}: a {current.StreakEgg}`
+		.. (if current.StreakCosmetic then ` + the exclusive {current.StreakCosmetic} explosion (first time)` else "")
+		.. (
+			if current.PendingEggs > 0
+				then `. {current.PendingEggs} egg{if current.PendingEggs == 1 then "" else "s"} waiting for incubator room.`
+				else ""
+		)
 	streakLabel.Text = if current.LoginClaimed
 		then `Login streak: {current.Streak} day{if current.Streak == 1 then "" else "s"}. Come back tomorrow!`
 		else `Login streak: day {current.Streak}`
+	local streakToday = current.CycleDay == current.StreakDay
 	loginClaim.Text = if current.LoginClaimed
 		then "Claimed"
+		elseif streakToday then `Claim {current.StreakEgg}`
 		else `Claim {formatCash(current.LoginRewards[current.CycleDay])}`
 	loginClaim.BackgroundColor3 = if current.LoginClaimed then COLORS.Disabled else COLORS.Claim
 	loginClaim.AutoButtonColor = not current.LoginClaimed
 	for i, box in dayBoxes do
-		box.Amount.Text = formatCash(current.LoginRewards[i] or 0)
+		local isStreak = i == current.StreakDay
+		box.Amount.Text = if isStreak then current.StreakEgg else formatCash(current.LoginRewards[i] or 0)
+		box.Amount.TextColor3 = if isStreak then COLORS.Egg else COLORS.Cash
 		local done = i < current.CycleDay or (i == current.CycleDay and current.LoginClaimed)
 		box.Frame.BackgroundColor3 = if done
 			then COLORS.Done
 			elseif i == current.CycleDay then COLORS.Today
+			elseif isStreak then COLORS.Streak
 			else COLORS.BarBack
 		box.Day.Text = if done then "✓" else `Day {i}`
 	end

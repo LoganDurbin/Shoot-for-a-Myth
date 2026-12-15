@@ -13,7 +13,7 @@
 local Rarities = require(script.Parent.Rarities)
 
 export type Category = "Ball" | "Trail" | "Explosion" | "Dribble"
-export type Source = "Default" | "Shop" | "Wheel" | "Index" | "Rebirth" -- Index: the full-Index reward; Rebirth: the first rebirth
+export type Source = "Default" | "Shop" | "Wheel" | "Index" | "Rebirth" | "Streak" -- Index: the full-Index reward; Rebirth: the first rebirth; Streak: the first 7-day login streak
 
 export type BallLook = {
 	Color: Color3,
@@ -164,6 +164,21 @@ Cosmetics.List = {
 		Rarity = "Common",
 		Source = "Default",
 		Trail = { Colors = { Color3.new(1, 1, 1), Color3.fromRGB(230, 110, 30) }, Lifetime = 0.35, LightEmission = 0.6 },
+	},
+	{
+		Id = "StreakBurst",
+		Category = "Explosion",
+		Name = "Streak Burst",
+		Rarity = "Mythic",
+		Source = "Streak",
+		Explosion = {
+			Colors = { Color3.fromRGB(255, 90, 60), Color3.fromRGB(255, 200, 60), Color3.fromRGB(255, 255, 255) },
+			Count = 90,
+			Speed = 26,
+			Size = 1,
+			Texture = FIRE,
+			Light = true,
+		},
 	},
 	{
 		Id = "RebornTrail",
