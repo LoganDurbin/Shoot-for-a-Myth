@@ -54,7 +54,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Rarity tiers (draft): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret. Mutations (draft): None, Gold, Diamond, Rainbow.
 - Roster (draft, in `src/shared/Config/Units.luau`): folklore creatures such as Pixie and Gnome at Common, rising through Griffin and Minotaur, Phoenix and Kraken, to Fenrir and Jormungandr at Mythic. Secret holds original myths (first: the Hoopwyrm).
 - Odds are always shown as percentages, including any active boosts.
-- Sell unwanted units for cash. Fusing duplicates for a mutation chance is a later candidate.
+- Sell unwanted units for cash *(built)*: 60 seconds of the unit's base income (rarity × mutation, *tune*), from the Beasts panel. A unit on the plot must be picked up first. Epic and rarer or mutated units ask for a second click; a button sells every unplaced plain Common at once. Fusing duplicates for a mutation chance is a later candidate.
 
 ## Eggs (passive hatching)
 
@@ -141,7 +141,7 @@ Rules:
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
 2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
-4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu and eggs done; selling units next)*
+4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu, eggs and selling done)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
 6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

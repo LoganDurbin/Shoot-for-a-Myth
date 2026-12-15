@@ -33,6 +33,14 @@ function Income.UnitRate(unit: UnitRecord): number
 	return Rarities.Info[info.Rarity].IncomePerSecond * multiplier
 end
 
+-- Cash for selling a unit: SELL_SECONDS of its base income (rarity and
+-- mutation, without the Income upgrade) (*tune*).
+Income.SELL_SECONDS = 60
+
+function Income.SellValue(unit: UnitRecord): number
+	return math.floor(Income.UnitRate(unit) * Income.SELL_SECONDS)
+end
+
 -- Cash per second earned by every placed unit together, with upgrades.
 function Income.Rate(state: IncomeState): number
 	local total = 0

@@ -49,6 +49,7 @@ selene src           # lint
 - `src/shared/Income.luau` — plot income from timestamps (`IncomeBanked` + rate × time since `IncomeSince`, capped by the Offline Cap upgrade); bank before changing placements or income upgrades. Rates are `IncomePerSecond` in `Config/Rarities` × mutation `IncomeMultiplier` × the Income upgrade.
 - `src/shared/Config/Upgrades.luau` + `src/server/Services/UpgradeService.luau` — cash upgrades (levels saved in `Upgrades`, costs and effects in one shared place: `ShotModifiers`, `Luck`, `IncomeMultiplier`, `IncomeCapSeconds`, `MaxStartSpot`) and the chosen `StartSpot`. Starting Spot levels need a make from that spot first (`Stats.BestSpot`). Remotes `Upgrade_Buy`, `Upgrade_SetStartSpot`, `Upgrades_Get`; server-to-client `Upgrades_Update`. The Upgrades stall's prompt (`StallPrompt`, attribute `StallId`) opens the panel.
 - `src/shared/Config/Eggs.luau` + `src/server/Services/EggService.luau` — egg tiers (price, hatch time, rarity weights; odds via `Odds.egg`), bought with cash at the Eggs stall into the incubator (`Eggs`, keyed by egg uid, `HatchesAt` from `os.time()`, at most `Upgrades.EggSlots`), hatched by the player once ready; the unit is rolled at hatch with the player's luck. Remotes `Egg_Buy`, `Egg_Hatch`, `Eggs_Get`; server-to-client `Eggs_Update`.
+- `src/server/Services/InventoryService.luau` — selling units (remote `Unit_Sell`, a list of up to 100 unit uids; placed units are skipped) for `Income.SellValue` (60 s of the unit's base income).
 - `src/server/Util/UnitRoll.luau` — rolls a unit (rarity, unit, mutation) and adds it to data; used by cash-outs and hatching. `src/server/Util/StallPrompt.luau` — the "Open" prompt on a hub stall.
 - `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
 - `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`, `Plot`), never by path.
@@ -65,6 +66,7 @@ selene src           # lint
 - `src/client/PlotController.luau` + `src/client/PlotUI.luau` — shows only the owner's slot prompts, unit picker for an empty slot, pick-up on a filled one, collect toast.
 - `src/client/UpgradeController.luau` + `src/client/UpgradeUI.luau` — the Upgrades panel (starting-spot selector, one row per upgrade); passes Roll Luck to `ShotUI` so the cash-out odds include it.
 - `src/client/EggController.luau` + `src/client/EggUI.luau` — the Eggs panel (incubator with countdowns and Hatch buttons; one card per tier with price, hatch time and % odds including Roll Luck), hatch toast.
+- `src/client/InventoryController.luau` + `src/client/InventoryUI.luau` — the Beasts HUD button and panel: every owned unit, highest income first, Sell on units not on the plot (Epic and above, or any mutation, asks for a second click), and "Sell plain Commons".
 - `src/client/FitPanel.luau` — a UIScale that shrinks a fixed-size panel to fit small screens; used by every panel.
 - `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled between both hands in stance, timed from the stance animation; shared ball builder (ball 1.5 studs, shrunk by Smaller Ball).
 - `src/client/HoopVisual.luau` — scales the hoop's `Rim` and `Net` around `RimCenter` for Bigger Rim, on the local player's screen only (the server never reads the hoop's size); reapplied when the hoop streams in. Gives the shot the rim radius the player sees.
@@ -88,6 +90,7 @@ selene src           # lint
 - **Data keys:** store `PlayerData_v1` (`PlayerData_v1_Studio` when running in Studio, so tests never touch live data), key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
 - **Version control:** GitHub `LoganDurbin/Shoot-for-a-Myth` (`origin`). `main` is pushed; feature work goes on `feature/*` branches.
 - **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is on; Studio playtests save to the `PlayerData_v1_Studio` store.
+- **Testing note:** `user_mouse_input` clicks land 58 px lower than the given point (Roblox's top bar), so click at screenshot y − 58.
 - **Testing note:** `execute_luau` gets its own copy of each required ModuleScript, separate from the running game's. To test a service from it, start a separate copy (e.g. `DataService.Start()`) rather than reading the live one.
 
 ## Design decisions (2026-12-14)
