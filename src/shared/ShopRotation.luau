@@ -8,6 +8,8 @@
 -- Everything is bought with in-game cash. If shop eggs are ever sold for
 -- Robux, they become paid random items and need the PolicyService check.
 
+local RunService = game:GetService("RunService")
+
 local Cosmetics = require(script.Parent.Config.Cosmetics)
 local Eggs = require(script.Parent.Config.Eggs)
 local Rarities = require(script.Parent.Config.Rarities)
@@ -23,7 +25,11 @@ export type Entry = {
 
 local ShopRotation = {}
 
-ShopRotation.PERIOD = 15 * 60
+-- TESTING: Studio playtests rotate every 5 seconds; live servers use the
+-- real period. Set STUDIO_PERIOD to nil to test the real timing in Studio.
+local LIVE_PERIOD = 15 * 60
+local STUDIO_PERIOD: number? = 5
+ShopRotation.PERIOD = if RunService:IsStudio() and STUDIO_PERIOD then STUDIO_PERIOD else LIVE_PERIOD
 ShopRotation.SLOTS = 4
 ShopRotation.EGG_LIMIT = 3 -- each shop egg, per player, per rotation
 local SEED_SALT = 48611
