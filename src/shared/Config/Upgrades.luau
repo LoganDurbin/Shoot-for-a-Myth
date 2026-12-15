@@ -57,8 +57,8 @@ Upgrades.List = {
 		Name = "Green Zone",
 		Description = "Wider green window on the meter.",
 		MaxLevel = 10,
-		BaseCost = 250,
-		CostGrowth = 1.6,
+		BaseCost = 800,
+		CostGrowth = 1.95,
 		Format = function(level)
 			return `Green {percent(1 + GREEN_PER_LEVEL * level)} wide`
 		end,
@@ -68,8 +68,8 @@ Upgrades.List = {
 		Name = "Bigger Rim",
 		Description = "A larger hoop: grey releases go in more often.",
 		MaxLevel = 10,
-		BaseCost = 300,
-		CostGrowth = 1.6,
+		BaseCost = 1000,
+		CostGrowth = 1.95,
 		Format = function(level)
 			return `Grey makes {percent(ShotRules.GREY_MAKE_CHANCE + RIM_PER_LEVEL * level)}`
 		end,
@@ -79,8 +79,8 @@ Upgrades.List = {
 		Name = "Smaller Ball",
 		Description = "A smaller ball: the edges of red turn grey.",
 		MaxLevel = 8,
-		BaseCost = 400,
-		CostGrowth = 1.7,
+		BaseCost = 1200,
+		CostGrowth = 2.1,
 		Format = function(level)
 			return `Grey band +{string.format("%.1f", BALL_PER_LEVEL * level * 100)}`
 		end,
@@ -90,8 +90,8 @@ Upgrades.List = {
 		Name = "Starting Spot",
 		Description = "Start your series further back. Make a shot from a spot to unlock it.",
 		MaxLevel = #Spots.List - 1,
-		BaseCost = 1000,
-		CostGrowth = 3,
+		BaseCost = 5000,
+		CostGrowth = 3.5,
 		Format = function(level)
 			return `Up to {Spots.List[level + 1].Name}`
 		end,
@@ -101,8 +101,8 @@ Upgrades.List = {
 		Name = "Roll Luck",
 		Description = "Better odds of rarer units when you cash out.",
 		MaxLevel = 10,
-		BaseCost = 500,
-		CostGrowth = 1.7,
+		BaseCost = 2000,
+		CostGrowth = 2.1,
 		Format = function(level)
 			return `Luck x{string.format("%.2f", 1 + ROLL_LUCK_PER_LEVEL * level)}`
 		end,
@@ -112,8 +112,8 @@ Upgrades.List = {
 		Name = "Mutation Luck",
 		Description = "Better odds of Gold, Diamond and Rainbow units.",
 		MaxLevel = 10,
-		BaseCost = 500,
-		CostGrowth = 1.7,
+		BaseCost = 2000,
+		CostGrowth = 2.1,
 		Format = function(level)
 			return `Luck x{string.format("%.2f", 1 + MUTATION_LUCK_PER_LEVEL * level)}`
 		end,
@@ -123,8 +123,8 @@ Upgrades.List = {
 		Name = "Income",
 		Description = "Every placed unit earns more.",
 		MaxLevel = 20,
-		BaseCost = 400,
-		CostGrowth = 1.45,
+		BaseCost = 1000,
+		CostGrowth = 1.7,
 		Format = function(level)
 			return `Income x{string.format("%.1f", 1 + INCOME_PER_LEVEL * level)}`
 		end,
@@ -134,8 +134,8 @@ Upgrades.List = {
 		Name = "Offline Cap",
 		Description = "Your plot keeps earning longer between collections.",
 		MaxLevel = 10,
-		BaseCost = 600,
-		CostGrowth = 1.5,
+		BaseCost = 2000,
+		CostGrowth = 1.7,
 		Format = function(level)
 			return `{OFFLINE_CAP_BASE_HOURS + OFFLINE_CAP_PER_LEVEL_HOURS * level} hours`
 		end,
@@ -145,8 +145,8 @@ Upgrades.List = {
 		Name = "Egg Slots",
 		Description = "Hatch more eggs at once.",
 		MaxLevel = 4,
-		BaseCost = 5000,
-		CostGrowth = 2.5,
+		BaseCost = 25000,
+		CostGrowth = 3,
 		Format = function(level)
 			return `{EGG_SLOTS_BASE + level} eggs at once`
 		end,
