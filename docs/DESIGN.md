@@ -123,7 +123,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 | **Shot trail** | A trail behind the ball in flight | Shop, Robux, rewards |
 | **Shot explosion** | An effect when a shot goes in (like Rocket League goal explosions) | Shop, Robux, rewards |
 
-- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style. *(built)* Everyone sees it. It is put away in shooting stance, where the stance ball takes over. The dribble is drawn procedurally until dribble animations exist; the default hold pose raises the right arm, so a dribble animation is the next visual step.
+- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style. *(built)* Everyone sees it. It is put away in shooting stance, where the stance ball takes over. The dribble is drawn procedurally, and the arms follow the ball by IK (the hand pushes the ball down and catches it; on a crossover each hand takes its side), so every dribble style stays in sync without an animation. Text-to-animation was tried for the dribble and could not produce quick bounces.
 - **Ball wheel:** a separate spin for balls. Built with cash spins ($10,000, *tune*; % odds shown; a duplicate refunds half). If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
 - Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
