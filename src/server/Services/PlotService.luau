@@ -28,7 +28,12 @@ local REMOTE_LIMIT = { Capacity = 8, RefillPerSecond = 4 }
 local COLLECT_COOLDOWN = 1.5
 local PAD_REFRESH = 1
 local EMPTY_SIGN = "EMPTY PLOT"
+-- Placeholder beast size, to fill a locker (about 5 wide and 7 tall inside).
+local UNIT_SIZE = Vector3.new(3.2, 4.2, 3.2)
 local PAD_IDLE = "COLLECT"
+local PLATE_EMPTY = Color3.fromRGB(235, 235, 240)
+local PLATE_FILLED = Color3.fromRGB(26, 28, 36)
+local PLATE_EMPTY_TEXT = Color3.fromRGB(30, 32, 40)
 
 local PlotService = {}
 
@@ -72,66 +77,71 @@ local function slotPrompt(slot: BasePart): ProximityPrompt?
 	return slot:FindFirstChild("SlotPrompt") :: ProximityPrompt?
 end
 
-local function buildUnitModel(slot: BasePart, unit: { Id: string, Mutation: string }): Model
+local function buildUnitModel(plot: Plot, slot: BasePart, unit: { Id: string, Mutation: string }): Model
 	local info = Units.ById[unit.Id]
 	local rarity = Rarities.Info[info.Rarity]
 	local mutation = (Mutations.Info :: any)[unit.Mutation] or Mutations.Info.None
 
-	-- Placeholder look until unit art exists: a block in the rarity colour,
-	-- with a glowing cap in the mutation colour when mutated.
+	-- Placeholder look until unit art exists: a block in the rarity colour
+	-- standing in the slot's locker, with a glowing cap in the mutation
+	-- colour when mutated.
 	local model = Instance.new("Model")
 	model.Name = "PlacedUnit"
 	local base = slot.Position + Vector3.yAxis * (slot.Size.Y / 2)
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Anchored = true
-	body.Size = Vector3.new(2.6, 3, 2.6)
+	body.Size = UNIT_SIZE
 	body.Color = rarity.Color
 	body.Material = Enum.Material.SmoothPlastic
-	body.CFrame = CFrame.new(base + Vector3.yAxis * 1.5) * slot.CFrame.Rotation
+	local center = base + Vector3.yAxis * UNIT_SIZE.Y / 2
+	local facing = PlotMap.SlotFacing(plot, slot)
+	body.CFrame = CFrame.lookAt(center, center + facing)
 	body.Parent = model
 	if unit.Mutation ~= "None" then
 		local cap = Instance.new("Part")
 		cap.Name = "MutationCap"
 		cap.Anchored = true
 		cap.CanCollide = false
-		cap.Size = Vector3.new(2.8, 0.4, 2.8)
+		cap.Size = Vector3.new(UNIT_SIZE.X + 0.2, 0.4, UNIT_SIZE.Z + 0.2)
 		cap.Color = mutation.Color
 		cap.Material = Enum.Material.Neon
-		cap.CFrame = body.CFrame * CFrame.new(0, 1.7, 0)
+		cap.CFrame = body.CFrame * CFrame.new(0, UNIT_SIZE.Y / 2 + 0.2, 0)
 		cap.Parent = model
 	end
 	model.PrimaryPart = body
-
-	local billboard = Instance.new("BillboardGui")
-	billboard.Name = "Info"
-	billboard.Adornee = body
-	billboard.Size = UDim2.fromOffset(170, 62)
-	billboard.StudsOffset = Vector3.new(0, 3.4, 0)
-	billboard.MaxDistance = 70
-	billboard.Parent = model
-	local lines = {
-		{ Text = info.Name, Color = Color3.new(1, 1, 1), Size = 20 },
-		{
-			Text = if unit.Mutation == "None" then rarity.Name else `{mutation.Name} {rarity.Name}`,
-			Color = if unit.Mutation == "None" then rarity.Color else mutation.Color,
-			Size = 15,
-		},
-		{ Text = `{formatCash(Income.UnitRate(unit))}/s`, Color = Color3.fromRGB(120, 230, 120), Size = 15 },
-	}
-	for i, line in lines do
-		local text = Instance.new("TextLabel")
-		text.BackgroundTransparency = 1
-		text.Size = UDim2.fromScale(1, 1 / #lines)
-		text.Position = UDim2.fromScale(0, (i - 1) / #lines)
-		text.Font = Enum.Font.GothamBold
-		text.Text = line.Text
-		text.TextColor3 = line.Color
-		text.TextSize = line.Size
-		text.TextStrokeTransparency = 0.4
-		text.Parent = billboard
-	end
 	return model
+end
+
+-- The locker nameplate shows the slot number when empty, and the unit's
+-- name, rarity and income when filled.
+local function setNameplate(plot: Plot, key: string, unit: { Id: string, Mutation: string }?)
+	local plate = plot.Nameplates[key]
+	if plate == nil then
+		return
+	end
+	if unit == nil then
+		local _, slotIndex = string.match(key, "^(%d+)-(%d+)$")
+		plate.Part.Color = PLATE_EMPTY
+		plate.Title.Text = string.format("%02d", tonumber(slotIndex) or 0)
+		plate.Title.TextColor3 = PLATE_EMPTY_TEXT
+		plate.Detail.Text = ""
+		return
+	end
+	local info = Units.ById[unit.Id]
+	local rarity = Rarities.Info[info.Rarity]
+	local mutation = (Mutations.Info :: any)[unit.Mutation]
+	local mutated = unit.Mutation ~= "None" and mutation ~= nil
+	local color = if mutated then mutation.Color else rarity.Color
+	if color.R + color.G + color.B < 0.5 then
+		color = Color3.fromRGB(230, 230, 235) -- keep very dark rarities readable on the dark plate
+	end
+	plate.Part.Color = PLATE_FILLED
+	plate.Title.Text = info.Name
+	plate.Title.TextColor3 = Color3.new(1, 1, 1)
+	plate.Detail.Text =
+		`{if mutated then mutation.Name .. " " else ""}{rarity.Name} · {formatCash(Income.UnitRate(unit))}/s`
+	plate.Detail.TextColor3 = color
 end
 
 local function clearSlot(slot: BasePart)
@@ -155,6 +165,7 @@ local function syncPlot(plot: Plot, data: Data?)
 		local unit = uid and data and data.Units[uid]
 		if unit == nil or Units.ById[unit.Id] == nil then
 			clearSlot(slot)
+			setNameplate(plot, key, nil)
 			continue
 		end
 		local existing = unitModels[slot]
@@ -162,9 +173,10 @@ local function syncPlot(plot: Plot, data: Data?)
 			continue
 		end
 		clearSlot(slot)
-		local model = buildUnitModel(slot, unit)
+		local model = buildUnitModel(plot, slot, unit)
 		model.Parent = plot.Model
 		unitModels[slot] = { Model = model, Uid = uid :: string }
+		setNameplate(plot, key, unit)
 		slot:SetAttribute("Occupied", true)
 		local prompt = slotPrompt(slot)
 		if prompt then
