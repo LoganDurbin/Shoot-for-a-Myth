@@ -105,6 +105,16 @@ Tuned with `tools/economy_sim.luau` (2026-12-15), a simulation over the real con
 
 What changed from the drafts: deep spots no longer hand out Mythics and Secrets freely (Secret weight is 0.06 at Moonwell, was 10), upgrade costs start 2–5× higher and grow faster, and the first rebirth costs $50M (was $1M). The make chances are unchanged.
 
+**Second run (2026-12-15, with stall eggs and Stage 3).** The simulation now buys stall eggs, values an egg's beast over 30 minutes, and counts stage luck bonuses. Results (3 seeds per player):
+- **Stage 3 changes nothing in the model:** no profile goes past the forest's first spot in 6 hours.
+- **Eggs are a small bonus, not a shortcut:**
+  - Players fill the incubator with Basic and Golden eggs early and spend 0.5–1.3M over 6 hours.
+  - First Mythic sometimes comes 10–20 minutes sooner. First Secret and first rebirth barely move.
+  - The Mythic Egg (250k) is never worth buying.
+- **Open finding: stepping back doesn't pay.** Every profile settles within the first hour on shooting one shot per series from its best starting spot and cashing out every make. It never steps back.
+  - Each step back multiplies a series' expected value by the make chance (about 0.3–0.6) but raises the beast's value by only about 1.2–1.3×. So a rational player buys the Starting Spot upgrade up to the furthest spot made and stops there.
+  - The model never pushes past its target, so it never unlocks deeper spots. Real players will, because new areas and stage bonuses draw them on. But the reward curve itself doesn't reward the step-back loop the game is built around.
+
 ## Upgrades (bought with in-game cash, saved)
 
 Each shot upgrade changes a different part of the shot:
