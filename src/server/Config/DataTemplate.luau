@@ -47,7 +47,7 @@ export type Data = {
 		Equipped: { [string]: string },
 	},
 	-- Eggs bought in the current shop rotation (shared ShopRotation), to
-	-- enforce EGG_LIMIT. Reset when Rotation is not the current one.
+	-- enforce PLAYER_LIMIT. Reset when Rotation is not the current one.
 	ShopPurchases: {
 		Rotation: number,
 		Counts: { [string]: number },

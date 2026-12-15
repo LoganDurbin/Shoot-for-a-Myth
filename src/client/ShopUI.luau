@@ -20,6 +20,7 @@ export type State = {
 	Items: { ShopRotation.Entry },
 	Bought: { [string]: number },
 	Owned: { [string]: boolean },
+	Stock: { [string]: number }, -- eggs left in this server
 	IncubatorFull: boolean,
 	Cash: number,
 }
@@ -282,18 +283,31 @@ local function render()
 			blocked = "Owned"
 		elseif entry.Kind == "Egg" then
 			local bought = current.Bought[entry.Id] or 0
-			if bought >= ShopRotation.EGG_LIMIT then
+			if (current.Stock[entry.Id] or 0) <= 0 then
 				blocked = "Sold out"
+			elseif bought >= ShopRotation.PLAYER_LIMIT then
+				blocked = "Limit reached"
 			elseif current.IncubatorFull then
 				blocked = "Incubator full"
 			end
 		end
+		if entry.Kind == "Egg" then
+			local stock = math.max(current.Stock[entry.Id] or 0, 0)
+			local mine = ShopRotation.PLAYER_LIMIT - (current.Bought[entry.Id] or 0)
+			text({
+				Name = "Stock",
+				Position = UDim2.new(0, 12, 1, -70),
+				Size = UDim2.new(1, -24, 0, 18),
+				TextSize = 13,
+				TextColor3 = if stock <= 2 then Color3.fromRGB(255, 150, 90) else COLORS.Muted,
+				Text = `{stock}/{ShopRotation.SERVER_STOCK} left in server · {math.max(mine, 0)} for you`,
+				TextTruncate = Enum.TextTruncate.AtEnd,
+				Parent = card,
+			})
+		end
 		local affordable = blocked == nil and current.Cash >= entry.Price
 		if blocked then
 			action.Text = blocked
-		elseif entry.Kind == "Egg" then
-			local left = ShopRotation.EGG_LIMIT - (current.Bought[entry.Id] or 0)
-			action.Text = `{formatCash(entry.Price)}   ({left} left)`
 		else
 			action.Text = formatCash(entry.Price)
 		end

@@ -18,7 +18,8 @@ local SUCCESS_COLOR = Color3.fromRGB(110, 235, 130)
 local REASONS = {
 	NotEnoughCash = "Not enough cash.",
 	AlreadyOwned = "You already own that.",
-	SoldOut = "You've bought all of those this rotation.",
+	SoldOut = "Sold out! Someone got the last one.",
+	LimitReached = "You've bought as many of those as you can this rotation.",
 	IncubatorFull = "Your incubator is full. Hatch an egg first.",
 	NotInShop = "The shop just changed. Take a look at the new items!",
 }

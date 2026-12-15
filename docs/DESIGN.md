@@ -72,7 +72,9 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 - The Shop stall sells a rotation of 4 items that changes every 15 minutes, the same in every server (worked out from the clock, so nothing is stored or synced). A countdown shows when the next set arrives.
 - The pool is every Shop cosmetic and every shop-only egg. Rarer items are drawn less often (weights per rarity, *tune*): over many rotations, Sparks and Street appear in about 69% of rotations, Rainbow Trail in 13%, the Crystal Egg in 28% and the Celestial Egg in 6% (about once every 4 hours).
-- Cosmetics are owned once. Each shop egg can be bought up to 3 times per player per rotation, and only with room in the incubator. Egg cards show % odds (with Roll Luck) before purchase.
+- Cosmetics are owned once. Shop eggs are in limited stock: 8 of each per server per rotation, shared by everyone in the server, and at most 3 per player so one player can't take it all (*tune*). Buying needs room in the incubator. Egg cards show the stock left and % odds (with Roll Luck) before purchase.
+- The stock is kept per server, in memory: a new server starts with full stock.
+- Studio playtests rotate every 5 seconds for testing (`STUDIO_PERIOD` in `ShopRotation`); live servers use 15 minutes.
 - Everything is bought with in-game cash.
 
 ## Plots

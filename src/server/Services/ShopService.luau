@@ -1,8 +1,10 @@
 --!strict
 -- The rotating shop at the Shop stall (shared ShopRotation): buys a
 -- cosmetic or a shop-only egg from the current rotation with in-game cash.
--- Cosmetics are owned once; each egg can be bought EGG_LIMIT times per
--- rotation and goes into the incubator.
+-- Cosmetics are owned once. Eggs go into the incubator and are in limited
+-- stock: SERVER_STOCK of each per rotation in this server, shared by its
+-- players (kept in memory: a new server starts with full stock), and at
+-- most PLAYER_LIMIT per player per rotation (saved).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +28,17 @@ local ShopService = {}
 
 local update: RemoteEvent
 
+-- Eggs sold in this server in the current rotation.
+local serverSold = { Rotation = -1, Counts = {} :: { [string]: number } }
+
+local function soldInServer(rotation: number): { [string]: number }
+	if serverSold.Rotation ~= rotation then
+		serverSold.Rotation = rotation
+		serverSold.Counts = {}
+	end
+	return serverSold.Counts
+end
+
 -- Egg purchases in this rotation.
 local function boughtCounts(data: Data, rotation: number): { [string]: number }
 	if data.ShopPurchases.Rotation ~= rotation then
@@ -37,9 +50,13 @@ end
 local function payload(data: Data): { [string]: any }
 	local rotation = ShopRotation.Index(os.time())
 	local owned = {}
+	local stock = {}
+	local sold = soldInServer(rotation)
 	for _, entry in ShopRotation.Items(rotation) do
 		if entry.Kind == "Cosmetic" and data.Cosmetics.Owned[entry.Id] then
 			owned[entry.Id] = true
+		elseif entry.Kind == "Egg" then
+			stock[entry.Id] = ShopRotation.SERVER_STOCK - (sold[entry.Id] or 0)
 		end
 	end
 	return {
@@ -48,6 +65,7 @@ local function payload(data: Data): { [string]: any }
 		Items = ShopRotation.Items(rotation),
 		Bought = table.clone(boughtCounts(data, rotation)),
 		Owned = owned,
+		Stock = stock,
 		IncubatorFull = not Incubator.HasRoom(data),
 		Cash = data.Cash,
 	}
@@ -66,13 +84,14 @@ local function buy(player: Player, id: unknown)
 
 	local reason: string? = nil
 	local ok = DataService.Mutate(player, function(data)
-		if data.Cash < entry.Price then
-			reason = "NotEnoughCash"
-			return
-		end
+		-- Stock and ownership first, so the reason shown is the useful one.
 		if entry.Kind == "Cosmetic" then
 			if data.Cosmetics.Owned[entry.Id] then
 				reason = "AlreadyOwned"
+				return
+			end
+			if data.Cash < entry.Price then
+				reason = "NotEnoughCash"
 				return
 			end
 			data.Cosmetics.Owned[entry.Id] = true
@@ -81,13 +100,21 @@ local function buy(player: Player, id: unknown)
 				data.ShopPurchases.Rotation = rotation
 				data.ShopPurchases.Counts = {}
 			end
-			local count = data.ShopPurchases.Counts[entry.Id] or 0
-			if count >= ShopRotation.EGG_LIMIT then
+			if (soldInServer(rotation)[entry.Id] or 0) >= ShopRotation.SERVER_STOCK then
 				reason = "SoldOut"
+				return
+			end
+			local count = data.ShopPurchases.Counts[entry.Id] or 0
+			if count >= ShopRotation.PLAYER_LIMIT then
+				reason = "LimitReached"
 				return
 			end
 			if not Incubator.HasRoom(data) then
 				reason = "IncubatorFull"
+				return
+			end
+			if data.Cash < entry.Price then
+				reason = "NotEnoughCash"
 				return
 			end
 			data.ShopPurchases.Counts[entry.Id] = count + 1
@@ -97,6 +124,20 @@ local function buy(player: Player, id: unknown)
 	end)
 	if reason then
 		return { Ok = false, Reason = reason }
+	end
+	if ok and entry.Kind == "Egg" then
+		-- Counted only once the purchase is committed. Nothing yields between
+		-- the stock check in the mutator and here, so two buyers can't both
+		-- take the last egg.
+		local sold = soldInServer(rotation)
+		sold[entry.Id] = (sold[entry.Id] or 0) + 1
+		-- Everyone else's stock count changed.
+		for _, other in Players:GetPlayers() do
+			local data = if other ~= player then DataService.GetSnapshot(other) else nil
+			if data then
+				update:FireClient(other, payload(data))
+			end
+		end
 	end
 	return { Ok = ok, Kind = entry.Kind }
 end

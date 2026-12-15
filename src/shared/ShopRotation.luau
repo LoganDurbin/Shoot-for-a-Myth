@@ -31,7 +31,11 @@ local LIVE_PERIOD = 15 * 60
 local STUDIO_PERIOD: number? = 5
 ShopRotation.PERIOD = if RunService:IsStudio() and STUDIO_PERIOD then STUDIO_PERIOD else LIVE_PERIOD
 ShopRotation.SLOTS = 4
-ShopRotation.EGG_LIMIT = 3 -- each shop egg, per player, per rotation
+-- Shop eggs are in limited stock: each server has SERVER_STOCK of each egg
+-- per rotation, shared by its players, and one player can buy at most
+-- PLAYER_LIMIT of them, so one player can't take the whole stock.
+ShopRotation.SERVER_STOCK = 8
+ShopRotation.PLAYER_LIMIT = 3
 local SEED_SALT = 48611
 
 -- How often an item of each rarity is drawn, relative to the others.
