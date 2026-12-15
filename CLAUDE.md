@@ -1,6 +1,6 @@
 # Collector_Game
 
-A brainrot-style collector/grinder for Roblox. Logan is lead scripter.
+A basketball-shooting collector/grinder for Roblox: make shots to roll collectible units, place them on plots for income. Logan is lead scripter. The game design lives in `docs/DESIGN.md`; keep it current when design decisions change.
 
 ## Ground rules
 
@@ -48,13 +48,22 @@ selene src           # lint
 ## Decisions
 
 - **Persistence:** ProfileStore, vendored at a pinned upstream commit (see `vendor/ProfileStore/SOURCE.md`). The public Wally index has only third-party forks, none from the author.
-- **Data keys:** store `PlayerData_v1`, key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
+- **Data keys:** store `PlayerData_v1` (`PlayerData_v1_Studio` when running in Studio, so tests never touch live data), key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
 - **Version control:** local git only for now (no remote configured). Revisit when Logan decides.
-- **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is off, so playtests use ProfileStore's in-memory mock store and nothing persists.
+- **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is on; Studio playtests save to the `PlayerData_v1_Studio` store.
 - **Testing note:** `execute_luau` gets its own copy of each required ModuleScript, separate from the running game's. To test a service from it, start a separate copy (e.g. `DataService.Start()`) rather than reading the live one.
+
+## Design decisions (2026-12-14)
+
+- **Cash-out** rolls a unit directly (rarity, then mutation). No egg in the shot loop.
+- **A miss** ends the series and pays a small cash amount that grows with distance, always clearly worth less than cashing out.
+- **Eggs** are a separate purchase with in-game cash only, hatching passively on a timer that grows with tier.
+- **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
+- **Plots:** 6 per server.
+- **Theme:** moving away from brainrot; original collectible characters, theme undecided.
 
 ## Open questions
 
-- Core loop: what is collected, how it is acquired (eggs / conveyor / rolls / shop), and whether income is a passive tick or a manual claim.
-- GitHub remote or local only.
+- Character theme and the unit roster.
+- GitHub remote: waiting for Logan to create an empty private repository (or install `gh`).
 - Whether to enable Workspace `AuthorityMode = Server` (Server Authority).

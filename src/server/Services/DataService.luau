@@ -5,6 +5,7 @@
 -- erroring or yielding.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local ProfileStore = require(ServerScriptService.Vendor.ProfileStore)
@@ -14,7 +15,8 @@ export type Data = DataTemplate.Data
 type ChangedListener = (player: Player, data: Data) -> ()
 
 -- Bump the store name only for a deliberate wipe; prefer migrations otherwise.
-local STORE_NAME = "PlayerData_v1"
+-- Studio playtests use their own store so test data never mixes with live data.
+local STORE_NAME = if RunService:IsStudio() then "PlayerData_v1_Studio" else "PlayerData_v1"
 -- "User_<UserId>" keys let Roblox's RTBF tooling match player data by pattern.
 local KEY_PREFIX = "User_"
 
