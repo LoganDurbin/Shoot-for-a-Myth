@@ -380,6 +380,9 @@ local function collect(player: Player, quiet: boolean?)
 		data.Cash += amount
 		data.IncomeBanked = pending - amount
 		data.IncomeSince = os.time()
+		if not quiet then
+			data.Stats.Collects += 1
+		end
 	end)
 	if amount > 0 and not quiet then
 		collected:FireClient(player, amount)

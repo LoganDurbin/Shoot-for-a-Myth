@@ -21,6 +21,7 @@ local BasketballService = require(ServerScriptService.Services.BasketballService
 local MonetizationService = require(ServerScriptService.Services.MonetizationService)
 local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
 local UpgradeService = require(ServerScriptService.Services.UpgradeService)
+local TutorialService = require(ServerScriptService.Services.TutorialService)
 
 -- Listeners and remotes first, then DataService starts loading players.
 CharacterService.Start()
@@ -38,4 +39,5 @@ ShopService.Start()
 BasketballService.Start()
 PaidRandomPolicy.Start()
 MonetizationService.Start()
+TutorialService.Start()
 DataService.Start()
