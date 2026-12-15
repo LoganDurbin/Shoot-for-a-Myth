@@ -128,6 +128,17 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 - **Ball wheel:** a separate spin for balls. Built with cash spins ($10,000, *tune*; % odds shown; a duplicate refunds half). If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
 - Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
+## Server-wide events *(built)*
+
+Every 30 minutes a 10-minute event starts, the same in every server (worked out from the clock, no storage). Events are dealt in shuffled cycles, so each comes up equally often and never twice in a row. A banner at the top of the screen shows the running event and its time left, or the next event and when it starts. Numbers are *tune*.
+
+| Event | Effect |
+|---|---|
+| Lucky Hour | 2× Roll Luck on cash-outs and hatches |
+| Mutation Storm | 3× Mutation Luck |
+| Hot Hands | 30% wider green window |
+| Quick Hatch | Eggs bought during it hatch in half the time |
+
 ## Retention (later milestones)
 
 - **Index:** *(built)* every unit in every mutation ever obtained (96 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).

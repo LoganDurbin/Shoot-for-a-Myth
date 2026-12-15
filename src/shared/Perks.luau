@@ -1,10 +1,11 @@
 --!strict
 -- What a player's upgrades, gamepasses, active boosts, Index sets and rebirths
--- add up to. Shared,
+-- add up to, with the server-wide event running at `now`. Shared,
 -- so the server decides with the same numbers the menus show. `now` is
 -- os.time() on the server, workspace:GetServerTimeNow() on a client.
 
 local Config = script.Parent.Config
+local Events = require(script.Parent.Events)
 local Index = require(script.Parent.Index)
 local Monetization = require(Config.Monetization)
 local Rebirth = require(Config.Rebirth)
@@ -54,6 +55,11 @@ function Perks.Luck(state: State, now: number): (number, number)
 	if Perks.BoostActive(state, "Luck", now) then
 		rarity *= Monetization.BOOST_LUCK_MULTIPLIER
 	end
+	local event = Events.Multipliers(now)
+	if event then
+		rarity *= event.RollLuck
+		mutation *= event.MutationLuck
+	end
 	return rarity, mutation
 end
 
@@ -61,6 +67,10 @@ function Perks.ShotModifiers(state: State, now: number): ShotRules.Modifiers
 	local modifiers = Upgrades.ShotModifiers(state.Upgrades)
 	if Perks.BoostActive(state, "Green", now) then
 		modifiers.GreenWidthMultiplier *= Monetization.BOOST_GREEN_MULTIPLIER
+	end
+	local event = Events.Multipliers(now)
+	if event then
+		modifiers.GreenWidthMultiplier *= event.GreenWidth
 	end
 	return modifiers
 end
