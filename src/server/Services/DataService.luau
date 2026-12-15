@@ -123,6 +123,30 @@ function DataService.GetSnapshot(player: Player): Data?
 	return deepCopy(profile.Data)
 end
 
+-- Saves the player's profile now and waits until a save whose data passes
+-- `check` has gone through. Returns false if the session ends or `timeout`
+-- seconds pass first. Yields; for receipts, which must not be reported
+-- granted before the grant is saved.
+function DataService.SaveAndWait(player: Player, check: (saved: Data) -> boolean, timeout: number): boolean
+	local profile = profiles[player]
+	if profile == nil or not profile:IsActive() then
+		return false
+	end
+	local saved = false
+	local connection = profile.OnAfterSave:Connect(function(lastSaved)
+		if check(lastSaved) then
+			saved = true
+		end
+	end)
+	profile:Save()
+	local savingSince = os.clock()
+	while not saved and profile:IsActive() and os.clock() - savingSince < timeout do
+		task.wait(0.1)
+	end
+	connection:Disconnect()
+	return saved
+end
+
 function DataService.IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
 end

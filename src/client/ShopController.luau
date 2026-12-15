@@ -8,10 +8,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ShopUI = require(script.Parent.ShopUI)
+local PerkState = require(script.Parent.PerkState)
 local ShotUI = require(script.Parent.ShotUI)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
-local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
 local ERROR_COLOR = Color3.fromRGB(255, 110, 90)
 local SUCCESS_COLOR = Color3.fromRGB(110, 235, 130)
@@ -60,10 +60,8 @@ function ShopController.Start()
 	})
 
 	Remotes.Event("Shop_Update").OnClientEvent:Connect(apply)
-	Remotes.Event("Upgrades_Update").OnClientEvent:Connect(function(payload)
-		if type(payload) == "table" then
-			ShopUI.SetRarityLuck((Upgrades.Luck(payload.Levels)))
-		end
+	PerkState.OnLuckChanged(function(rarityLuck)
+		ShopUI.SetRarityLuck(rarityLuck)
 	end)
 	refresh()
 

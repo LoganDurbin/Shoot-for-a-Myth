@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 local BallWheel = require(ReplicatedStorage.Shared.Config.BallWheel)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -37,7 +38,8 @@ local COLORS = {
 	Hud = Color3.fromRGB(30, 34, 46),
 	Highlight = Color3.fromRGB(255, 230, 120),
 }
-local PANEL_SIZE = Vector2.new(560, 440)
+local PANEL_SIZE = Vector2.new(640, 460)
+local ACTION_WIDTH = 84
 local SOURCE_TEXT = { Shop = "Shop", Wheel = "Ball Wheel", Default = "" }
 
 local CosmeticUI = {}
@@ -105,6 +107,8 @@ local function swatch(item: Cosmetics.Item, parent: Instance)
 		colors = item.Trail.Colors
 	elseif item.Explosion then
 		colors = item.Explosion.Colors
+	elseif item.Dribble then
+		colors = { item.Dribble.Color }
 	end
 	if #colors == 0 then
 		text({ Size = UDim2.fromScale(1, 1), Text = "-", TextXAlignment = Enum.TextXAlignment.Center, Parent = frame })
@@ -195,7 +199,7 @@ local function grid(parent: Instance, top: number): ScrollingFrame
 	scroll.CanvasSize = UDim2.new()
 	scroll.Parent = parent
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.fromOffset(255, 60)
+	layout.CellSize = UDim2.fromOffset(296, 64)
 	layout.CellPadding = UDim2.fromOffset(8, 8)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = scroll
@@ -221,7 +225,7 @@ local function card(item: Cosmetics.Item, order: number, parent: Instance): (Fra
 	swatch(item, frame)
 	text({
 		Position = UDim2.fromOffset(58, 8),
-		Size = UDim2.new(1, -170, 0, 22),
+		Size = UDim2.new(1, -(58 + ACTION_WIDTH + 16), 0, 22),
 		TextSize = 16,
 		TextColor3 = rarityColor(item),
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -230,10 +234,12 @@ local function card(item: Cosmetics.Item, order: number, parent: Instance): (Fra
 	})
 	local status = text({
 		Name = "Status",
-		Position = UDim2.fromOffset(58, 32),
-		Size = UDim2.new(1, -170, 0, 18),
+		Position = UDim2.fromOffset(58, 31),
+		Size = UDim2.new(1, -(58 + ACTION_WIDTH + 16), 0, 28),
 		Font = Enum.Font.Gotham,
-		TextSize = 13,
+		TextSize = 12,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
 		TextColor3 = COLORS.Muted,
 		Parent = frame,
 	})
@@ -241,7 +247,7 @@ local function card(item: Cosmetics.Item, order: number, parent: Instance): (Fra
 		Name = "Action",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(100, 36),
+		Size = UDim2.fromOffset(ACTION_WIDTH, 34),
 		TextSize = 14,
 		Parent = frame,
 	})
@@ -497,5 +503,8 @@ function CosmeticUI.OpenWheel()
 	wheel.Frame.Visible = true
 	renderWheel()
 end
+
+Panels.Register(loadout.Frame, "Visible")
+Panels.Register(wheel.Frame, "Visible")
 
 return CosmeticUI

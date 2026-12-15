@@ -24,7 +24,13 @@ export type Plot = {
 	CollectPad: BasePart?,
 	SignLabel: TextLabel?,
 	PadLabel: TextLabel?,
+	-- Where the owner spawns: just inside the entrance arch, facing into the
+	-- room. Nil if the plot has no ArchLeft / ArchRight.
+	Spawn: CFrame?,
 }
+
+local SPAWN_INSIDE = 4 -- studs past the arch, into the room
+local SPAWN_HEIGHT = 3 -- root part above the floor
 
 local PlotMap = {}
 
@@ -80,15 +86,33 @@ local function readPlot(model: Model): Plot?
 	end
 	local pad = model:FindFirstChild("CollectPad")
 	local base = model:FindFirstChild("Base")
+	local center = if base and base:IsA("BasePart") then base.Position else model:GetPivot().Position
+	local spawn: CFrame? = nil
+	local archLeft, archRight = model:FindFirstChild("ArchLeft"), model:FindFirstChild("ArchRight")
+	if
+		archLeft
+		and archLeft:IsA("BasePart")
+		and archRight
+		and archRight:IsA("BasePart")
+		and base
+		and base:IsA("BasePart")
+	then
+		local gate = (archLeft.Position + archRight.Position) / 2
+		local inward = Vector3.new(center.X - gate.X, 0, center.Z - gate.Z).Unit
+		local floorY = base.Position.Y + base.Size.Y / 2
+		local at = Vector3.new(gate.X, floorY + SPAWN_HEIGHT, gate.Z) + inward * SPAWN_INSIDE
+		spawn = CFrame.lookAt(at, at + inward)
+	end
 	return {
 		Index = index,
 		Model = model,
-		Center = if base and base:IsA("BasePart") then base.Position else model:GetPivot().Position,
+		Center = center,
 		Slots = slots,
 		Nameplates = nameplates,
 		CollectPad = if pad and pad:IsA("BasePart") then pad else nil,
 		SignLabel = label(model:FindFirstChild("OwnerSign")),
 		PadLabel = label(pad),
+		Spawn = spawn,
 	}
 end
 

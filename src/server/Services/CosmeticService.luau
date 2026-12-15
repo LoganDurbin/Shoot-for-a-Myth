@@ -10,6 +10,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
 local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 local WeightedRandom = require(ServerScriptService.Util.WeightedRandom)
 
@@ -79,6 +80,10 @@ local function spin(player: Player)
 	local duplicate = false
 	local refund = 0
 	local ok = DataService.Mutate(player, function(data)
+		if not PaidRandomPolicy.MayBuyRandomWithCash(player, data.Robux.BoughtCurrency) then
+			reason = "Restricted"
+			return
+		end
 		if data.Cash < BallWheel.SPIN_PRICE then
 			reason = "NotEnoughCash"
 			return

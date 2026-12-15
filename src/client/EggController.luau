@@ -9,11 +9,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local EggUI = require(script.Parent.EggUI)
+local PerkState = require(script.Parent.PerkState)
 local ShotUI = require(script.Parent.ShotUI)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
-local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
 local STALL_ID = "Eggs"
 local ERROR_COLOR = Color3.fromRGB(255, 110, 90)
@@ -64,20 +64,14 @@ function EggController.Start()
 			EggUI.SetState(payload)
 		end
 	end)
-	-- Roll Luck comes with the upgrade state.
-	Remotes.Event("Upgrades_Update").OnClientEvent:Connect(function(payload)
-		if type(payload) == "table" then
-			EggUI.SetRarityLuck((Upgrades.Luck(payload.Levels)))
-		end
+	-- Odds include Roll Luck and the Luck boost.
+	PerkState.OnLuckChanged(function(rarityLuck)
+		EggUI.SetRarityLuck(rarityLuck)
 	end)
 	task.spawn(function()
 		local eggs = Remotes.Function("Eggs_Get"):InvokeServer()
 		if type(eggs) == "table" then
 			EggUI.SetState(eggs)
-		end
-		local upgrades = Remotes.Function("Upgrades_Get"):InvokeServer()
-		if type(upgrades) == "table" then
-			EggUI.SetRarityLuck((Upgrades.Luck(upgrades.Levels)))
 		end
 	end)
 

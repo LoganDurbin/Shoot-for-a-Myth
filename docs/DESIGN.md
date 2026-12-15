@@ -79,7 +79,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 ## Plots
 
-- **6 plots per server**, one assigned per player on join and released on leave.
+- **6 plots per server**, one assigned per player on join and released on leave. Players spawn at their plot's entrance, on joining and on respawn.
 - Units placed on a plot accrue income: `rarity base × mutation multiplier × global multipliers` (upgrades, gamepasses, boosts, rebirths).
 - Income is computed from seconds since the last claim and capped at an offline limit (upgradeable, 2 hours to start). No per-tick server loop. The cap counts from the last collect or placement change.
 - Claim at the plot's collect pad; the pad shows the pending amount.
@@ -111,7 +111,7 @@ Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap, Egg Sl
 
 ## Cosmetics and styles
 
-*(built: balls, trails, explosions, the Loadout, the rotating Shop and the Ball Wheel; shots are drawn for every player with the shooter's cosmetics. Shot styles beyond the default, dribble styles and the basketball tool wait on animations.)*
+*(built: balls, trails, explosions, the Loadout, the rotating Shop and the Ball Wheel; shots and stance balls are drawn for every player with the shooter's cosmetics. The basketball tool and three dribble styles are built with a procedural dribble (no animation yet): Classic, Low Handle and Crossover, the last two from the Shop rotation for now. Shot styles beyond the default wait on animations.)*
 
 Each style type is separate, owned per player, and equipped in the loadout menu:
 
@@ -123,7 +123,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 | **Shot trail** | A trail behind the ball in flight | Shop, Robux, rewards |
 | **Shot explosion** | An effect when a shot goes in (like Rocket League goal explosions) | Shop, Robux, rewards |
 
-- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style.
+- **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style. *(built)* Everyone sees it. It is put away in shooting stance, where the stance ball takes over. The dribble is drawn procedurally, and the arms follow the ball by IK (the hand pushes the ball down and catches it; on a crossover each hand takes its side), so every dribble style stays in sync without an animation. Text-to-animation was tried for the dribble and could not produce quick bounces.
 - **Ball wheel:** a separate spin for balls. Built with cash spins ($10,000, *tune*; % odds shown; a duplicate refunds half). If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
 - Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
@@ -132,7 +132,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 - **Index:** rewards for completing rarity and mutation sets.
 - **Rebirth:** reset cash and upgrades for a permanent multiplier and a cosmetic unlock.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
-- **Leaderboards:** longest series, rarest pull, total income (Friends/Global tabs via OrderedDataStore).
+- **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.
 - **Daily goals:** daily bonus, playtime rewards, simple quests.
 - **Trading:** deferred until the economy is stable.
 
@@ -155,5 +155,5 @@ Rules:
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
 4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu, eggs and selling done)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
-6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
+6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path. *(built: Store panel with 2x Income, Auto-Collect and VIP passes, 15-minute income/luck/green boosts and three cash packs; created on Roblox off sale on 2026-12-15, with Pile of Cash and 2x Luck Boost put on sale for testing while the experience is private)*
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

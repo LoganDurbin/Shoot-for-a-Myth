@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 local Income = require(ReplicatedStorage.Shared.Income)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -301,5 +302,7 @@ function InventoryUI.SetInventory(newInventory: Inventory)
 		render()
 	end
 end
+
+Panels.Register(panel, "Visible")
 
 return InventoryUI

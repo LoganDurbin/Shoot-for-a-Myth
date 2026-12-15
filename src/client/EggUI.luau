@@ -12,6 +12,7 @@ local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local FitPanel = require(script.Parent.FitPanel)
+local Panels = require(script.Parent.Panels)
 
 export type IncubatingEgg = { Uid: string, EggId: string, HatchesAt: number }
 
@@ -387,5 +388,7 @@ end
 function EggUI.Close()
 	gui.Enabled = false
 end
+
+Panels.Register(gui, "Enabled", EggUI.Close)
 
 return EggUI

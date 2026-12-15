@@ -15,7 +15,21 @@ export type Look = {
 
 local BallVisual = {}
 
-BallVisual.BASE_DIAMETER = 1.5 -- about 1.5 head widths, like a real ball; the rim is 2.8 across
+BallVisual.BASE_DIAMETER = 1.8 -- the rim is 2.8 across
+
+-- Basketball seam lines (transparent images), one per pair of opposite faces,
+-- drawn over the ball's colour so every ball cosmetic looks like a basketball.
+local SEAM_FRONT = "rbxassetid://97685823260889" -- cross and two side arcs
+local SEAM_SIDE = "rbxassetid://114297709819523" -- equator and a ring
+local SEAM_TOP = "rbxassetid://106154475911077" -- meridian and two arcs edge-on
+local SEAMS: { [Enum.NormalId]: string } = {
+	[Enum.NormalId.Front] = SEAM_FRONT,
+	[Enum.NormalId.Back] = SEAM_FRONT,
+	[Enum.NormalId.Left] = SEAM_SIDE,
+	[Enum.NormalId.Right] = SEAM_SIDE,
+	[Enum.NormalId.Top] = SEAM_TOP,
+	[Enum.NormalId.Bottom] = SEAM_TOP,
+}
 
 local localScale = 1
 
@@ -66,6 +80,13 @@ function BallVisual.Create(at: Vector3, look: Look): Part
 	ball.CastShadow = true
 	ball.CustomPhysicalProperties = PhysicalProperties.new(0.3, 0.5, 0.75, 1, 1)
 	ball.CFrame = CFrame.new(at)
+	for face, image in SEAMS do
+		local seam = Instance.new("Decal")
+		seam.Name = "Seam"
+		seam.Face = face
+		seam.Texture = image
+		seam.Parent = ball
+	end
 
 	if ballLook.Glow then
 		local light = Instance.new("PointLight")

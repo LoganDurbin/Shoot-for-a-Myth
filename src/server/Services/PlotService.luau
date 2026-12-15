@@ -19,6 +19,8 @@ local PlotMap = require(ServerScriptService.Util.PlotMap)
 local Shared = ReplicatedStorage.Shared
 local Income = require(Shared.Income)
 local Mutations = require(Shared.Config.Mutations)
+local Monetization = require(Shared.Config.Monetization)
+local Perks = require(Shared.Perks)
 local Rarities = require(Shared.Config.Rarities)
 local Units = require(Shared.Config.Units)
 
@@ -261,12 +263,31 @@ local function releasePlot(player: Player)
 	end
 end
 
+-- Puts the player's character at their plot's entrance, facing in.
+local function spawnAtPlot(player: Player, character: Model?)
+	local plot = plotOf[player]
+	if plot == nil or plot.Spawn == nil or character == nil then
+		return
+	end
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	if root and character.Parent and plotOf[player] == plot then
+		character:PivotTo(plot.Spawn :: CFrame)
+	end
+end
+
 local function onDataChanged(player: Player, data: Data)
 	if player.Parent ~= Players then
 		return
 	end
 	latestData[player] = data
-	local plot = plotOf[player] or assignPlot(player)
+	local plot = plotOf[player]
+	if plot == nil then
+		plot = assignPlot(player)
+		if plot then
+			-- First assignment: move them from the hub spawn to their plot.
+			task.spawn(spawnAtPlot, player, player.Character)
+		end
+	end
 	if plot then
 		syncPlot(plot, data)
 	end
@@ -334,12 +355,16 @@ local function getInventory(player: Player)
 	return if data then inventoryPayload(data) else nil
 end
 
-local function collect(player: Player)
+-- Moves pending income into cash. `quiet` (Auto-Collect) skips the pad
+-- cooldown and the toast.
+local function collect(player: Player, quiet: boolean?)
 	local now = os.clock()
-	if now - (lastCollect[player] or 0) < COLLECT_COOLDOWN then
-		return
+	if not quiet then
+		if now - (lastCollect[player] or 0) < COLLECT_COOLDOWN then
+			return
+		end
+		lastCollect[player] = now
 	end
-	lastCollect[player] = now
 	local amount = 0
 	DataService.Mutate(player, function(data)
 		local pending = Income.Pending(data, os.time())
@@ -351,8 +376,21 @@ local function collect(player: Player)
 		data.IncomeBanked = pending - amount
 		data.IncomeSince = os.time()
 	end)
-	if amount > 0 then
+	if amount > 0 and not quiet then
 		collected:FireClient(player, amount)
+	end
+end
+
+-- Auto-Collect pass: income goes to cash every AUTO_COLLECT_SECONDS.
+local function autoCollectLoop()
+	while true do
+		task.wait(Monetization.AUTO_COLLECT_SECONDS)
+		for _, player in Players:GetPlayers() do
+			local data = DataService.GetSnapshot(player)
+			if data and Perks.HasPass(data, "AutoCollect") then
+				collect(player, true)
+			end
+		end
 	end
 end
 
@@ -397,6 +435,17 @@ local function refreshPads()
 end
 
 function PlotService.Start()
+	-- Every later spawn (respawns) is at the player's plot too.
+	local function watchSpawns(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			task.defer(spawnAtPlot, player, character)
+		end)
+	end
+	Players.PlayerAdded:Connect(watchSpawns)
+	for _, player in Players:GetPlayers() do
+		watchSpawns(player)
+	end
+	task.spawn(autoCollectLoop)
 	plots = PlotMap.All()
 	for _, plot in plots do
 		setUpPlot(plot)

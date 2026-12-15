@@ -13,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
 local Incubator = require(ServerScriptService.Util.Incubator)
+local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
 local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 
 local Shared = ReplicatedStorage.Shared
@@ -96,6 +97,10 @@ local function buy(player: Player, id: unknown)
 			end
 			data.Cosmetics.Owned[entry.Id] = true
 		else
+			if not PaidRandomPolicy.MayBuyRandomWithCash(player, data.Robux.BoughtCurrency) then
+				reason = "Restricted"
+				return
+			end
 			if data.ShopPurchases.Rotation ~= rotation then
 				data.ShopPurchases.Rotation = rotation
 				data.ShopPurchases.Counts = {}

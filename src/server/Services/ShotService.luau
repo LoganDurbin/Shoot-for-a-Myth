@@ -29,6 +29,7 @@ local Odds = require(ReplicatedStorage.Shared.Odds)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Perks = require(ReplicatedStorage.Shared.Perks)
 
 type Shot = {
 	Id: number,
@@ -40,6 +41,7 @@ type Series = {
 	State: "Ready" | "Shooting" | "Decision",
 	StartSpot: number, -- where this series began; a miss there pays nothing
 	SpotIndex: number,
+	Makes: number, -- makes so far in this series
 	Shot: Shot?,
 }
 
@@ -59,17 +61,17 @@ local inStance: { [Player]: boolean } = {}
 local entering: { [Player]: boolean } = {}
 local nextShotId = 0
 
-local function upgradeLevels(player: Player): Upgrades.Levels?
-	local data = DataService.GetSnapshot(player)
-	return if data then data.Upgrades else nil
+-- Upgrades, passes and boosts (shared Perks); defaults if data isn't loaded.
+local function perkState(player: Player): Perks.State
+	return DataService.GetSnapshot(player) or {}
 end
 
 local function modifiersFor(player: Player): ShotRules.Modifiers
-	return Upgrades.ShotModifiers(upgradeLevels(player))
+	return Perks.ShotModifiers(perkState(player), os.time())
 end
 
 local function luckFor(player: Player): (number, number)
-	return Upgrades.Luck(upgradeLevels(player))
+	return Perks.Luck(perkState(player), os.time())
 end
 
 -- The starting spot the player picked, within what Starting Spot unlocks.
@@ -203,7 +205,7 @@ local function beginShot(player: Player)
 		if player:GetAttribute("ShotSpot") ~= start and not placeAt(player, start) then
 			return { Ok = false, Reason = "NotInStance" }
 		end
-		series = { State = "Ready", StartSpot = start, SpotIndex = start }
+		series = { State = "Ready", StartSpot = start, SpotIndex = start, Makes = 0 }
 		seriesByPlayer[player] = series
 		DataService.Mutate(player, function(data)
 			data.Stats.SeriesStarted += 1
@@ -264,11 +266,14 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 	-- from the starting spot (whichever one the player starts from) earn nothing.
 	local payout = if made or spotIndex == series.StartSpot then 0 else spot.MissPayout
 
+	local seriesMakes = if made then series.Makes + 1 else series.Makes
+	series.Makes = seriesMakes
 	DataService.Mutate(player, function(data)
 		data.Stats.Shots += 1
 		if made then
 			data.Stats.Makes += 1
 			data.Stats.BestSpot = math.max(data.Stats.BestSpot, spotIndex)
+			data.Stats.LongestSeries = math.max(data.Stats.LongestSeries, seriesMakes)
 		else
 			data.Cash += payout
 		end

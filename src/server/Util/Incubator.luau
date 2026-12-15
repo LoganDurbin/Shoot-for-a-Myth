@@ -7,7 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataTemplate = require(ServerScriptService.Config.DataTemplate)
 local Eggs = require(ReplicatedStorage.Shared.Config.Eggs)
-local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Perks = require(ReplicatedStorage.Shared.Perks)
 
 local Incubator = {}
 
@@ -20,7 +20,7 @@ function Incubator.Count(data: DataTemplate.Data): number
 end
 
 function Incubator.HasRoom(data: DataTemplate.Data): boolean
-	return Incubator.Count(data) < Upgrades.EggSlots(data.Upgrades)
+	return Incubator.Count(data) < Perks.EggSlots(data)
 end
 
 -- Adds the egg with its hatch time; the caller checks HasRoom and takes payment.

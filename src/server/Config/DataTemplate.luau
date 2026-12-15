@@ -52,6 +52,18 @@ export type Data = {
 		Rotation: number,
 		Counts: { [string]: number },
 	},
+	-- Robux purchases (shared Config/Monetization). Receipts: purchase id to
+	-- os.time() granted, so a receipt is never granted twice (pruned to the
+	-- newest RECEIPT_LOG_SIZE). BoughtCurrency: ever bought cash with Robux,
+	-- which makes their egg and wheel purchases paid random items. Passes:
+	-- gamepass key to owned, refreshed from Roblox on join. Boosts: boost key
+	-- to its latest window (os.time()).
+	Robux: {
+		Receipts: { [string]: number },
+		BoughtCurrency: boolean,
+		Passes: { [string]: boolean },
+		Boosts: { [string]: { Start: number, End: number } },
+	},
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -60,6 +72,8 @@ export type Data = {
 		BestSpot: number, -- furthest spot index made
 		EggsHatched: number,
 		WheelSpins: number,
+		LongestSeries: number, -- most makes in one series
+		BestPull: number, -- best unit rolled, as a PullScore (rarity, then index, then mutation)
 	},
 }
 
@@ -82,6 +96,12 @@ local DataTemplate: Data = {
 		Rotation = 0,
 		Counts = {},
 	},
+	Robux = {
+		Receipts = {},
+		BoughtCurrency = false,
+		Passes = {},
+		Boosts = {},
+	},
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,
@@ -90,6 +110,8 @@ local DataTemplate: Data = {
 		BestSpot = 0,
 		EggsHatched = 0,
 		WheelSpins = 0,
+		LongestSeries = 0,
+		BestPull = 0,
 	},
 }
 
