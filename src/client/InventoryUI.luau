@@ -13,6 +13,7 @@ local Income = require(ReplicatedStorage.Shared.Income)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
+local HudButtons = require(script.Parent.HudButtons)
 
 export type Inventory = {
 	Units: { [string]: { Id: string, Mutation: string } },
@@ -93,6 +94,7 @@ local openButton = button({
 	Text = "Beasts",
 	Parent = gui,
 })
+HudButtons.Add(openButton, 1)
 
 local panel = Instance.new("Frame")
 panel.Name = "Panel"

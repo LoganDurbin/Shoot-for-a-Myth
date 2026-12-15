@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Perks = require(ReplicatedStorage.Shared.Perks)
 local PerkState = require(script.Parent.PerkState)
+local HudButtons = require(script.Parent.HudButtons)
 
 type BoostKey = Monetization.BoostKey
 
@@ -91,9 +92,9 @@ end
 
 local function place()
 	if UserInputService.PreferredInput == Enum.PreferredInput.Touch then
-		-- Under the Beasts / Loadout / Store / Index / Daily buttons (left, middle).
+		-- Under the HUD button grid (top left).
 		tray.AnchorPoint = Vector2.new(0, 0)
-		tray.Position = UDim2.new(0, 12, 0.5, 224)
+		tray.Position = UDim2.fromOffset(12, HudButtons.TouchGridBottom() + 8)
 	else
 		tray.AnchorPoint = Vector2.new(0, 1)
 		tray.Position = UDim2.new(0, 12, 1, -12)

@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 
 local FitPanel = require(script.Parent.FitPanel)
 local Panels = require(script.Parent.Panels)
+local HudButtons = require(script.Parent.HudButtons)
 
 export type QuestView = {
 	Id: string,
@@ -124,6 +125,7 @@ local openButton = button({
 	Text = "Daily",
 	Parent = gui,
 })
+HudButtons.Add(openButton, 5)
 local badge = text({
 	Name = "Badge",
 	AnchorPoint = Vector2.new(0.5, 0.5),

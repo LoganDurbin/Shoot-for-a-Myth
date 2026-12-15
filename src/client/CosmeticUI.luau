@@ -12,6 +12,7 @@ local Panels = require(script.Parent.Panels)
 local BallWheel = require(ReplicatedStorage.Shared.Config.BallWheel)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local HudButtons = require(script.Parent.HudButtons)
 
 export type State = {
 	Owned: { [string]: boolean },
@@ -338,6 +339,7 @@ local loadoutButton = button({
 	Text = "Loadout",
 	Parent = gui,
 })
+HudButtons.Add(loadoutButton, 2)
 loadoutButton.Activated:Connect(function()
 	loadout.Frame.Visible = not loadout.Frame.Visible
 	renderLoadout()

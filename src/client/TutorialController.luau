@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.MapTags)
 local Tutorial = require(ReplicatedStorage.Shared.Tutorial)
+local HudButtons = require(script.Parent.HudButtons)
 
 local player = Players.LocalPlayer
 
@@ -151,6 +152,10 @@ local function refresh()
 	local info = Tutorial.Steps[step]
 	title.Text = `{info.Title}  ({step}/{#Tutorial.Steps})`
 	hint.Text = info.Hint
+	-- Narrower and taller on touch screens, clear of the HUD button grid.
+	local touch = HudButtons.IsTouch()
+	card.Size = UDim2.fromOffset(if touch then 300 else 380, if touch then 70 else 58)
+	hint.Size = UDim2.new(1, -28, 0, if touch then 34 else 22)
 	card.Visible = true
 
 	local character = player.Character

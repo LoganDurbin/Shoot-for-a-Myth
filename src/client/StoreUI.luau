@@ -16,6 +16,7 @@ local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
 local Perks = require(ReplicatedStorage.Shared.Perks)
+local HudButtons = require(script.Parent.HudButtons)
 
 export type State = {
 	Restricted: boolean,
@@ -365,7 +366,7 @@ end
 function StoreUI.Mount(newHandlers: Handlers)
 	handlers = newHandlers
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	button({
+	local storeButton = button({
 		Name = "OpenStore",
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 12, 0.5, 96),
@@ -375,7 +376,9 @@ function StoreUI.Mount(newHandlers: Handlers)
 		TextSize = 16,
 		Text = "Store",
 		Parent = gui,
-	}).Activated:Connect(function()
+	})
+	HudButtons.Add(storeButton, 3)
+	storeButton.Activated:Connect(function()
 		panel.Visible = not panel.Visible
 		render()
 		tick()
