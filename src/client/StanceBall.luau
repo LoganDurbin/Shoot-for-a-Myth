@@ -46,7 +46,9 @@ function StanceBall.Start(character: Model, track: AnimationTrack?)
 		local ahead = Vector3.new(look.X, 0, look.Z).Unit * AHEAD_OF_HANDS
 		return (rightHand.Position + leftHand.Position) / 2 - Vector3.yAxis * BELOW_HANDS + ahead
 	end
-	local newBall = BallVisual.Create(held(), false)
+	local owner = game:GetService("Players"):GetPlayerFromCharacter(character)
+	local look = if owner then BallVisual.LookFor(owner, false) else {}
+	local newBall = BallVisual.Create(held(), look)
 	newBall.Name = "StanceBall"
 	ball = newBall
 

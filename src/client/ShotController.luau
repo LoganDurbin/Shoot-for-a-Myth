@@ -19,6 +19,7 @@ local ShotStyles = require(ReplicatedStorage.Shared.Config.ShotStyles)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
 local BallFlight = require(script.Parent.BallFlight)
+local BallVisual = require(script.Parent.BallVisual)
 local HoopVisual = require(script.Parent.HoopVisual)
 local ShotAnimation = require(script.Parent.ShotAnimation)
 local ShotCamera = require(script.Parent.ShotCamera)
@@ -29,7 +30,6 @@ local StanceBall = require(script.Parent.StanceBall)
 type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Busy"
 
 local METER_HIDE_DELAY = 0.9 -- seconds the result stays on the meter
-local AIRBALL_SHARE = 0.5 -- share of red-zone misses shown as airballs
 
 local ShotController = {}
 
@@ -42,7 +42,6 @@ local shotId: number? = nil
 local shotStartedAt = 0
 local shotDuration = ShotRules.METER_DURATION
 local meterToken = 0
-local random = Random.new()
 
 local beginRemote: RemoteFunction
 local releaseRemote: RemoteFunction
@@ -126,9 +125,9 @@ local function invoke(remote: RemoteFunction, ...: any): any
 end
 
 -- Rim centre and radius (attribute RimRadius on the tagged part).
--- Where the ball leaves the hands: above the head, slightly toward the rim.
-local function releasePoint(): Vector3?
-	local character = player.Character
+-- Where the ball leaves a shooter's hands: above the head, slightly toward
+-- the rim.
+local function releasePoint(character: Model?): Vector3?
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if root == nil then
 		return nil
@@ -137,24 +136,16 @@ local function releasePoint(): Vector3?
 	return root.Position + Vector3.yAxis * 3 + Vector3.new(look.X, 0, look.Z).Unit
 end
 
-local function outcomeFor(made: boolean, zone: string): BallFlight.Outcome
-	if made then
-		return "Make"
-	elseif zone == "Miss" and random:NextNumber() < AIRBALL_SHARE then
-		return "Airball"
-	end
-	return "RimOut"
-end
-
 -- Plays the ball flight with the camera following it; calls onDone after.
-local function playFlight(made: boolean, zone: string, onDone: () -> ())
-	local from = releasePoint()
+local function playFlight(outcome: BallFlight.Outcome, onDone: () -> ())
+	local from = releasePoint(player.Character)
 	local rim, rimRadius = HoopVisual.Rim()
 	if from == nil or rim == nil then
 		onDone()
 		return
 	end
-	local ball = BallFlight.Launch(from, rim, rimRadius, outcomeFor(made, zone), function()
+	local look = BallVisual.LookFor(player, true)
+	local ball = BallFlight.Launch(from, rim, rimRadius, outcome, look, function()
 		ShotCamera.Stance()
 		onDone()
 	end)
@@ -181,7 +172,7 @@ local function release()
 	end
 
 	setState("Flight")
-	playFlight(result.Made, result.Zone, function()
+	playFlight(result.Outcome, function()
 		if state ~= "Flight" then
 			return -- stance ended during the flight
 		end
@@ -375,6 +366,19 @@ function ShotController.Start()
 		task.spawn(onCharacter, player.Character)
 	end
 	player.CharacterAdded:Connect(onCharacter)
+
+	-- Other players' shots, drawn with their cosmetics. Their shot animation
+	-- replicates on its own.
+	Remotes.Event("Shot_Played").OnClientEvent:Connect(function(shooter: Player, outcome: BallFlight.Outcome)
+		if typeof(shooter) ~= "Instance" or shooter == player then
+			return
+		end
+		local from = releasePoint(shooter.Character)
+		local rim, rimRadius = HoopVisual.Rim()
+		if from and rim then
+			BallFlight.Launch(from, rim, rimRadius, outcome, BallVisual.LookFor(shooter, true), function() end)
+		end
+	end)
 
 	player:GetAttributeChangedSignal("ShotStance"):Connect(onStanceChanged)
 	player:GetAttributeChangedSignal("ShotSpot"):Connect(onSpotChanged)

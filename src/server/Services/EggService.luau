@@ -13,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local Incubator = require(ServerScriptService.Util.Incubator)
 local StallPrompt = require(ServerScriptService.Util.StallPrompt)
 local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 
@@ -31,14 +32,6 @@ local EggService = {}
 local rng = Random.new()
 local update: RemoteEvent
 
-local function countEggs(data: Data): number
-	local count = 0
-	for _ in data.Eggs do
-		count += 1
-	end
-	return count
-end
-
 local function payload(data: Data): { [string]: any }
 	local eggs = {}
 	for uid, egg in data.Eggs do
@@ -55,13 +48,13 @@ local function payload(data: Data): { [string]: any }
 end
 
 local function buy(player: Player, eggId: unknown)
-	if type(eggId) ~= "string" or Eggs.ById[eggId] == nil then
+	if type(eggId) ~= "string" or Eggs.ById[eggId] == nil or Eggs.ById[eggId].ShopOnly then
 		return { Ok = false, Reason = "BadRequest" }
 	end
 	local egg = Eggs.ById[eggId]
 	local reason: string? = nil
 	local ok = DataService.Mutate(player, function(data)
-		if countEggs(data) >= Upgrades.EggSlots(data.Upgrades) then
+		if not Incubator.HasRoom(data) then
 			reason = "IncubatorFull"
 			return
 		end
@@ -69,11 +62,8 @@ local function buy(player: Player, eggId: unknown)
 			reason = "NotEnoughCash"
 			return
 		end
-		local now = os.time()
-		local uid = tostring(data.NextEggUid)
-		data.NextEggUid += 1
 		data.Cash -= egg.Price
-		data.Eggs[uid] = { EggId = egg.Id, BoughtAt = now, HatchesAt = now + egg.HatchSeconds }
+		Incubator.Add(data, egg, os.time())
 	end)
 	if reason then
 		return { Ok = false, Reason = reason }

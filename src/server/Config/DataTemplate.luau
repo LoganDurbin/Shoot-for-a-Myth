@@ -40,6 +40,18 @@ export type Data = {
 	Upgrades: { [string]: number },
 	-- Spot index a series starts from; at most Upgrades.MaxStartSpot.
 	StartSpot: number,
+	-- Cosmetics (shared Config/Cosmetics). Defaults are owned without being
+	-- listed. Equipped: category ("Ball", "Trail", "Explosion") to item id.
+	Cosmetics: {
+		Owned: { [string]: boolean },
+		Equipped: { [string]: string },
+	},
+	-- Eggs bought in the current shop rotation (shared ShopRotation), to
+	-- enforce PLAYER_LIMIT. Reset when Rotation is not the current one.
+	ShopPurchases: {
+		Rotation: number,
+		Counts: { [string]: number },
+	},
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -47,6 +59,7 @@ export type Data = {
 		CashOuts: number,
 		BestSpot: number, -- furthest spot index made
 		EggsHatched: number,
+		WheelSpins: number,
 	},
 }
 
@@ -61,6 +74,14 @@ local DataTemplate: Data = {
 	NextEggUid = 1,
 	Upgrades = {},
 	StartSpot = 1,
+	Cosmetics = {
+		Owned = {},
+		Equipped = {},
+	},
+	ShopPurchases = {
+		Rotation = 0,
+		Counts = {},
+	},
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,
@@ -68,6 +89,7 @@ local DataTemplate: Data = {
 		CashOuts = 0,
 		BestSpot = 0,
 		EggsHatched = 0,
+		WheelSpins = 0,
 	},
 }
 

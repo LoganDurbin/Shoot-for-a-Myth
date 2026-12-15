@@ -6,10 +6,13 @@
 -- RarityWeights: relative weights per rarity, like a spot's. The rarity is
 -- rolled at hatch time with the player's Roll Luck, then the mutation with
 -- Mutation Luck, exactly as a cash-out does.
+--
+-- ShopOnly eggs are not sold at the Eggs stall; they appear in the rotating
+-- shop (shared ShopRotation), where ShopRarity sets how often.
 
 local Rarities = require(script.Parent.Rarities)
 
-export type EggId = "Basic" | "Golden" | "Mythic"
+export type EggId = "Basic" | "Golden" | "Mythic" | "Crystal" | "Celestial"
 
 export type EggInfo = {
 	Id: EggId,
@@ -18,6 +21,8 @@ export type EggInfo = {
 	HatchSeconds: number,
 	Color: Color3,
 	RarityWeights: { [Rarities.RarityId]: number },
+	ShopOnly: boolean?,
+	ShopRarity: Rarities.RarityId?, -- for ShopOnly eggs: weight in the rotation
 }
 
 local Eggs = {}
@@ -47,12 +52,37 @@ Eggs.List = {
 		Color = Color3.fromRGB(255, 70, 110),
 		RarityWeights = { Rare = 40, Epic = 37.8, Legendary = 18, Mythic = 4, Secret = 0.2 },
 	},
+	{
+		Id = "Crystal",
+		Name = "Crystal Egg",
+		Price = 60000,
+		HatchSeconds = 10 * 60,
+		Color = Color3.fromRGB(130, 220, 255),
+		RarityWeights = { Rare = 45, Epic = 35, Legendary = 16, Mythic = 3.5, Secret = 0.5 },
+		ShopOnly = true,
+		ShopRarity = "Epic",
+	},
+	{
+		Id = "Celestial",
+		Name = "Celestial Egg",
+		Price = 600000,
+		HatchSeconds = 30 * 60,
+		Color = Color3.fromRGB(200, 150, 255),
+		RarityWeights = { Epic = 45, Legendary = 35, Mythic = 17, Secret = 3 },
+		ShopOnly = true,
+		ShopRarity = "Mythic",
+	},
 } :: { EggInfo }
 
 Eggs.ById = {} :: { [string]: EggInfo }
+Eggs.StallList = {} :: { EggInfo } -- sold at the Eggs stall
 for _, info in Eggs.List do
 	assert(Eggs.ById[info.Id] == nil, `Duplicate egg id {info.Id}`)
+	assert(not info.ShopOnly or info.ShopRarity ~= nil, `Shop-only egg {info.Id} needs a ShopRarity`)
 	Eggs.ById[info.Id] = info
+	if not info.ShopOnly then
+		table.insert(Eggs.StallList, info)
+	end
 end
 
 -- "1m", "5m", "20m", "1h 30m", "45s"
