@@ -79,7 +79,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 ## Plots
 
-- **6 plots per server**, one assigned per player on join and released on leave.
+- **6 plots per server**, one assigned per player on join and released on leave. Players spawn at their plot's entrance, on joining and on respawn.
 - Units placed on a plot accrue income: `rarity base × mutation multiplier × global multipliers` (upgrades, gamepasses, boosts, rebirths).
 - Income is computed from seconds since the last claim and capped at an offline limit (upgradeable, 2 hours to start). No per-tick server loop. The cap counts from the last collect or placement change.
 - Claim at the plot's collect pad; the pad shows the pending amount.
@@ -155,5 +155,5 @@ Rules:
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
 4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu, eggs and selling done)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
-6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
+6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path. *(built: Store panel with 2x Income, Auto-Collect and VIP passes, 15-minute income/luck/green boosts and three cash packs; created on Roblox off sale on 2026-12-15, with Pile of Cash and 2x Luck Boost put on sale for testing while the experience is private)*
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

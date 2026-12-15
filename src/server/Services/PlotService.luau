@@ -263,12 +263,31 @@ local function releasePlot(player: Player)
 	end
 end
 
+-- Puts the player's character at their plot's entrance, facing in.
+local function spawnAtPlot(player: Player, character: Model?)
+	local plot = plotOf[player]
+	if plot == nil or plot.Spawn == nil or character == nil then
+		return
+	end
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	if root and character.Parent and plotOf[player] == plot then
+		character:PivotTo(plot.Spawn :: CFrame)
+	end
+end
+
 local function onDataChanged(player: Player, data: Data)
 	if player.Parent ~= Players then
 		return
 	end
 	latestData[player] = data
-	local plot = plotOf[player] or assignPlot(player)
+	local plot = plotOf[player]
+	if plot == nil then
+		plot = assignPlot(player)
+		if plot then
+			-- First assignment: move them from the hub spawn to their plot.
+			task.spawn(spawnAtPlot, player, player.Character)
+		end
+	end
 	if plot then
 		syncPlot(plot, data)
 	end
@@ -416,6 +435,16 @@ local function refreshPads()
 end
 
 function PlotService.Start()
+	-- Every later spawn (respawns) is at the player's plot too.
+	local function watchSpawns(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			task.defer(spawnAtPlot, player, character)
+		end)
+	end
+	Players.PlayerAdded:Connect(watchSpawns)
+	for _, player in Players:GetPlayers() do
+		watchSpawns(player)
+	end
 	task.spawn(autoCollectLoop)
 	plots = PlotMap.All()
 	for _, plot in plots do
