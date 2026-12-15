@@ -1,6 +1,6 @@
 --!strict
--- Shot spots in series order. Stage 1 is the court; stage 2 is the Enchanted
--- Forest past it. All numbers are *tune* placeholders.
+-- Shot spots in series order. Stage 1 is the court, stage 2 the Enchanted
+-- Forest past it, stage 3 the Volcanic Forge. All numbers are *tune* placeholders.
 --
 -- GreenWidth / GreyWidth: fractions of the meter (0..1). Grey is the band
 --   on each side of green.
@@ -82,7 +82,15 @@ Spots.List = {
 		GreenWidth = 0.06,
 		GreyWidth = 0.06,
 		MissPayout = 80,
-		RarityWeights = { Common = 38, Uncommon = 30, Rare = 19, Epic = 9, Legendary = 3, Mythic = 0.42, Secret = 0.005 },
+		RarityWeights = {
+			Common = 38,
+			Uncommon = 30,
+			Rare = 19,
+			Epic = 9,
+			Legendary = 3,
+			Mythic = 0.42,
+			Secret = 0.005,
+		},
 	},
 	{
 		Id = "FullCourt",
@@ -169,6 +177,74 @@ Spots.List = {
 			Secret = 0.0625,
 		},
 	},
+	{
+		Id = "Cinderfall",
+		Name = "Cinderfall",
+		Stage = 3,
+		GreenWidth = 0.022,
+		GreyWidth = 0.027,
+		MissPayout = 2800,
+		RarityWeights = {
+			Common = 8,
+			Uncommon = 16,
+			Rare = 24,
+			Epic = 26,
+			Legendary = 17.5,
+			Mythic = 4.8,
+			Secret = 0.09,
+		},
+	},
+	{
+		Id = "ObsidianSteps",
+		Name = "Obsidian Steps",
+		Stage = 3,
+		GreenWidth = 0.02,
+		GreyWidth = 0.025,
+		MissPayout = 4200,
+		RarityWeights = {
+			Common = 6,
+			Uncommon = 13.5,
+			Rare = 22.5,
+			Epic = 27,
+			Legendary = 20.5,
+			Mythic = 6.4,
+			Secret = 0.125,
+		},
+	},
+	{
+		Id = "DwarvenForge",
+		Name = "Dwarven Forge",
+		Stage = 3,
+		GreenWidth = 0.018,
+		GreyWidth = 0.023,
+		MissPayout = 6000,
+		RarityWeights = {
+			Common = 4.5,
+			Uncommon = 11,
+			Rare = 21,
+			Epic = 27.5,
+			Legendary = 23.5,
+			Mythic = 8.4,
+			Secret = 0.17,
+		},
+	},
+	{
+		Id = "DragonsHoard",
+		Name = "Dragon's Hoard",
+		Stage = 3,
+		GreenWidth = 0.016,
+		GreyWidth = 0.021,
+		MissPayout = 8500,
+		RarityWeights = {
+			Common = 3.5,
+			Uncommon = 9,
+			Rare = 19,
+			Epic = 28,
+			Legendary = 26,
+			Mythic = 10.8,
+			Secret = 0.23,
+		},
+	},
 } :: { SpotInfo }
 
 export type StageInfo = {
@@ -181,6 +257,7 @@ export type StageInfo = {
 Spots.Stages = {
 	{ Name = "The Court", RollLuckBonus = 0 },
 	{ Name = "Enchanted Forest", RollLuckBonus = 0.1 },
+	{ Name = "Volcanic Forge", RollLuckBonus = 0.15 },
 } :: { StageInfo }
 
 -- Roll Luck multiplier from every stage reached so far (1 = the court only).

@@ -46,7 +46,8 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - The series moves through spots, starting on the court and continuing past it into new environments (stages). Further spots have smaller green zones and better rarity odds.
 - **Stage 1 (court):** Free Throw → Mid-Range → Three → Logo → Half Court → Full Court.
 - **Stage 2 (Enchanted Forest):** Mossy Stones → Mushroom Ring → Elder Oak → Moonwell. Stepping into it for the first time grants +10% Roll Luck permanently (kept on rebirth).
-- **Further stages:** new environments beyond the forest (names and settings TBD). Reaching a stage for the first time grants a small permanent stat bonus (*tune*).
+- **Stage 3 (Volcanic Forge):** Cinderfall → Obsidian Steps → Dwarven Forge → Dragon's Hoard. A basalt causeway between lava rivers, ending at a dragon's hoard. Stepping into it for the first time grants +15% Roll Luck permanently (added to the forest's, +25% in all).
+- **Further stages:** new environments beyond the forge (names and settings TBD). Reaching a stage for the first time grants a small permanent stat bonus (*tune*). Ball arcs grow with distance (apex 2.5 + 0.1 × distance), so every archway lintel and anything hung over the shooting line must clear the longest shot that passes under it.
 - The **Starting Spot** upgrade lets experienced players begin further back. Players may always choose a closer, safer start.
 
 ## Units
