@@ -4,6 +4,7 @@
 
 local PlotController = require(script.Parent.PlotController)
 local ShotController = require(script.Parent.ShotController)
+local CosmeticController = require(script.Parent.CosmeticController)
 local EggController = require(script.Parent.EggController)
 local InventoryController = require(script.Parent.InventoryController)
 local UpgradeController = require(script.Parent.UpgradeController)
@@ -12,4 +13,5 @@ ShotController.Start()
 PlotController.Start()
 UpgradeController.Start()
 EggController.Start()
+CosmeticController.Start()
 InventoryController.Start()

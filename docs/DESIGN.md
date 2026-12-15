@@ -99,7 +99,9 @@ Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap, Egg Sl
 - Shown cash-out odds include the player's Roll Luck.
 - Bigger Rim and Smaller Ball are also visible: each player sees the shared hoop drawn larger (3% per level) and their ball smaller (4% per level) on their own screen only. Other players see the normal hoop; makes are decided by the server from the meter, never from these sizes.
 
-## Cosmetics and styles (planned)
+## Cosmetics and styles
+
+*(built: balls, trails, explosions, the Loadout, a cash Shop and the Ball Wheel; shots are drawn for every player with the shooter's cosmetics. Shot styles beyond the default, dribble styles and the basketball tool wait on animations.)*
 
 Each style type is separate, owned per player, and equipped in the loadout menu:
 
@@ -112,7 +114,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 | **Shot explosion** | An effect when a shot goes in (like Rocket League goal explosions) | Shop, Robux, rewards |
 
 - **Basketball tool:** a hotbar item. When equipped, the player holds their ball and dribbles it as they move, using their dribble style.
-- **Ball wheel:** a separate spin for balls. If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
+- **Ball wheel:** a separate spin for balls. Built with cash spins ($10,000, *tune*; % odds shown; a duplicate refunds half). If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
 - Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
 ## Retention (later milestones)

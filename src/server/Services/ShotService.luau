@@ -47,8 +47,11 @@ local REMOTE_LIMIT = { Capacity = 4, RefillPerSecond = 2 }
 -- After a miss the player is moved back to the starting spot once the client's
 -- ball flight has mostly played out.
 local MISS_RESET_DELAY = 2.0
+local AIRBALL_SHARE = 0.5 -- share of red-zone misses shown as airballs (looks only)
 
 local ShotService = {}
+
+local shotPlayed: RemoteEvent
 
 local rng = Random.new()
 local seriesByPlayer: { [Player]: Series } = {}
@@ -249,6 +252,11 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 	local mods = modifiersFor(player)
 	local zone = ShotRules.zoneAt(shot.Zones, position)
 	local made = rng:NextNumber() < ShotRules.makeChance(zone, mods)
+	-- How the shot looks, decided here so every client shows the same thing.
+	local outcome = if made
+		then "Make"
+		elseif zone == "Miss" and rng:NextNumber() < AIRBALL_SHARE then "Airball"
+		else "RimOut"
 
 	local spotIndex = series.SpotIndex
 	local spot = Spots.List[spotIndex]
@@ -282,9 +290,17 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 		end
 	end
 
+	-- Everyone else draws the shot too, with the shooter's cosmetics.
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			shotPlayed:FireClient(other, player, outcome)
+		end
+	end
+
 	return {
 		Ok = true,
 		Made = made,
+		Outcome = outcome,
 		Zone = zone,
 		Position = position,
 		SpotIndex = spotIndex,
@@ -338,6 +354,7 @@ local function decide(player: Player, choice: unknown)
 end
 
 function ShotService.Start()
+	shotPlayed = Net.ServerToClient("Shot_Played")
 	Net.HandleFunction("Shot_Begin", REMOTE_LIMIT, beginShot)
 	Net.HandleFunction("Shot_Release", REMOTE_LIMIT, releaseShot)
 	Net.HandleFunction("Shot_Decide", REMOTE_LIMIT, decide)

@@ -1,6 +1,8 @@
 --!strict
--- Plays the ball's flight for a shot the server has already judged. Purely
--- visual and local: the outcome is fixed before the ball leaves the hand.
+-- Plays the ball's flight for a shot the server has already judged, for the
+-- shooter and for everyone watching. Purely visual: the outcome is fixed
+-- before the ball leaves the hand. The ball, trail and make explosion are
+-- the shooter's equipped cosmetics.
 --
 -- Make: an arc into the rim, through the net, then a loose bounce.
 -- RimOut: an arc onto the front of the rim, then it bounces away.
@@ -9,6 +11,7 @@
 local RunService = game:GetService("RunService")
 
 local BallVisual = require(script.Parent.BallVisual)
+local ShotExplosion = require(script.Parent.ShotExplosion)
 
 export type Outcome = "Make" | "RimOut" | "Airball"
 
@@ -39,9 +42,16 @@ end
 
 -- Starts the flight and returns the ball at once; onDone runs when the
 -- sequence ends and the ball has been cleaned up.
-function BallFlight.Launch(from: Vector3, rim: Vector3, rimRadius: number, outcome: Outcome, onDone: () -> ()): BasePart
-	local ball = BallVisual.Create(from, true)
-	local ballRadius = BallVisual.Diameter() / 2
+function BallFlight.Launch(
+	from: Vector3,
+	rim: Vector3,
+	rimRadius: number,
+	outcome: Outcome,
+	look: BallVisual.Look,
+	onDone: () -> ()
+): BasePart
+	local ball = BallVisual.Create(from, look)
+	local ballRadius = ball.Size.X / 2
 	ball.Name = "ShotBall"
 	local flat = Vector3.new(rim.X - from.X, 0, rim.Z - from.Z)
 	local distance = flat.Magnitude
@@ -54,6 +64,7 @@ function BallFlight.Launch(from: Vector3, rim: Vector3, rimRadius: number, outco
 		if outcome == "Make" then
 			local entry = rim + Vector3.yAxis * (ballRadius + 0.2)
 			arc(ball, from, entry, duration, apex)
+			ShotExplosion.Play(rim, look.ExplosionId)
 			-- Straight down through the rim and net.
 			local below = rim - Vector3.yAxis * (NET_LENGTH + ballRadius)
 			local elapsed = 0

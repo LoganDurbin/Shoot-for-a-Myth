@@ -1,32 +1,64 @@
 --!strict
--- Builds the local basketball part. The equipped ball cosmetic will replace
--- its look; the trail is a placeholder for the trail cosmetic. The Smaller
--- Ball upgrade shrinks it on this player's screen only (visual; the server
--- judges makes from the meter).
+-- Builds a basketball part on this client, dressed in a player's equipped
+-- ball and trail (shared Config/Cosmetics, read from the player's Equipped*
+-- attributes). The Smaller Ball upgrade shrinks the local player's own ball
+-- on their screen only (visual; the server judges makes from the meter).
+
+local Cosmetics = require(game:GetService("ReplicatedStorage").Shared.Config.Cosmetics)
+
+export type Look = {
+	BallId: string?,
+	TrailId: string?, -- nil: no trail
+	ExplosionId: string?,
+	Scale: number?, -- default 1
+}
 
 local BallVisual = {}
 
 BallVisual.BASE_DIAMETER = 1.5 -- about 1.5 head widths, like a real ball; the rim is 2.8 across
-BallVisual.COLOR = Color3.fromRGB(230, 110, 30)
 
-local scale = 1
+local localScale = 1
 
+-- The local player's Smaller Ball scale, for their own balls.
 function BallVisual.SetScale(newScale: number)
-	scale = newScale
+	localScale = newScale
 end
 
-function BallVisual.Diameter(): number
-	return BallVisual.BASE_DIAMETER * scale
+function BallVisual.LocalScale(): number
+	return localScale
 end
 
-function BallVisual.Create(at: Vector3, withTrail: boolean): Part
+-- A player's equipped look, from the attributes the server sets.
+function BallVisual.LookFor(player: Player, withTrail: boolean): Look
+	return {
+		BallId = player:GetAttribute(Cosmetics.AttributeName("Ball")) :: string?,
+		TrailId = if withTrail then player:GetAttribute(Cosmetics.AttributeName("Trail")) :: string? else nil,
+		ExplosionId = player:GetAttribute(Cosmetics.AttributeName("Explosion")) :: string?,
+		Scale = if player == game:GetService("Players").LocalPlayer then localScale else 1,
+	}
+end
+
+local function sequence(colors: { Color3 }): ColorSequence
+	if #colors == 1 then
+		return ColorSequence.new(colors[1])
+	end
+	local points = {}
+	for index, color in colors do
+		table.insert(points, ColorSequenceKeypoint.new((index - 1) / (#colors - 1), color))
+	end
+	return ColorSequence.new(points)
+end
+
+function BallVisual.Create(at: Vector3, look: Look): Part
+	local diameter = BallVisual.BASE_DIAMETER * (look.Scale or 1)
+	local ballLook = Cosmetics.Resolve("Ball", look.BallId).Ball :: Cosmetics.BallLook
+
 	local ball = Instance.new("Part")
 	ball.Name = "LocalBall"
 	ball.Shape = Enum.PartType.Ball
-	local diameter = BallVisual.Diameter()
 	ball.Size = Vector3.one * diameter
-	ball.Color = BallVisual.COLOR
-	ball.Material = Enum.Material.SmoothPlastic
+	ball.Color = ballLook.Color
+	ball.Material = ballLook.Material
 	ball.Anchored = true
 	ball.CanCollide = false
 	ball.CanQuery = false
@@ -35,7 +67,16 @@ function BallVisual.Create(at: Vector3, withTrail: boolean): Part
 	ball.CustomPhysicalProperties = PhysicalProperties.new(0.3, 0.5, 0.75, 1, 1)
 	ball.CFrame = CFrame.new(at)
 
-	if withTrail then
+	if ballLook.Glow then
+		local light = Instance.new("PointLight")
+		light.Color = ballLook.Glow
+		light.Range = 6
+		light.Brightness = 1.5
+		light.Parent = ball
+	end
+
+	if look.TrailId ~= nil then
+		local trailLook = Cosmetics.Resolve("Trail", look.TrailId).Trail :: Cosmetics.TrailLook
 		local top = Instance.new("Attachment")
 		top.Position = Vector3.new(0, diameter * 0.4, 0)
 		top.Parent = ball
@@ -45,10 +86,10 @@ function BallVisual.Create(at: Vector3, withTrail: boolean): Part
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = top
 		trail.Attachment1 = bottom
-		trail.Lifetime = 0.35
+		trail.Lifetime = trailLook.Lifetime
 		trail.FaceCamera = true
-		trail.LightEmission = 0.6
-		trail.Color = ColorSequence.new(Color3.new(1, 1, 1), BallVisual.COLOR)
+		trail.LightEmission = trailLook.LightEmission
+		trail.Color = sequence(trailLook.Colors)
 		trail.Transparency = NumberSequence.new(0.2, 1)
 		trail.Parent = ball
 	end
