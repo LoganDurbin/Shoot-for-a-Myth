@@ -1,5 +1,5 @@
 --!strict
--- The local player's upgrade levels, rebirths, passes, boosts and Index, as
+-- The local player's upgrade levels, rebirths, stage reached, passes, boosts and Index, as
 -- the server last sent them (Upgrades_Update, Store_Update, Index_Update),
 -- for menus that show numbers
 -- that depend on them (shared Perks). OnLuckChanged also fires when a boost
@@ -86,6 +86,7 @@ function PerkState.Start()
 			state = table.clone(state)
 			state.Upgrades = payload.Levels
 			state.Rebirths = if type(payload.Rebirths) == "number" then payload.Rebirths else 0
+			state.StageReached = if type(payload.StageReached) == "number" then payload.StageReached else 1
 			notify()
 		end
 	end

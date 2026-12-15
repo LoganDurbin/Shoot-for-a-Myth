@@ -8,6 +8,7 @@ local Config = script.Parent.Config
 local Index = require(script.Parent.Index)
 local Monetization = require(Config.Monetization)
 local Rebirth = require(Config.Rebirth)
+local Spots = require(Config.Spots)
 local ShotRules = require(script.Parent.ShotRules)
 local Upgrades = require(Config.Upgrades)
 
@@ -23,6 +24,7 @@ export type State = {
 	Robux: RobuxState?,
 	Index: Index.Found?,
 	Rebirths: number?,
+	StageReached: number?,
 }
 
 local Perks = {}
@@ -42,11 +44,12 @@ function Perks.BoostActive(state: State, key: Monetization.BoostKey, now: number
 end
 
 -- (rarity luck, mutation luck): Roll and Mutation Luck upgrades, with the
--- Luck boost doubling rarity luck while active, rebirths raising rarity luck
--- and Index mutation sets raising mutation luck.
+-- Luck boost doubling rarity luck while active, rebirths and stages reached
+-- raising rarity luck and Index mutation sets raising mutation luck.
 function Perks.Luck(state: State, now: number): (number, number)
 	local rarity, mutation = Upgrades.Luck(state.Upgrades)
 	rarity *= Rebirth.LuckMultiplier(state.Rebirths)
+	rarity *= Spots.StageLuckMultiplier(state.StageReached)
 	mutation *= Index.MutationLuckMultiplier(state.Index)
 	if Perks.BoostActive(state, "Luck", now) then
 		rarity *= Monetization.BOOST_LUCK_MULTIPLIER

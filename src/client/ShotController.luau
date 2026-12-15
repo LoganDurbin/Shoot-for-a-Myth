@@ -251,6 +251,9 @@ local function decide(choice: "CashOut" | "StepBack")
 		local info = Units.ById[unit.Id]
 		local text, color = ShotUI.UnitText(if info then info.Name else unit.Id, unit.Rarity, unit.Mutation)
 		ShotUI.Toast(text, color)
+	elseif result.Choice == "StepBack" and type(result.NewStage) == "table" then
+		local bonus = math.round((tonumber(result.NewStage.RollLuckBonus) or 0) * 100)
+		ShotUI.Toast(`New stage: {result.NewStage.Name}! +{bonus}% Roll Luck`, Color3.fromRGB(150, 235, 170))
 	end
 	setIdle()
 end

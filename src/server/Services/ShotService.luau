@@ -353,7 +353,22 @@ local function decide(player: Player, choice: unknown)
 		series.SpotIndex += 1
 		series.State = "Ready"
 		placeAt(player, series.SpotIndex)
-		return { Ok = true, Choice = "StepBack", SpotIndex = series.SpotIndex }
+		-- The first step into a new stage grants its permanent bonus.
+		local stage = Spots.List[series.SpotIndex].Stage
+		local newStage: Spots.StageInfo? = nil
+		DataService.Mutate(player, function(data)
+			if stage > data.StageReached then
+				data.StageReached = stage
+				newStage = Spots.Stages[stage]
+			end
+		end)
+		local reached = newStage :: Spots.StageInfo?
+		return {
+			Ok = true,
+			Choice = "StepBack",
+			SpotIndex = series.SpotIndex,
+			NewStage = if reached then { Name = reached.Name, RollLuckBonus = reached.RollLuckBonus } else nil,
+		}
 	end
 	return { Ok = false, Reason = "BadChoice" }
 end

@@ -40,6 +40,7 @@ local function payload(data: Data): { [string]: any }
 		BestSpot = data.Stats.BestSpot,
 		Cash = data.Cash,
 		Rebirths = data.Rebirths,
+		StageReached = data.StageReached,
 	}
 end
 
