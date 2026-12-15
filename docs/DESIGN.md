@@ -45,7 +45,8 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 - The series moves through spots, starting on the court and continuing past it into new environments (stages). Further spots have smaller green zones and better rarity odds.
 - **Stage 1 (court):** Free Throw → Mid-Range → Three → Logo → Half Court → Full Court.
-- **Further stages:** new environments beyond the court (names and settings TBD). Reaching a stage for the first time grants a small permanent stat bonus (*tune*).
+- **Stage 2 (Enchanted Forest):** Mossy Stones → Mushroom Ring → Elder Oak → Moonwell. Stepping into it for the first time grants +10% Roll Luck permanently (kept on rebirth).
+- **Further stages:** new environments beyond the forest (names and settings TBD). Reaching a stage for the first time grants a small permanent stat bonus (*tune*).
 - The **Starting Spot** upgrade lets experienced players begin further back. Players may always choose a closer, safer start.
 
 ## Units

@@ -1,6 +1,6 @@
 --!strict
--- Shot spots in series order. Stage 1 is the court; later stages (beyond the
--- court) come in a later milestone. All numbers are *tune* placeholders.
+-- Shot spots in series order. Stage 1 is the court; stage 2 is the Enchanted
+-- Forest past it. All numbers are *tune* placeholders.
 --
 -- GreenWidth / GreyWidth: fractions of the meter (0..1). Grey is the band
 --   on each side of green.
@@ -101,6 +101,63 @@ Spots.List = {
 		MissPayout = 160,
 		RarityWeights = { Common = 12, Uncommon = 22, Rare = 26, Epic = 21, Legendary = 12, Mythic = 5.2, Secret = 1.8 },
 	},
+	{
+		Id = "MossyStones",
+		Name = "Mossy Stones",
+		Stage = 2,
+		GreenWidth = 0.04,
+		GreyWidth = 0.045,
+		MissPayout = 300,
+		RarityWeights = { Common = 8, Uncommon = 18, Rare = 25, Epic = 23, Legendary = 15, Mythic = 7.5, Secret = 3.5 },
+	},
+	{
+		Id = "MushroomRing",
+		Name = "Mushroom Ring",
+		Stage = 2,
+		GreenWidth = 0.035,
+		GreyWidth = 0.04,
+		MissPayout = 550,
+		RarityWeights = { Common = 5, Uncommon = 14, Rare = 23, Epic = 25, Legendary = 18, Mythic = 9.8, Secret = 5.2 },
+	},
+	{
+		Id = "ElderOak",
+		Name = "Elder Oak",
+		Stage = 2,
+		GreenWidth = 0.03,
+		GreyWidth = 0.035,
+		MissPayout = 1000,
+		RarityWeights = { Common = 3, Uncommon = 10, Rare = 20, Epic = 26, Legendary = 21, Mythic = 12.5, Secret = 7.5 },
+	},
+	{
+		Id = "Moonwell",
+		Name = "Moonwell",
+		Stage = 2,
+		GreenWidth = 0.025,
+		GreyWidth = 0.03,
+		MissPayout = 1800,
+		RarityWeights = { Common = 2, Uncommon = 7, Rare = 16, Epic = 26, Legendary = 24, Mythic = 15, Secret = 10 },
+	},
 } :: { SpotInfo }
+
+export type StageInfo = {
+	Name: string,
+	-- Permanent Roll Luck added the first time a series steps into this stage.
+	RollLuckBonus: number,
+}
+
+-- Stages by number; a spot's Stage indexes this.
+Spots.Stages = {
+	{ Name = "The Court", RollLuckBonus = 0 },
+	{ Name = "Enchanted Forest", RollLuckBonus = 0.1 },
+} :: { StageInfo }
+
+-- Roll Luck multiplier from every stage reached so far (1 = the court only).
+function Spots.StageLuckMultiplier(reached: number?): number
+	local bonus = 0
+	for stage = 1, math.min(reached or 1, #Spots.Stages) do
+		bonus += Spots.Stages[stage].RollLuckBonus
+	end
+	return 1 + bonus
+end
 
 return Spots

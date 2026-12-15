@@ -43,6 +43,9 @@ export type Data = {
 	-- Rebirths done (shared Config/Rebirth). Each resets cash and upgrades
 	-- for a permanent income and luck bonus.
 	Rebirths: number,
+	-- Furthest stage a series has stepped into (shared Config/Spots Stages);
+	-- each stage reached adds its Roll Luck bonus. Kept on rebirth.
+	StageReached: number,
 	-- Daily goals (shared Config/Daily; days are os.time() // DAY_SECONDS).
 	-- Day: the day quests were last rolled; Baseline: Stats values when it
 	-- began; Claimed: quest id to true. LoginDay: day the login reward was
@@ -123,6 +126,7 @@ local DataTemplate: Data = {
 	},
 	Index = {},
 	Rebirths = 0,
+	StageReached = 1,
 	Daily = { Day = 0, Baseline = {}, Claimed = {}, LoginDay = 0, Streak = 0, PendingEggs = 0 },
 	Stats = {
 		SeriesStarted = 0,
