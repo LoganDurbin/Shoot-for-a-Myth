@@ -1,7 +1,9 @@
 --!strict
--- The ball the shooter dribbles while waiting in stance. Local and visual
--- only. Its bounce is timed from the stance animation, so it leaves the
--- hands on the push, hits the floor and returns as the hands come back up.
+-- The ball the shooter dribbles while waiting in stance, under the right
+-- hand (at the shooter's right side, so the stance camera can see it past
+-- the body). Local and visual only. Its bounce is timed from the stance
+-- animation: it leaves the hand on the push, hits the floor and returns as
+-- the hand comes back up.
 
 local RunService = game:GetService("RunService")
 
@@ -11,8 +13,7 @@ local BallVisual = require(script.Parent.BallVisual)
 local LEAVE_HANDS = 0.26
 local HIT_FLOOR = 0.47
 local BACK_IN_HANDS = 0.71
-local BELOW_HANDS = 0.1 -- ball centre sits a little under the palms...
-local AHEAD_OF_HANDS = 0.4 -- ...and out in front of them, so the stance camera can see it
+local PALM_OFFSET = 0.16 -- half the R15 hand's thickness
 
 local StanceBall = {}
 
@@ -35,15 +36,12 @@ function StanceBall.Start(character: Model, track: AnimationTrack?)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local rightHand = character:FindFirstChild("RightHand") :: BasePart?
-	local leftHand = character:FindFirstChild("LeftHand") :: BasePart?
-	if root == nil or humanoid == nil or rightHand == nil or leftHand == nil then
+	if root == nil or humanoid == nil or rightHand == nil then
 		return
 	end
 
 	local held = function(): Vector3
-		local look = root.CFrame.LookVector
-		local ahead = Vector3.new(look.X, 0, look.Z).Unit * AHEAD_OF_HANDS
-		return (rightHand.Position + leftHand.Position) / 2 - Vector3.yAxis * BELOW_HANDS + ahead
+		return rightHand.Position - Vector3.yAxis * (BallVisual.DIAMETER / 2 + PALM_OFFSET)
 	end
 	local newBall = BallVisual.Create(held(), false)
 	newBall.Name = "StanceBall"

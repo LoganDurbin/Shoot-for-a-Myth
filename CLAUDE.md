@@ -57,16 +57,16 @@ selene src           # lint
 - `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
 - `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's looped stance routine and its shot. While an animation id is empty, Studio playtests fall back to the KeyframeSequence in `ReplicatedStorage.DevAnimations` (live games play nothing).
-- `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled in stance, timed from the stance animation; shared ball builder.
+- `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled under the right hand in stance, timed from the stance animation; shared ball builder (ball 1.5 studs).
 
 ## Map (built in Studio, not in Rojo)
 
 `Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
 - `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
-- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
+- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25), attribute `RimRadius` 1.4, sized for the 1.5-stud ball), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
 - `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
-- Animations are published (ids in `Config/ShotStyles`); the rig and unpublished copies were removed. To edit one, import it into the Clip Editor by id. A new style can still preview in Studio by putting its KeyframeSequence in `ReplicatedStorage.DevAnimations`.
+- Animations are published (ids in `Config/ShotStyles`); the rig and unpublished copies were removed. To edit one, import it into the Clip Editor by id. In Studio playtests a KeyframeSequence in `ReplicatedStorage.DevAnimations` overrides the published id, for previewing; it now holds the right-side `StanceDribble` (not yet published). Delete the preview copy once its animation is published.
 
 ## Decisions
 

@@ -3,9 +3,11 @@
 -- looped stance routine while waiting, and the shot itself. Tracks played
 -- from the local player's Animator replicate to other players.
 --
--- Unpublished animations: in Studio only, an empty animation id falls back
--- to a KeyframeSequence in ReplicatedStorage.DevAnimations, registered for
--- the session. Those temporary ids only exist on this client.
+-- Previewing animations: in Studio only, a KeyframeSequence in
+-- ReplicatedStorage.DevAnimations named by the style's Dev*Keyframes takes
+-- priority over the published id, registered for the session (the temporary
+-- id only exists on this client). Live games always use the published id.
+-- Delete the preview copy once it is published.
 
 local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -57,7 +59,7 @@ local function load(
 	priority: Enum.AnimationPriority,
 	looped: boolean
 ): AnimationTrack?
-	local id = if published ~= "" then published else devAnimationId(devName)
+	local id = devAnimationId(devName) or (if published ~= "" then published else nil)
 	if id == nil or animator == nil then
 		return nil
 	end

@@ -6,9 +6,9 @@
 -- exists: never rename or remove a shipped id.
 --
 -- ShotAnimationId / StanceAnimationId: "rbxassetid://<id>" of an animation
--- the game owner can use. While one is empty, Studio playtests fall back to
--- the KeyframeSequence named by DevShotKeyframes / DevStanceKeyframes in
--- ReplicatedStorage.DevAnimations; live games play nothing.
+-- the game owner can use. In Studio playtests, a KeyframeSequence named by
+-- DevShotKeyframes / DevStanceKeyframes in ReplicatedStorage.DevAnimations
+-- overrides it, for previewing changes before publishing.
 
 export type ShotStyle = {
 	Id: string,

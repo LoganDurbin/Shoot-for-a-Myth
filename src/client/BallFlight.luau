@@ -13,7 +13,8 @@ local BallVisual = require(script.Parent.BallVisual)
 export type Outcome = "Make" | "RimOut" | "Airball"
 
 local SETTLE_TIME = 1.2 -- seconds of loose physics after the scripted part
-local NET_DROP_TIME = 0.22
+local NET_DROP_TIME = 0.25
+local NET_LENGTH = 2.2
 
 local BallFlight = {}
 
@@ -38,8 +39,9 @@ end
 
 -- Starts the flight and returns the ball at once; onDone runs when the
 -- sequence ends and the ball has been cleaned up.
-function BallFlight.Launch(from: Vector3, rim: Vector3, outcome: Outcome, onDone: () -> ()): BasePart
+function BallFlight.Launch(from: Vector3, rim: Vector3, rimRadius: number, outcome: Outcome, onDone: () -> ()): BasePart
 	local ball = BallVisual.Create(from, true)
+	local ballRadius = BallVisual.DIAMETER / 2
 	ball.Name = "ShotBall"
 	local flat = Vector3.new(rim.X - from.X, 0, rim.Z - from.Z)
 	local distance = flat.Magnitude
@@ -50,10 +52,10 @@ function BallFlight.Launch(from: Vector3, rim: Vector3, outcome: Outcome, onDone
 
 	task.spawn(function()
 		if outcome == "Make" then
-			local entry = rim + Vector3.yAxis * 0.6
+			local entry = rim + Vector3.yAxis * (ballRadius + 0.2)
 			arc(ball, from, entry, duration, apex)
 			-- Straight down through the rim and net.
-			local below = rim - Vector3.yAxis * 1.6
+			local below = rim - Vector3.yAxis * (NET_LENGTH + ballRadius)
 			local elapsed = 0
 			while elapsed < NET_DROP_TIME do
 				elapsed = math.min(elapsed + RunService.PreRender:Wait(), NET_DROP_TIME)
@@ -61,11 +63,15 @@ function BallFlight.Launch(from: Vector3, rim: Vector3, outcome: Outcome, onDone
 			end
 			release(ball, Vector3.new(0, -6, 0) - forward)
 		elseif outcome == "RimOut" then
-			local hit = rim - forward * 0.62 + Vector3.yAxis * 0.25 + right * random:NextNumber(-0.3, 0.3)
+			-- Resting on the front of the rim.
+			local hit = rim
+				- forward * (rimRadius + ballRadius * 0.3)
+				+ Vector3.yAxis * (ballRadius * 0.8)
+				+ right * random:NextNumber(-0.3, 0.3)
 			arc(ball, from, hit, duration, apex)
 			release(ball, -forward * 9 + Vector3.yAxis * 9 + right * random:NextNumber(-5, 5))
 		else
-			local short = rim - forward * 3 - Vector3.yAxis * 0.5 + right * random:NextNumber(-0.8, 0.8)
+			local short = rim - forward * (rimRadius + 2.5) - Vector3.yAxis * 0.5 + right * random:NextNumber(-0.8, 0.8)
 			arc(ball, from, short, duration, apex * 0.9)
 			release(ball, forward * 8 - Vector3.yAxis * 6)
 		end

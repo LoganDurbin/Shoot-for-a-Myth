@@ -126,12 +126,16 @@ local function invoke(remote: RemoteFunction, ...: any): any
 	return result
 end
 
-local function rimPosition(): Vector3?
+local DEFAULT_RIM_RADIUS = 1.4
+
+-- Rim centre and radius (attribute RimRadius on the tagged part).
+local function rimInfo(): (Vector3?, number)
 	local rim = CollectionService:GetTagged(MapTags.RimCenter)[1]
 	if rim and rim:IsA("BasePart") then
-		return rim.Position
+		local radius = rim:GetAttribute("RimRadius")
+		return rim.Position, if type(radius) == "number" then radius else DEFAULT_RIM_RADIUS
 	end
-	return nil
+	return nil, DEFAULT_RIM_RADIUS
 end
 
 -- Where the ball leaves the hands: above the head, slightly toward the rim.
@@ -156,12 +160,13 @@ end
 
 -- Plays the ball flight with the camera following it; calls onDone after.
 local function playFlight(made: boolean, zone: string, onDone: () -> ())
-	local from, rim = releasePoint(), rimPosition()
+	local from = releasePoint()
+	local rim, rimRadius = rimInfo()
 	if from == nil or rim == nil then
 		onDone()
 		return
 	end
-	local ball = BallFlight.Launch(from, rim, outcomeFor(made, zone), function()
+	local ball = BallFlight.Launch(from, rim, rimRadius, outcomeFor(made, zone), function()
 		ShotCamera.Stance()
 		onDone()
 	end)
