@@ -92,9 +92,14 @@ local function readPlot(model: Model): Plot?
 	}
 end
 
--- Direction from a slot out into the room: away from the wall its locker
--- backs onto (the axis on which the slot is furthest from the centre).
+-- Direction from a slot out into the room, away from its locker: the slot's
+-- FacingX / FacingZ attributes, or else away from the axis on which the slot
+-- is furthest from the centre.
 function PlotMap.SlotFacing(plot: Plot, slot: BasePart): Vector3
+	local x, z = slot:GetAttribute("FacingX"), slot:GetAttribute("FacingZ")
+	if type(x) == "number" and type(z) == "number" and (x ~= 0 or z ~= 0) then
+		return Vector3.new(x, 0, z).Unit
+	end
 	local offset = slot.Position - plot.Center
 	if math.abs(offset.X) > math.abs(offset.Z) then
 		return Vector3.new(-math.sign(offset.X), 0, 0)

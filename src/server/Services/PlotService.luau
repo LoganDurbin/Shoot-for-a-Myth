@@ -10,6 +10,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
@@ -28,8 +29,12 @@ local REMOTE_LIMIT = { Capacity = 8, RefillPerSecond = 4 }
 local COLLECT_COOLDOWN = 1.5
 local PAD_REFRESH = 1
 local EMPTY_SIGN = "EMPTY PLOT"
--- Placeholder beast size, to fill a locker (about 5 wide and 7 tall inside).
-local UNIT_SIZE = Vector3.new(3.2, 4.2, 3.2)
+-- Every unit is scaled to fit this box on its spot (across the spot, height,
+-- out from the locker), times its rarity's DisplayScale. Spots are 8 apart;
+-- there is more room out into the floor, so long units can be deeper.
+local SPOT_BUDGET = Vector3.new(6.5, 9, 10) -- height keeps the nameplate above the locker in view
+local PLACEHOLDER_SIZE = Vector3.new(4, 6, 4)
+local UNIT_ART_FOLDER = "UnitModels" -- ServerStorage.UnitModels.<unit Id>
 local PAD_IDLE = "COLLECT"
 local PLATE_EMPTY = Color3.fromRGB(235, 235, 240)
 local PLATE_FILLED = Color3.fromRGB(26, 28, 36)
@@ -77,39 +82,76 @@ local function slotPrompt(slot: BasePart): ProximityPrompt?
 	return slot:FindFirstChild("SlotPrompt") :: ProximityPrompt?
 end
 
-local function buildUnitModel(plot: Plot, slot: BasePart, unit: { Id: string, Mutation: string }): Model
+-- Placeholder look until a unit has art: a block in the rarity colour, with
+-- a glowing cap in the mutation colour when mutated. Pivot at its feet.
+local function placeholderModel(unit: { Id: string, Mutation: string }): Model
 	local info = Units.ById[unit.Id]
 	local rarity = Rarities.Info[info.Rarity]
-	local mutation = (Mutations.Info :: any)[unit.Mutation] or Mutations.Info.None
-
-	-- Placeholder look until unit art exists: a block in the rarity colour
-	-- standing in the slot's locker, with a glowing cap in the mutation
-	-- colour when mutated.
+	local mutation = (Mutations.Info :: any)[unit.Mutation]
 	local model = Instance.new("Model")
-	model.Name = "PlacedUnit"
-	local base = slot.Position + Vector3.yAxis * (slot.Size.Y / 2)
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Anchored = true
-	body.Size = UNIT_SIZE
+	body.Size = PLACEHOLDER_SIZE
 	body.Color = rarity.Color
 	body.Material = Enum.Material.SmoothPlastic
-	local center = base + Vector3.yAxis * UNIT_SIZE.Y / 2
-	local facing = PlotMap.SlotFacing(plot, slot)
-	body.CFrame = CFrame.lookAt(center, center + facing)
+	body.CFrame = CFrame.new(0, PLACEHOLDER_SIZE.Y / 2, 0)
 	body.Parent = model
-	if unit.Mutation ~= "None" then
+	if unit.Mutation ~= "None" and mutation then
 		local cap = Instance.new("Part")
 		cap.Name = "MutationCap"
 		cap.Anchored = true
 		cap.CanCollide = false
-		cap.Size = Vector3.new(UNIT_SIZE.X + 0.2, 0.4, UNIT_SIZE.Z + 0.2)
+		cap.Size = Vector3.new(PLACEHOLDER_SIZE.X + 0.2, 0.4, PLACEHOLDER_SIZE.Z + 0.2)
 		cap.Color = mutation.Color
 		cap.Material = Enum.Material.Neon
-		cap.CFrame = body.CFrame * CFrame.new(0, UNIT_SIZE.Y / 2 + 0.2, 0)
+		cap.CFrame = CFrame.new(0, PLACEHOLDER_SIZE.Y + 0.2, 0)
 		cap.Parent = model
 	end
-	model.PrimaryPart = body
+	-- No PrimaryPart, so the pivot stays at the feet rather than the body.
+	model.WorldPivot = CFrame.new()
+	return model
+end
+
+-- The unit's art from ServerStorage.UnitModels.<Id>, if it exists.
+-- Art convention: the model's pivot is at its feet, and it faces along the
+-- pivot's LookVector.
+local function artModel(unitId: string): Model?
+	local folder = ServerStorage:FindFirstChild(UNIT_ART_FOLDER)
+	local art = folder and folder:FindFirstChild(unitId)
+	if art and art:IsA("Model") then
+		local model = art:Clone()
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+			end
+		end
+		return model
+	end
+	return nil
+end
+
+-- Scales a model, keeping its proportions, so it fills its share of the
+-- spot's size budget whatever size it was built at.
+local function fitToSpot(model: Model, share: number)
+	local size = model:GetExtentsSize()
+	if size.X <= 0 or size.Y <= 0 or size.Z <= 0 then
+		return
+	end
+	local budget = SPOT_BUDGET * share
+	local factor = math.min(budget.X / size.X, budget.Y / size.Y, budget.Z / size.Z)
+	model:ScaleTo(model:GetScale() * factor)
+end
+
+local function buildUnitModel(plot: Plot, slot: BasePart, unit: { Id: string, Mutation: string }): Model
+	local info = Units.ById[unit.Id]
+	local model = artModel(unit.Id) or placeholderModel(unit)
+	model.Name = "PlacedUnit"
+	model:PivotTo(CFrame.new())
+	fitToSpot(model, Rarities.Info[info.Rarity].DisplayScale)
+	-- Stand on the spot in front of the locker, facing into the room.
+	local feet = slot.Position + Vector3.yAxis * (slot.Size.Y / 2)
+	model:PivotTo(CFrame.lookAt(feet, feet + PlotMap.SlotFacing(plot, slot)))
 	return model
 end
 
