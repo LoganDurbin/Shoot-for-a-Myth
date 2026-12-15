@@ -23,12 +23,12 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local CourtMap = require(ServerScriptService.Util.CourtMap)
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
-local WeightedRandom = require(ServerScriptService.Util.WeightedRandom)
+local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
-local Units = require(ReplicatedStorage.Shared.Config.Units)
+local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
 
 type Shot = {
 	Id: number,
@@ -38,6 +38,7 @@ type Shot = {
 
 type Series = {
 	State: "Ready" | "Shooting" | "Decision",
+	StartSpot: number, -- where this series began; a miss there pays nothing
 	SpotIndex: number,
 	Shot: Shot?,
 }
@@ -55,19 +56,26 @@ local inStance: { [Player]: boolean } = {}
 local entering: { [Player]: boolean } = {}
 local nextShotId = 0
 
-local function modifiersFor(_player: Player): ShotRules.Modifiers
-	-- Upgrades milestone: derive from the player's saved upgrades.
-	return ShotRules.DEFAULT_MODIFIERS
+local function upgradeLevels(player: Player): Upgrades.Levels?
+	local data = DataService.GetSnapshot(player)
+	return if data then data.Upgrades else nil
 end
 
-local function luckFor(_player: Player): (number, number)
-	-- Upgrades milestone: Roll Luck, Mutation Luck.
-	return 1, 1
+local function modifiersFor(player: Player): ShotRules.Modifiers
+	return Upgrades.ShotModifiers(upgradeLevels(player))
 end
 
-local function startSpotFor(_player: Player): number
-	-- Upgrades milestone: the starting spot the player picked from those unlocked.
-	return 1
+local function luckFor(player: Player): (number, number)
+	return Upgrades.Luck(upgradeLevels(player))
+end
+
+-- The starting spot the player picked, within what Starting Spot unlocks.
+local function startSpotFor(player: Player): number
+	local data = DataService.GetSnapshot(player)
+	if data == nil then
+		return 1
+	end
+	return math.clamp(math.floor(data.StartSpot), 1, Upgrades.MaxStartSpot(data.Upgrades))
 end
 
 local function shotExpired(shot: Shot): boolean
@@ -187,7 +195,12 @@ local function beginShot(player: Player)
 	end
 
 	if series == nil then
-		series = { State = "Ready", SpotIndex = startSpotFor(player) }
+		local start = startSpotFor(player)
+		-- The starting spot may have changed since the player was placed.
+		if player:GetAttribute("ShotSpot") ~= start and not placeAt(player, start) then
+			return { Ok = false, Reason = "NotInStance" }
+		end
+		series = { State = "Ready", StartSpot = start, SpotIndex = start }
 		seriesByPlayer[player] = series
 		DataService.Mutate(player, function(data)
 			data.Stats.SeriesStarted += 1
@@ -239,7 +252,9 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 
 	local spotIndex = series.SpotIndex
 	local spot = Spots.List[spotIndex]
-	local payout = if made then 0 else spot.MissPayout
+	-- A miss pays only after stepping back at least once, so deliberate misses
+	-- from the starting spot (whichever one the player starts from) earn nothing.
+	local payout = if made or spotIndex == series.StartSpot then 0 else spot.MissPayout
 
 	DataService.Mutate(player, function(data)
 		data.Stats.Shots += 1
@@ -281,18 +296,12 @@ end
 local function cashOut(player: Player, series: Series)
 	local spot = Spots.List[series.SpotIndex]
 	local rollLuck, mutationLuck = luckFor(player)
-	local rarity = WeightedRandom.pick(rng, Odds.rarity(spot, rollLuck))
-	local pool = Units.ByRarity[rarity]
-	local unit = pool[rng:NextInteger(1, #pool)]
-	local mutation = WeightedRandom.pick(rng, Odds.mutation(mutationLuck))
+	local rolled = UnitRoll.Roll(rng, Odds.rarity(spot, rollLuck), mutationLuck)
 
 	local uid: string? = nil
 	local ok = DataService.Mutate(player, function(data)
-		local newUid = tostring(data.NextUnitUid)
-		data.NextUnitUid += 1
-		data.Units[newUid] = { Id = unit.Id, Mutation = mutation, ObtainedAt = os.time() }
 		data.Stats.CashOuts += 1
-		uid = newUid
+		uid = UnitRoll.Add(data, rolled)
 	end)
 	if not ok then
 		-- Keep the decision open so the player can retry.
@@ -304,7 +313,7 @@ local function cashOut(player: Player, series: Series)
 	return {
 		Ok = true,
 		Choice = "CashOut",
-		Unit = { Uid = uid, Id = unit.Id, Rarity = rarity, Mutation = mutation },
+		Unit = { Uid = uid, Id = rolled.Id, Rarity = rolled.Rarity, Mutation = rolled.Mutation },
 	}
 end
 

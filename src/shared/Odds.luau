@@ -5,6 +5,7 @@
 -- Luck multiplies each tier's weight by luck^(tierIndex - 1), so it shifts
 -- odds toward higher tiers. luck = 1 leaves the configured odds unchanged.
 
+local Eggs = require(script.Parent.Config.Eggs)
 local Mutations = require(script.Parent.Config.Mutations)
 local Rarities = require(script.Parent.Config.Rarities)
 local Spots = require(script.Parent.Config.Spots)
@@ -33,6 +34,12 @@ end
 function Odds.rarity(spot: Spots.SpotInfo, luck: number?): { Entry<Rarities.RarityId> }
 	return build(Rarities.Order, function(id)
 		return spot.RarityWeights[id] or 0
+	end, luck or 1)
+end
+
+function Odds.egg(egg: Eggs.EggInfo, luck: number?): { Entry<Rarities.RarityId> }
+	return build(Rarities.Order, function(id)
+		return egg.RarityWeights[id] or 0
 	end, luck or 1)
 end
 

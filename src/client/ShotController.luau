@@ -8,19 +8,18 @@
 -- shoot. Q (gamepad B) or the Leave Court button leaves. Touch devices get a
 -- SHOOT button only while in stance.
 
-local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local MapTags = require(ReplicatedStorage.Shared.MapTags)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local ShotStyles = require(ReplicatedStorage.Shared.Config.ShotStyles)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
 local BallFlight = require(script.Parent.BallFlight)
+local HoopVisual = require(script.Parent.HoopVisual)
 local ShotAnimation = require(script.Parent.ShotAnimation)
 local ShotCamera = require(script.Parent.ShotCamera)
 local ShotMeter = require(script.Parent.ShotMeter)
@@ -126,18 +125,7 @@ local function invoke(remote: RemoteFunction, ...: any): any
 	return result
 end
 
-local DEFAULT_RIM_RADIUS = 1.4
-
 -- Rim centre and radius (attribute RimRadius on the tagged part).
-local function rimInfo(): (Vector3?, number)
-	local rim = CollectionService:GetTagged(MapTags.RimCenter)[1]
-	if rim and rim:IsA("BasePart") then
-		local radius = rim:GetAttribute("RimRadius")
-		return rim.Position, if type(radius) == "number" then radius else DEFAULT_RIM_RADIUS
-	end
-	return nil, DEFAULT_RIM_RADIUS
-end
-
 -- Where the ball leaves the hands: above the head, slightly toward the rim.
 local function releasePoint(): Vector3?
 	local character = player.Character
@@ -161,7 +149,7 @@ end
 -- Plays the ball flight with the camera following it; calls onDone after.
 local function playFlight(made: boolean, zone: string, onDone: () -> ())
 	local from = releasePoint()
-	local rim, rimRadius = rimInfo()
+	local rim, rimRadius = HoopVisual.Rim()
 	if from == nil or rim == nil then
 		onDone()
 		return

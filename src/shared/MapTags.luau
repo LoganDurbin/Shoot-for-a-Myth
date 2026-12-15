@@ -7,5 +7,6 @@ return {
 	RimCenter = "RimCenter", -- invisible part at the centre of the rim
 	ShootZone = "ShootZone", -- pad that puts a player into shooting stance
 	CourtExit = "CourtExit", -- where a player is placed when leaving the court
+	Stall = "Stall", -- a hub stall's Interact part; attribute StallId (Upgrades, Shop, Eggs, BallWheel)
 	Plot = "Plot", -- plot model; attribute PlotIndex, slots are parts with SlotIndex under Floors.FloorN
 }

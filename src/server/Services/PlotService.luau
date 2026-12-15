@@ -68,6 +68,7 @@ local function inventoryPayload(data: Data): { [string]: any }
 		Placed = table.clone(data.Placed),
 		IncomeBanked = data.IncomeBanked,
 		IncomeSince = data.IncomeSince,
+		Upgrades = table.clone(data.Upgrades),
 		ServerTime = os.time(),
 	}
 end

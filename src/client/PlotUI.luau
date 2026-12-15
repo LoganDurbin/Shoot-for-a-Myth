@@ -9,6 +9,7 @@ local Income = require(ReplicatedStorage.Shared.Income)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
+local FitPanel = require(script.Parent.FitPanel)
 
 export type Choice = { Uid: string, Id: string, Mutation: string }
 
@@ -32,6 +33,7 @@ local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5, 0.5)
 panel.Position = UDim2.fromScale(0.5, 0.5)
 panel.Size = UDim2.fromOffset(380, 420)
+FitPanel.Attach(panel, Vector2.new(380, 420))
 panel.BackgroundColor3 = COLORS.Panel
 panel.BackgroundTransparency = 0.05
 panel.Parent = gui

@@ -57,7 +57,7 @@ function StanceBall.Start(character: Model, track: AnimationTrack?)
 			return
 		end
 		local phase = (track.TimePosition % track.Length) / track.Length
-		local floorY = root.Position.Y - humanoid.HipHeight - root.Size.Y / 2 + BallVisual.DIAMETER / 2
+		local floorY = root.Position.Y - humanoid.HipHeight - root.Size.Y / 2 + newBall.Size.Y / 2
 		local floor = Vector3.new(hands.X, floorY, hands.Z)
 		if phase < LEAVE_HANDS or phase >= BACK_IN_HANDS then
 			newBall.Position = hands

@@ -41,7 +41,7 @@ end
 -- sequence ends and the ball has been cleaned up.
 function BallFlight.Launch(from: Vector3, rim: Vector3, rimRadius: number, outcome: Outcome, onDone: () -> ()): BasePart
 	local ball = BallVisual.Create(from, true)
-	local ballRadius = BallVisual.DIAMETER / 2
+	local ballRadius = BallVisual.Diameter() / 2
 	ball.Name = "ShotBall"
 	local flat = Vector3.new(rim.X - from.X, 0, rim.Z - from.Z)
 	local distance = flat.Magnitude

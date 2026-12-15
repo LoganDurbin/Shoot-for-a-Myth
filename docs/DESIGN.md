@@ -54,7 +54,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Rarity tiers (draft): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret. Mutations (draft): None, Gold, Diamond, Rainbow.
 - Roster (draft, in `src/shared/Config/Units.luau`): folklore creatures such as Pixie and Gnome at Common, rising through Griffin and Minotaur, Phoenix and Kraken, to Fenrir and Jormungandr at Mythic. Secret holds original myths (first: the Hoopwyrm).
 - Odds are always shown as percentages, including any active boosts.
-- Sell unwanted units for cash. Fusing duplicates for a mutation chance is a later candidate.
+- Sell unwanted units for cash *(built)*: 60 seconds of the unit's base income (rarity × mutation, *tune*), from the Beasts panel. A unit on the plot must be picked up first. Epic and rarer or mutated units ask for a second click; a button sells every unplaced plain Common at once. Fusing duplicates for a mutation chance is a later candidate.
 
 ## Eggs (passive hatching)
 
@@ -62,6 +62,10 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Each egg tier has its own odds and a hatch timer that grows with tier (*tune*).
 - Hatching runs on server timestamps (`hatchesAt`), so it continues while offline.
 - The number of eggs hatching at once is limited (upgradeable, *tune*).
+- *(built)* Tiers (draft, `Config/Eggs`): Basic $1,000 / 1 min (Common–Legendary), Golden $15,000 / 5 min (Uncommon–Mythic), Mythic $250,000 / 20 min (Rare–Secret).
+- A bought egg goes straight into the incubator (2 slots, +1 per Egg Slots level up to 6). Once its timer ends the player presses Hatch; the unit is rolled then (rarity with Roll Luck, then mutation with Mutation Luck), exactly like a cash-out.
+- The panel shows every tier's odds as percentages, including the player's Roll Luck, before purchase.
+- Eggs cost in-game cash only, so they are not paid random items. If cash is ever sold for Robux, eggs need the PolicyService check.
 
 ## Plots
 
@@ -74,7 +78,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Unit models are placeholders (a block in the rarity colour with a mutation-coloured cap) until unit art exists.
 - Theme: each plot is a team locker room in its owner's team colour (tiled floor, benches, centre logo). Each slot is a floor spot in front of a locker with a numbered team jersey; the beast stands on the spot, facing into the room. The nameplate on top of the locker shows the number when empty and the beast's name, rarity and income when filled.
 - Unit sizes: every model is scaled, keeping its proportions, to fit a box on its spot (6.5 across, 9 tall, 10 deep), times a share by rarity (*tune*): Common 70%, Uncommon 75%, Rare 80%, Epic 85%, Legendary 92%, Mythic and Secret 100%. Art can be built at any size; rarer beasts read as bigger.
-- Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
+- Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side), numbered 1–14 left to right as seen from the entrance. More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
 ## Upgrades (bought with in-game cash, saved)
 
@@ -87,7 +91,13 @@ Each shot upgrade changes a different part of the shot:
 | Smaller Ball | Smaller ball | The edge of red becomes grey |
 | Starting Spot | Start further back | Unlocks later starting spots |
 
-Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Plot Slots, Offline Cap, Egg Slots.
+Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap, Egg Slots *(built)*; Plot Slots comes with extra floors.
+
+- Bought at the Upgrades stall in the hub. Each has levels with a cost growing per level and its effect shown before buying (draft numbers in `Config/Upgrades`, *tune*).
+- Starting Spot: each level unlocks the next spot as a start, but only after the player has made a shot from it. The panel lets the player pick any unlocked start, including closer ones.
+- A miss from the spot a series started at pays nothing, whichever spot that is.
+- Shown cash-out odds include the player's Roll Luck.
+- Bigger Rim and Smaller Ball are also visible: each player sees the shared hoop drawn larger (3% per level) and their ball smaller (4% per level) on their own screen only. Other players see the normal hoop; makes are decided by the server from the meter, never from these sizes.
 
 ## Cosmetics and styles (planned)
 
@@ -131,7 +141,7 @@ Rules:
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
 2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
-4. Upgrades, eggs, starting-spot menu, and the cash economy.
+4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades, the starting-spot menu, eggs and selling done)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
 6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.
