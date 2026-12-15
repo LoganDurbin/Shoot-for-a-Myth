@@ -1,7 +1,8 @@
 --!strict
 -- Robux items: gamepasses and developer products. Keys are saved in player
--- data: never rename or remove a shipped key. Ids are the Roblox asset ids
--- (0 until created); Price is the draft Robux price shown until the real
+-- data: never rename or remove a shipped key. Ids are the Roblox ids (created
+-- off sale on 2026-12-15; put them on sale on the Creator Dashboard). Price is
+-- the draft Robux price shown until the real
 -- price is read from Roblox (*tune*, set on the Creator Dashboard).
 --
 -- Rules (see docs/DESIGN.md):
@@ -48,21 +49,21 @@ Monetization.AUTO_COLLECT_SECONDS = 10
 Monetization.Passes = {
 	{
 		Key = "DoubleIncome",
-		PassId = 0,
+		PassId = 2123682498,
 		Name = "2x Income",
 		Description = "Every beast on your plot earns double, forever.",
 		Price = 199,
 	},
 	{
 		Key = "AutoCollect",
-		PassId = 0,
+		PassId = 2122381962,
 		Name = "Auto-Collect",
 		Description = "Your plot income goes straight to your cash, no pad needed.",
 		Price = 99,
 	},
 	{
 		Key = "VIP",
-		PassId = 0,
+		PassId = 2121188199,
 		Name = "VIP",
 		Description = "A VIP chat tag and one extra incubator slot.",
 		Price = 149,
@@ -72,7 +73,7 @@ Monetization.Passes = {
 Monetization.Products = {
 	{
 		Key = "CashSmall",
-		ProductId = 0,
+		ProductId = 3746158952,
 		Name = "Pile of Cash",
 		Description = "$25,000 cash.",
 		Price = 49,
@@ -82,7 +83,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "CashMedium",
-		ProductId = 0,
+		ProductId = 3746158987,
 		Name = "Bag of Cash",
 		Description = "$150,000 cash.",
 		Price = 199,
@@ -92,7 +93,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "CashLarge",
-		ProductId = 0,
+		ProductId = 3746158991,
 		Name = "Vault of Cash",
 		Description = "$1,000,000 cash.",
 		Price = 799,
@@ -102,7 +103,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "BoostIncome",
-		ProductId = 0,
+		ProductId = 3746158994,
 		Name = "2x Income Boost",
 		Description = "Double plot income for 15 minutes. Stacks in time.",
 		Price = 39,
@@ -112,7 +113,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "BoostLuck",
-		ProductId = 0,
+		ProductId = 3746159031,
 		Name = "2x Luck Boost",
 		Description = "Double Roll Luck on cash-outs and hatches for 15 minutes.",
 		Price = 49,
@@ -122,7 +123,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "BoostGreen",
-		ProductId = 0,
+		ProductId = 3746159032,
 		Name = "Wide Green Boost",
 		Description = "A 30% wider green window for 15 minutes.",
 		Price = 29,
