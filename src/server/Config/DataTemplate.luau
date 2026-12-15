@@ -101,6 +101,7 @@ export type Data = {
 		WheelSpins: number,
 		LongestSeries: number, -- most makes in one series
 		BestPull: number, -- best unit rolled, as a PullScore (rarity, then index, then mutation)
+		Collects: number, -- income collected from the pad (not Auto-Collect)
 	},
 }
 
@@ -145,6 +146,7 @@ local DataTemplate: Data = {
 		WheelSpins = 0,
 		LongestSeries = 0,
 		BestPull = 0,
+		Collects = 0,
 	},
 }
 

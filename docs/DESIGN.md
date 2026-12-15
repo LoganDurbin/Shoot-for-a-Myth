@@ -128,6 +128,10 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 - **Ball wheel:** a separate spin for balls. Built with cash spins ($10,000, *tune*; % odds shown; a duplicate refunds half). If spins can be bought with Robux (or Robux-bought currency), it is a paid random item: PolicyService check, % odds shown, and a direct-purchase alternative for restricted players.
 - Cosmetic Robux purchases are granted only in `ProcessReceipt`, like every Robux reward.
 
+## First-time guide *(built)*
+
+New players get five steps, one at a time, with a hint card and a beam showing where to go: head to the court, make a shot, cash out, place the beast, collect the income. Progress comes from saved stats, so it carries over between sessions and finishes for good after the first collect.
+
 ## Server-wide events *(built)*
 
 Every 30 minutes a 10-minute event starts, the same in every server (worked out from the clock, no storage). Events are dealt in shuffled cycles, so each comes up equally often and never twice in a row. A banner at the top of the screen shows the running event and its time left, or the next event and when it starts. Numbers are *tune*.
