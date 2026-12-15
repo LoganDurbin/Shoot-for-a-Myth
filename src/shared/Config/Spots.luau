@@ -2,7 +2,7 @@
 -- Shot spots in series order. Stage 1 is the court; later stages (beyond the
 -- court) come in a later milestone. All numbers are *tune* placeholders.
 --
--- GreenWidth / YellowWidth: fractions of the meter (0..1). Yellow is the band
+-- GreenWidth / GreyWidth: fractions of the meter (0..1). Grey is the band
 --   on each side of green.
 -- MissPayout: cash for missing from this spot. Zero at the first spot so
 --   deliberate misses can't be farmed.
@@ -15,7 +15,7 @@ export type SpotInfo = {
 	Name: string,
 	Stage: number,
 	GreenWidth: number,
-	YellowWidth: number,
+	GreyWidth: number,
 	MissPayout: number,
 	RarityWeights: { [Rarities.RarityId]: number },
 }
@@ -28,7 +28,7 @@ Spots.List = {
 		Name = "Free Throw",
 		Stage = 1,
 		GreenWidth = 0.16,
-		YellowWidth = 0.10,
+		GreyWidth = 0.10,
 		MissPayout = 0,
 		RarityWeights = { Common = 70, Uncommon = 22, Rare = 6, Epic = 1.6, Legendary = 0.35, Mythic = 0.05 },
 	},
@@ -37,7 +37,7 @@ Spots.List = {
 		Name = "Mid-Range",
 		Stage = 1,
 		GreenWidth = 0.13,
-		YellowWidth = 0.09,
+		GreyWidth = 0.09,
 		MissPayout = 10,
 		RarityWeights = { Common = 58, Uncommon = 27, Rare = 10, Epic = 3.8, Legendary = 1, Mythic = 0.2 },
 	},
@@ -46,7 +46,7 @@ Spots.List = {
 		Name = "Three-Point",
 		Stage = 1,
 		GreenWidth = 0.10,
-		YellowWidth = 0.08,
+		GreyWidth = 0.08,
 		MissPayout = 20,
 		RarityWeights = {
 			Common = 45,
@@ -63,7 +63,7 @@ Spots.List = {
 		Name = "Logo",
 		Stage = 1,
 		GreenWidth = 0.08,
-		YellowWidth = 0.07,
+		GreyWidth = 0.07,
 		MissPayout = 40,
 		RarityWeights = {
 			Common = 33,
@@ -80,7 +80,7 @@ Spots.List = {
 		Name = "Half Court",
 		Stage = 1,
 		GreenWidth = 0.06,
-		YellowWidth = 0.06,
+		GreyWidth = 0.06,
 		MissPayout = 80,
 		RarityWeights = {
 			Common = 22,
@@ -97,7 +97,7 @@ Spots.List = {
 		Name = "Full Court",
 		Stage = 1,
 		GreenWidth = 0.045,
-		YellowWidth = 0.05,
+		GreyWidth = 0.05,
 		MissPayout = 160,
 		RarityWeights = { Common = 12, Uncommon = 22, Rare = 26, Epic = 21, Legendary = 12, Mythic = 5.2, Secret = 1.8 },
 	},

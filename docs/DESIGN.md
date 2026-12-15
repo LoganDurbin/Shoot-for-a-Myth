@@ -15,7 +15,10 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 
 ## Shot meter
 
-- Zones: **green** (near-certain make), **yellow** (chance), **red/grey** (miss).
+- Zones: **green** (near-certain make), **grey** (coin flip, 50%), **red** (certain miss).
+- Look (2K style): a curved meter beside the player that fills upward while the shot is held; release stops the fill. Clear, separately coloured sections.
+- Input: in shooting stance a text prompt shows "Press E" (gamepad: X). Hold to start the shot animation and meter; release to shoot. Touch devices get a SHOOT button only while in stance.
+- Animations: the default jump shot for everyone. Later, special shot animations sold for Robux, plus some free but hard to obtain (e.g. index or rebirth rewards).
 - The server starts each shot, chooses the green-zone position (randomised per shot), and judges the release. The client reports how long it held on its own meter; the server credits that only within (measured ping + 0.1 s frame slack, capped at 0.35 s) of its own measurement, so lag isn't punished and timing can't be rewound further than the connection explains.
 - Playtest measurement: using ping alone left releases ~55 ms late (frame scheduling isn't in `GetNetworkPing`); with the bounded client report, honest releases land within ~20 ms.
 - The client never reports a result, a distance, or a reward.
@@ -56,8 +59,8 @@ Each shot upgrade changes a different part of the shot:
 | Upgrade | Visible effect | Effect on the shot (decided by the server) |
 |---|---|---|
 | Green Zone | Wider green band | Larger near-certain window |
-| Bigger Rim | Larger hoop | Higher make chance in the yellow zone |
-| Smaller Ball | Smaller ball | The edge of red becomes yellow |
+| Bigger Rim | Larger hoop | Higher make chance in the grey zone |
+| Smaller Ball | Smaller ball | The edge of red becomes grey |
 | Starting Spot | Start further back | Unlocks later starting spots |
 
 Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Plot Slots, Offline Cap, Egg Slots.

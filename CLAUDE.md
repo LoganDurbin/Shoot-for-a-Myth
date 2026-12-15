@@ -49,7 +49,10 @@ selene src           # lint
 - `src/server/Util/WeightedRandom.luau` — picks from odds entries.
 - `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
 - `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
-- `src/client/ShotController.luau` / `ShotUI.luau` — input (Input Action System: E, gamepad X, SHOOT button) and placeholder meter UI.
+- `src/client/ShotController.luau` — shooting stance, input (Input Action System: hold E / gamepad X; SHOOT button on touch only), shot flow.
+- `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
+- `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
+- `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's animation (default style has no animation id yet).
 
 ## Decisions
 

@@ -9,15 +9,11 @@ local TweenService = game:GetService("TweenService")
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
-local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 
 local COLORS = {
 	Panel = Color3.fromRGB(20, 22, 30),
-	Miss = Color3.fromRGB(150, 45, 45),
-	Yellow = Color3.fromRGB(235, 200, 60),
 	Green = Color3.fromRGB(60, 210, 90),
-	Needle = Color3.fromRGB(255, 255, 255),
 	Text = Color3.fromRGB(240, 240, 240),
 	Muted = Color3.fromRGB(160, 165, 180),
 	Button = Color3.fromRGB(45, 50, 65),
@@ -70,75 +66,30 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "ShotUI"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
+gui.DisplayOrder = 10 -- above ShotMeter
 
--- Bottom panel: spot, meter, hint, shoot button
-local panel = Instance.new("Frame")
-panel.Name = "Panel"
-panel.AnchorPoint = Vector2.new(0.5, 1)
-panel.Position = UDim2.new(0.5, 0, 1, -24)
-panel.Size = UDim2.fromOffset(460, 130)
-panel.BackgroundColor3 = COLORS.Panel
-panel.BackgroundTransparency = 0.15
-panel.Parent = gui
-corner(panel, 12)
-
-local spotLabel = label({
-	Name = "Spot",
-	Position = UDim2.fromOffset(16, 8),
-	Size = UDim2.new(1, -150, 0, 24),
-	TextXAlignment = Enum.TextXAlignment.Left,
-	Parent = panel,
+-- Prompt shown in shooting stance, e.g. "Free Throw  ·  Press E to shoot"
+local prompt = label({
+	Name = "Prompt",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -40),
+	Size = UDim2.fromOffset(520, 36),
+	TextSize = 22,
+	TextStrokeTransparency = 0.35,
+	TextStrokeColor3 = Color3.new(0, 0, 0),
+	Visible = false,
+	Parent = gui,
 })
 
-local meter = Instance.new("Frame")
-meter.Name = "Meter"
-meter.Position = UDim2.fromOffset(16, 44)
-meter.Size = UDim2.new(1, -150, 0, 30)
-meter.BackgroundColor3 = COLORS.Miss
-meter.ClipsDescendants = true
-meter.Parent = panel
-corner(meter, 6)
-
-local yellowZone = Instance.new("Frame")
-yellowZone.Name = "Yellow"
-yellowZone.BorderSizePixel = 0
-yellowZone.BackgroundColor3 = COLORS.Yellow
-yellowZone.Size = UDim2.fromScale(0, 1)
-yellowZone.Parent = meter
-
-local greenZone = Instance.new("Frame")
-greenZone.Name = "Green"
-greenZone.BorderSizePixel = 0
-greenZone.BackgroundColor3 = COLORS.Green
-greenZone.Size = UDim2.fromScale(0, 1)
-greenZone.Parent = meter
-
-local needle = Instance.new("Frame")
-needle.Name = "Needle"
-needle.BorderSizePixel = 0
-needle.AnchorPoint = Vector2.new(0.5, 0)
-needle.BackgroundColor3 = COLORS.Needle
-needle.Size = UDim2.new(0, 4, 1, 0)
-needle.Position = UDim2.fromScale(0, 0)
-needle.Parent = meter
-
-local hintLabel = label({
-	Name = "Hint",
-	Position = UDim2.fromOffset(16, 86),
-	Size = UDim2.new(1, -150, 0, 30),
-	TextSize = 15,
-	TextColor3 = COLORS.Muted,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextWrapped = true,
-	Parent = panel,
-})
-
-local shootButton = button("SHOOT", COLORS.Accent, panel)
+-- Touch devices only, while in shooting stance.
+local shootButton = button("SHOOT", COLORS.Accent, gui)
 shootButton.Name = "ShootButton"
-shootButton.AnchorPoint = Vector2.new(1, 0.5)
-shootButton.Position = UDim2.new(1, -14, 0.5, 0)
-shootButton.Size = UDim2.fromOffset(110, 100)
-shootButton.TextSize = 22
+shootButton.AnchorPoint = Vector2.new(1, 1)
+shootButton.Position = UDim2.new(1, -40, 1, -120)
+shootButton.Size = UDim2.fromOffset(120, 120)
+shootButton.TextSize = 24
+shootButton.Visible = false
+corner(shootButton, 60)
 
 -- Decision panel: odds and choices after a make
 local decision = Instance.new("Frame")
@@ -226,29 +177,14 @@ function ShotUI.Mount()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 end
 
-function ShotUI.SetSpot(spotIndex: number)
-	local spot = Spots.List[spotIndex]
-	spotLabel.Text = `{spot.Name}  ({spotIndex}/{#Spots.List})`
+-- text = nil hides the prompt.
+function ShotUI.SetPrompt(text: string?)
+	prompt.Visible = text ~= nil
+	prompt.Text = text or ""
 end
 
-function ShotUI.SetHint(text: string)
-	hintLabel.Text = text
-end
-
-function ShotUI.ShowZones(zones: ShotRules.Zones?)
-	if zones == nil then
-		yellowZone.Size = UDim2.fromScale(0, 1)
-		greenZone.Size = UDim2.fromScale(0, 1)
-		return
-	end
-	yellowZone.Position = UDim2.fromScale(zones.YellowStart, 0)
-	yellowZone.Size = UDim2.fromScale(zones.YellowEnd - zones.YellowStart, 1)
-	greenZone.Position = UDim2.fromScale(zones.GreenStart, 0)
-	greenZone.Size = UDim2.fromScale(zones.GreenEnd - zones.GreenStart, 1)
-end
-
-function ShotUI.SetNeedle(position: number)
-	needle.Position = UDim2.fromScale(math.clamp(position, 0, 1), 0)
+function ShotUI.SetTouchButtonVisible(visible: boolean)
+	shootButton.Visible = visible
 end
 
 function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)

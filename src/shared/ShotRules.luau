@@ -3,32 +3,33 @@
 -- judges. The server is the only side that decides makes and rewards.
 --
 -- The meter fills once from 0 to 1 over METER_DURATION seconds. Green sits
--- around a per-shot centre; a yellow band of YellowWidth sits on each side.
--- Anything else (including releasing after the meter ends) is a miss.
+-- around a per-shot centre; a grey band of GreyWidth sits on each side.
+-- Green is a near-certain make, grey a coin flip, and red (everything else,
+-- including releasing after the meter ends) a certain miss.
 
 local Spots = require(script.Parent.Config.Spots)
 
-export type Zone = "Green" | "Yellow" | "Miss"
+export type Zone = "Green" | "Grey" | "Miss"
 
 export type Zones = {
 	GreenStart: number,
 	GreenEnd: number,
-	YellowStart: number,
-	YellowEnd: number,
+	GreyStart: number,
+	GreyEnd: number,
 }
 
 -- Upgrade hooks (filled by the upgrades milestone). Defaults change nothing.
 export type Modifiers = {
 	GreenWidthMultiplier: number, -- Green Zone upgrade
-	YellowWidthBonus: number, -- Smaller Ball: turns the edge of red into yellow
-	YellowChanceBonus: number, -- Bigger Rim: more yellow-zone makes
+	GreyWidthBonus: number, -- Smaller Ball: turns the edge of red into grey
+	GreyChanceBonus: number, -- Bigger Rim: more grey-zone makes
 }
 
 local ShotRules = {}
 
 ShotRules.METER_DURATION = 1.2 -- seconds (*tune*)
 ShotRules.GREEN_MAKE_CHANCE = 0.98 -- (*tune*)
-ShotRules.YELLOW_MAKE_CHANCE = 0.45 -- (*tune*)
+ShotRules.GREY_MAKE_CHANCE = 0.5 -- coin flip (*tune*)
 ShotRules.GREEN_CENTER_MIN = 0.6
 ShotRules.GREEN_CENTER_MAX = 0.85
 ShotRules.MAX_LATENCY_COMPENSATION = 0.35 -- seconds of delay credited at most
@@ -37,18 +38,18 @@ ShotRules.RELEASE_GRACE = 1.0 -- seconds after the meter ends before a shot is a
 
 ShotRules.DEFAULT_MODIFIERS = table.freeze({
 	GreenWidthMultiplier = 1,
-	YellowWidthBonus = 0,
-	YellowChanceBonus = 0,
+	GreyWidthBonus = 0,
+	GreyChanceBonus = 0,
 }) :: Modifiers
 
 function ShotRules.zones(spot: Spots.SpotInfo, greenCenter: number, mods: Modifiers): Zones
 	local halfGreen = spot.GreenWidth * mods.GreenWidthMultiplier / 2
-	local yellow = spot.YellowWidth + mods.YellowWidthBonus
+	local grey = spot.GreyWidth + mods.GreyWidthBonus
 	return {
 		GreenStart = math.clamp(greenCenter - halfGreen, 0, 1),
 		GreenEnd = math.clamp(greenCenter + halfGreen, 0, 1),
-		YellowStart = math.clamp(greenCenter - halfGreen - yellow, 0, 1),
-		YellowEnd = math.clamp(greenCenter + halfGreen + yellow, 0, 1),
+		GreyStart = math.clamp(greenCenter - halfGreen - grey, 0, 1),
+		GreyEnd = math.clamp(greenCenter + halfGreen + grey, 0, 1),
 	}
 end
 
@@ -58,8 +59,8 @@ function ShotRules.zoneAt(zones: Zones, position: number): Zone
 		return "Miss"
 	elseif position >= zones.GreenStart and position <= zones.GreenEnd then
 		return "Green"
-	elseif position >= zones.YellowStart and position <= zones.YellowEnd then
-		return "Yellow"
+	elseif position >= zones.GreyStart and position <= zones.GreyEnd then
+		return "Grey"
 	end
 	return "Miss"
 end
@@ -79,8 +80,8 @@ end
 function ShotRules.makeChance(zone: Zone, mods: Modifiers): number
 	if zone == "Green" then
 		return ShotRules.GREEN_MAKE_CHANCE
-	elseif zone == "Yellow" then
-		return math.clamp(ShotRules.YELLOW_MAKE_CHANCE + mods.YellowChanceBonus, 0, 1)
+	elseif zone == "Grey" then
+		return math.clamp(ShotRules.GREY_MAKE_CHANCE + mods.GreyChanceBonus, 0, 1)
 	end
 	return 0
 end
