@@ -74,7 +74,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Unit models are placeholders (a block in the rarity colour with a mutation-coloured cap) until unit art exists.
 - Theme: each plot is a team locker room in its owner's team colour (tiled floor, benches, centre logo). Each slot is a floor spot in front of a locker with a numbered team jersey; the beast stands on the spot, facing into the room. The nameplate on top of the locker shows the number when empty and the beast's name, rarity and income when filled.
 - Unit sizes: every model is scaled, keeping its proportions, to fit a box on its spot (6.5 across, 9 tall, 10 deep), times a share by rarity (*tune*): Common 70%, Uncommon 75%, Rare 80%, Epic 85%, Legendary 92%, Mythic and Secret 100%. Art can be built at any size; rarer beasts read as bigger.
-- Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
+- Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side), numbered 1–14 left to right as seen from the entrance. More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
 ## Upgrades (bought with in-game cash, saved)
 
@@ -87,7 +87,12 @@ Each shot upgrade changes a different part of the shot:
 | Smaller Ball | Smaller ball | The edge of red becomes grey |
 | Starting Spot | Start further back | Unlocks later starting spots |
 
-Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Plot Slots, Offline Cap, Egg Slots.
+Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap *(built)*; Plot Slots and Egg Slots come with extra floors and eggs.
+
+- Bought at the Upgrades stall in the hub. Each has levels with a cost growing per level and its effect shown before buying (draft numbers in `Config/Upgrades`, *tune*).
+- Starting Spot: each level unlocks the next spot as a start, but only after the player has made a shot from it. The panel lets the player pick any unlocked start, including closer ones.
+- A miss from the spot a series started at pays nothing, whichever spot that is.
+- Shown cash-out odds include the player's Roll Luck.
 
 ## Cosmetics and styles (planned)
 
@@ -131,7 +136,7 @@ Rules:
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
 2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
 3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
-4. Upgrades, eggs, starting-spot menu, and the cash economy.
+4. Upgrades, eggs, starting-spot menu, and the cash economy. *(upgrades and the starting-spot menu done; eggs and selling next)*
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
 6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.
 7. Retention and expansion: index, rebirth, events, leaderboards, sections beyond the court with bonuses and shops.

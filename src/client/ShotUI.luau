@@ -200,6 +200,14 @@ function ShotUI.SetLeaveVisible(visible: boolean)
 	leaveButton.Visible = visible
 end
 
+local rarityLuck = 1
+
+-- The player's Roll Luck, so the odds shown include it (the server rolls
+-- with the same value).
+function ShotUI.SetRarityLuck(luck: number)
+	rarityLuck = luck
+end
+
 function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
 	local spot = Spots.List[spotIndex]
 	decisionTitle.Text = `Bucket! {spot.Name}`
@@ -209,7 +217,7 @@ function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
 			child:Destroy()
 		end
 	end
-	for order, entry in Odds.rarity(spot) do
+	for order, entry in Odds.rarity(spot, rarityLuck) do
 		local info = Rarities.Info[entry.Id]
 		label({
 			Name = entry.Id,

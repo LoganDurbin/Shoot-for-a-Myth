@@ -26,6 +26,10 @@ export type Data = {
 	-- ticks on the server. See shared Income.
 	IncomeBanked: number,
 	IncomeSince: number,
+	-- Upgrade id (shared Config/Upgrades) to level bought.
+	Upgrades: { [string]: number },
+	-- Spot index a series starts from; at most Upgrades.MaxStartSpot.
+	StartSpot: number,
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -42,6 +46,8 @@ local DataTemplate: Data = {
 	Placed = {},
 	IncomeBanked = 0,
 	IncomeSince = 0,
+	Upgrades = {},
+	StartSpot = 1,
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,

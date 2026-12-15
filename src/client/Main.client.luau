@@ -4,6 +4,8 @@
 
 local PlotController = require(script.Parent.PlotController)
 local ShotController = require(script.Parent.ShotController)
+local UpgradeController = require(script.Parent.UpgradeController)
 
 ShotController.Start()
 PlotController.Start()
+UpgradeController.Start()

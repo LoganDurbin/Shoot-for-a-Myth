@@ -46,7 +46,8 @@ selene src           # lint
 - `src/shared/Remotes.luau` — client lookup of remotes.
 - `src/server/Services/ShotService.luau` — shooting stance (shoot zone → placed on the starting spot with walking, jumping and turning off, not anchored, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
 - `src/server/Services/PlotService.luau` + `src/server/Util/PlotMap.luau` — plot assigned on data load (player attribute `PlotIndex`, owner sign), freed on leave; slot `ProximityPrompt`s (`SlotPrompt`, attributes `SlotKey`, `PlotIndex`; slot attribute `Occupied`); unit models standing on each spot in front of its locker, scaled to fit `SPOT_BUDGET` × the rarity's `DisplayScale`, with the unit's name, rarity and income on the locker nameplate; collect pad (touch) with live pending income. Remotes `Plot_Place`, `Plot_PickUp`, `Inventory_Get`; server-to-client `Inventory_Update`, `Plot_Collected`. Placements are saved by slot key (`"<floor>-<slot>"`), not by plot.
-- `src/shared/Income.luau` + `src/shared/Config/Economy.luau` — plot income from timestamps (`IncomeBanked` + rate × time since `IncomeSince`, capped at `INCOME_CAP_SECONDS`); bank before changing placements. Rates are `IncomePerSecond` in `Config/Rarities` × mutation `IncomeMultiplier`.
+- `src/shared/Income.luau` — plot income from timestamps (`IncomeBanked` + rate × time since `IncomeSince`, capped by the Offline Cap upgrade); bank before changing placements or income upgrades. Rates are `IncomePerSecond` in `Config/Rarities` × mutation `IncomeMultiplier` × the Income upgrade.
+- `src/shared/Config/Upgrades.luau` + `src/server/Services/UpgradeService.luau` — cash upgrades (levels saved in `Upgrades`, costs and effects in one shared place: `ShotModifiers`, `Luck`, `IncomeMultiplier`, `IncomeCapSeconds`, `MaxStartSpot`) and the chosen `StartSpot`. Starting Spot levels need a make from that spot first (`Stats.BestSpot`). Remotes `Upgrade_Buy`, `Upgrade_SetStartSpot`, `Upgrades_Get`; server-to-client `Upgrades_Update`. The Upgrades stall's prompt (`StallPrompt`, attribute `StallId`) opens the panel.
 - `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
 - `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`, `Plot`), never by path.
 - `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
@@ -60,6 +61,7 @@ selene src           # lint
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
 - `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's looped stance routine and its shot. While an animation id is empty, Studio playtests fall back to the KeyframeSequence in `ReplicatedStorage.DevAnimations` (live games play nothing).
 - `src/client/PlotController.luau` + `src/client/PlotUI.luau` — shows only the owner's slot prompts, unit picker for an empty slot, pick-up on a filled one, collect toast.
+- `src/client/UpgradeController.luau` + `src/client/UpgradeUI.luau` — the Upgrades panel (starting-spot selector, one row per upgrade); passes Roll Luck to `ShotUI` so the cash-out odds include it.
 - `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled between both hands in stance, timed from the stance animation; shared ball builder (ball 1.5 studs).
 
 ## Unit art
@@ -69,10 +71,10 @@ selene src           # lint
 ## Map (built in Studio, not in Rojo)
 
 `Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
-- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
+- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part tagged `Stall` with attribute `StallId` = the stall's name, and `Leaderboards`), all placeholders.
 - `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25), attribute `RimRadius` 1.4, sized for the 1.5-stud ball), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
-- `Plots.Plot1..6` (tag `Plot`, `PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): team locker rooms in the plot's accent colour, 52 deep × 64 wide, walls 10 high. `Base` (tiled floor), `Walls`, `Floors.Floor1.Slots.Slot1..14` (the floor spots beasts stand on, 6 along the back wall and 4 along each side; attributes `SlotIndex`, `FacingX`/`FacingZ` = direction into the room), `Lockers.Locker<N>` (a shallow backdrop locker behind each spot with a numbered team jersey; attributes `FloorIndex`, `SlotIndex`; its `Nameplate.Plate` SurfaceGui, on top of the locker, has `Title` and `Detail` labels that PlotService fills), `LockerRoom` (centre logo, benches), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
+- `Plots.Plot1..6` (tag `Plot`, `PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): team locker rooms in the plot's accent colour, 52 deep × 64 wide, walls 10 high. `Base` (tiled floor), `Walls`, `Floors.Floor1.Slots.Slot1..14` (the floor spots beasts stand on, 6 along the back wall and 4 along each side, numbered left to right as seen from the entrance: 1–4 left wall, 5–10 back wall, 11–14 right wall; attributes `SlotIndex`, `FacingX`/`FacingZ` = direction into the room), `Lockers.Locker<N>` (a shallow backdrop locker behind each spot with a numbered team jersey; attributes `FloorIndex`, `SlotIndex`; its `Nameplate.Plate` SurfaceGui, on top of the locker, has `Title` and `Detail` labels that PlotService fills), `LockerRoom` (centre logo, benches), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
 - Animations are published (ids in `Config/ShotStyles`); the rig and unpublished copies were removed. To edit one, import it into the Clip Editor by id. In Studio playtests a KeyframeSequence in `ReplicatedStorage.DevAnimations` overrides the published id, for previewing; delete the preview copy once its animation is published.
 
 ## Decisions
@@ -91,7 +93,7 @@ selene src           # lint
 - **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
 - **Plots:** 6 per server.
 - **Theme:** mythical creatures (title: Shoot for a Myth). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
-- **Miss payout** is zero at the first spot, so deliberate misses can't be farmed.
+- **Miss payout** is zero at the spot a series started from (whichever starting spot the player picked), so deliberate misses can't be farmed.
 
 ## Open questions
 

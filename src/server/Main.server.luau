@@ -10,10 +10,12 @@ local DataService = require(ServerScriptService.Services.DataService)
 local LeaderstatsService = require(ServerScriptService.Services.LeaderstatsService)
 local PlotService = require(ServerScriptService.Services.PlotService)
 local ShotService = require(ServerScriptService.Services.ShotService)
+local UpgradeService = require(ServerScriptService.Services.UpgradeService)
 
 -- Listeners and remotes first, then DataService starts loading players.
 CharacterService.Start()
 LeaderstatsService.Start()
 ShotService.Start()
 PlotService.Start()
+UpgradeService.Start()
 DataService.Start()
