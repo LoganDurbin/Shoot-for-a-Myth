@@ -1,11 +1,13 @@
 --!strict
--- What a player's upgrades, gamepasses, active boosts and Index sets add up to. Shared,
+-- What a player's upgrades, gamepasses, active boosts, Index sets and rebirths
+-- add up to. Shared,
 -- so the server decides with the same numbers the menus show. `now` is
 -- os.time() on the server, workspace:GetServerTimeNow() on a client.
 
 local Config = script.Parent.Config
 local Index = require(script.Parent.Index)
 local Monetization = require(Config.Monetization)
+local Rebirth = require(Config.Rebirth)
 local ShotRules = require(script.Parent.ShotRules)
 local Upgrades = require(Config.Upgrades)
 
@@ -20,6 +22,7 @@ export type State = {
 	Upgrades: Upgrades.Levels?,
 	Robux: RobuxState?,
 	Index: Index.Found?,
+	Rebirths: number?,
 }
 
 local Perks = {}
@@ -39,10 +42,11 @@ function Perks.BoostActive(state: State, key: Monetization.BoostKey, now: number
 end
 
 -- (rarity luck, mutation luck): Roll and Mutation Luck upgrades, with the
--- Luck boost doubling rarity luck while active and Index mutation sets
--- raising mutation luck.
+-- Luck boost doubling rarity luck while active, rebirths raising rarity luck
+-- and Index mutation sets raising mutation luck.
 function Perks.Luck(state: State, now: number): (number, number)
 	local rarity, mutation = Upgrades.Luck(state.Upgrades)
+	rarity *= Rebirth.LuckMultiplier(state.Rebirths)
 	mutation *= Index.MutationLuckMultiplier(state.Index)
 	if Perks.BoostActive(state, "Luck", now) then
 		rarity *= Monetization.BOOST_LUCK_MULTIPLIER
@@ -63,12 +67,15 @@ function Perks.EggSlots(state: State): number
 	return Upgrades.EggSlots(state.Upgrades) + extra
 end
 
--- The steady income multiplier: the Income upgrade, the 2x Income pass and
--- Index rarity sets.
+-- The steady income multiplier: the Income upgrade, the 2x Income pass,
+-- Index rarity sets and rebirths.
 -- The Income boost is time-limited and handled by Income.Pending.
 function Perks.IncomeMultiplier(state: State): number
 	local pass = if Perks.HasPass(state, "DoubleIncome") then Monetization.PASS_INCOME_MULTIPLIER else 1
-	return Upgrades.IncomeMultiplier(state.Upgrades) * pass * Index.IncomeMultiplier(state.Index)
+	return Upgrades.IncomeMultiplier(state.Upgrades)
+		* pass
+		* Index.IncomeMultiplier(state.Index)
+		* Rebirth.IncomeMultiplier(state.Rebirths)
 end
 
 return Perks

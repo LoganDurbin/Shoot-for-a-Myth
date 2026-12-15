@@ -21,6 +21,7 @@ local REASONS = {
 	MaxLevel = "That upgrade is maxed.",
 	SpotNotReached = "Make a shot from that spot first.",
 	Locked = "Unlock that spot with Starting Spot first.",
+	InStance = "Leave the court first.",
 }
 
 local UpgradeController = {}
@@ -48,9 +49,20 @@ function UpgradeController.Start()
 	end)
 	local buyRemote = Remotes.Function("Upgrade_Buy")
 	local startRemote = Remotes.Function("Upgrade_SetStartSpot")
+	local rebirthRemote = Remotes.Function("Rebirth")
 	UpgradeUI.Mount({
 		Buy = function(id)
 			report(buyRemote:InvokeServer(id))
+		end,
+		Rebirth = function(count)
+			local result = rebirthRemote:InvokeServer(count)
+			report(result)
+			if type(result) == "table" and result.Ok then
+				ShotUI.Toast(
+					`Rebirth {count + 1}! Your income and luck are permanently higher.`,
+					Color3.fromRGB(190, 140, 255)
+				)
+			end
 		end,
 		SetStartSpot = function(index)
 			report(startRemote:InvokeServer(index))

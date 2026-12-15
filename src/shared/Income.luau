@@ -23,6 +23,7 @@ export type IncomeState = {
 	Upgrades: Upgrades.Levels?, -- Income and Offline Cap levels
 	Robux: Perks.RobuxState?, -- 2x Income pass and the Income boost
 	Index: { [string]: boolean }?, -- Index rarity sets
+	Rebirths: number?,
 }
 
 local Income = {}
