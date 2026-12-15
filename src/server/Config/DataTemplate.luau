@@ -72,6 +72,8 @@ export type Data = {
 		BestSpot: number, -- furthest spot index made
 		EggsHatched: number,
 		WheelSpins: number,
+		LongestSeries: number, -- most makes in one series
+		BestPull: number, -- best unit rolled, as a PullScore (rarity, then index, then mutation)
 	},
 }
 
@@ -108,6 +110,8 @@ local DataTemplate: Data = {
 		BestSpot = 0,
 		EggsHatched = 0,
 		WheelSpins = 0,
+		LongestSeries = 0,
+		BestPull = 0,
 	},
 }
 

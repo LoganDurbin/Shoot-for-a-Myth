@@ -132,7 +132,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 - **Index:** rewards for completing rarity and mutation sets.
 - **Rebirth:** reset cash and upgrades for a permanent multiplier and a cosmetic unlock.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
-- **Leaderboards:** longest series, rarest pull, total income (Friends/Global tabs via OrderedDataStore).
+- **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.
 - **Daily goals:** daily bonus, playtime rewards, simple quests.
 - **Trading:** deferred until the economy is stable.
 

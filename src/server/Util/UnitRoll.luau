@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local DataTemplate = require(ServerScriptService.Config.DataTemplate)
+local PullScore = require(ServerScriptService.Util.PullScore)
 local WeightedRandom = require(ServerScriptService.Util.WeightedRandom)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
@@ -33,6 +34,7 @@ function UnitRoll.Add(data: DataTemplate.Data, rolled: Rolled): string
 	local uid = tostring(data.NextUnitUid)
 	data.NextUnitUid += 1
 	data.Units[uid] = { Id = rolled.Id, Mutation = rolled.Mutation, ObtainedAt = os.time() }
+	data.Stats.BestPull = math.max(data.Stats.BestPull, PullScore.Of(rolled.Id, rolled.Mutation))
 	return uid
 end
 
