@@ -8,6 +8,10 @@
 --   * The client asks for a purchase prompt with Store_Prompt; the server
 --     refuses items the player may not buy (paid random items for restricted
 --     players, passes already owned) and opens the prompt itself.
+--   * Second Chance adds a saved token (Robux.SecondChances), used from the
+--     miss screen through ShotService. A Featured product grants the beast
+--     recorded in Robux.FeaturedPending when its prompt opened (shared
+--     Featured), so a receipt processed after midnight still grants it.
 -- Remotes Store_Prompt, Store_Get; server-to-client Store_Update.
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -18,9 +22,12 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
 local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
+local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 
 local Shared = ReplicatedStorage.Shared
+local Featured = require(Shared.Featured)
 local Income = require(Shared.Income)
+local Units = require(Shared.Config.Units)
 local Monetization = require(Shared.Config.Monetization)
 local Perks = require(Shared.Perks)
 
@@ -31,6 +38,7 @@ local MAX_KEY_LENGTH = 40
 local RECEIPT_LOG_SIZE = 100
 local SAVE_TIMEOUT = 30
 local LOAD_WAIT = 30
+local FEATURED_CHECK_SECONDS = 30 -- how often to look for the midnight change
 
 local MonetizationService = {}
 
@@ -42,18 +50,32 @@ local function bankIncome(data: Data, now: number)
 	data.IncomeSince = now
 end
 
+-- Today's featured beast for each Featured product.
+local function featuredToday(now: number): { Day: number, EndsAt: number, Units: { [string]: string } }
+	local day = Featured.DayNumber(now)
+	local units = {}
+	for _, product in Monetization.Products do
+		if product.Kind == "Featured" then
+			units[product.Key] = Featured.UnitFor(product.Rarity :: string, day)
+		end
+	end
+	return { Day = day, EndsAt = Featured.EndsAt(day), Units = units }
+end
+
 local function payload(player: Player, data: Data): { [string]: any }
 	return {
 		Restricted = PaidRandomPolicy.IsRestricted(player),
 		Passes = table.clone(data.Robux.Passes),
 		Boosts = table.clone(data.Robux.Boosts),
+		SecondChances = data.Robux.SecondChances,
+		Featured = featuredToday(os.time()),
 	}
 end
 
 -- Only when something the store shows has changed, not on every cash change.
 local function sendIfChanged(player: Player, data: Data)
 	local body = payload(player, data)
-	local parts = { tostring(body.Restricted) }
+	local parts = { tostring(body.Restricted), `SC:{body.SecondChances}`, `F:{body.Featured.Day}` }
 	for _, pass in Monetization.Passes do
 		table.insert(parts, tostring(body.Passes[pass.Key]))
 	end
@@ -79,6 +101,19 @@ local function grant(data: Data, product: Monetization.Product, now: number)
 	if product.Kind == "Cash" then
 		data.Cash += product.Cash :: number
 		data.Robux.BoughtCurrency = true
+	elseif product.Kind == "SecondChance" then
+		data.Robux.SecondChances += 1
+	elseif product.Kind == "Featured" then
+		local rarity = product.Rarity :: string
+		local pending = data.Robux.FeaturedPending[product.Key]
+		local info = if pending then Units.ById[pending] else nil
+		local unitId = if info and info.Rarity == rarity
+			then pending
+			else Featured.UnitFor(rarity, Featured.DayNumber(now))
+		data.Robux.FeaturedPending[product.Key] = nil
+		if unitId then
+			UnitRoll.Add(data, { Id = unitId, Rarity = rarity :: any, Mutation = "None" })
+		end
 	else
 		local key = product.Boost :: Monetization.BoostKey
 		-- Bank first, so income before the boost is paid at the old rate and
@@ -195,6 +230,9 @@ local function prompt(player: Player, key: unknown)
 		if Perks.HasPass(data, pass.Key) then
 			return { Ok = false, Reason = "AlreadyOwned" }
 		end
+		if pass.PaidRandom and PaidRandomPolicy.IsRestricted(player) then
+			return { Ok = false, Reason = "Restricted" }
+		end
 		if pass.PassId == 0 then
 			return { Ok = false, Reason = "NotAvailable" }
 		end
@@ -210,6 +248,17 @@ local function prompt(player: Player, key: unknown)
 	end
 	if product.ProductId == 0 then
 		return { Ok = false, Reason = "NotAvailable" }
+	end
+	if product.Kind == "Featured" then
+		-- Record what the player is being offered, for the receipt.
+		local unitId = Featured.UnitFor(product.Rarity :: string, Featured.DayNumber(os.time()))
+		local recorded = unitId ~= nil
+			and DataService.Mutate(player, function(mutable)
+				mutable.Robux.FeaturedPending[product.Key] = unitId :: string
+			end)
+		if not recorded then
+			return { Ok = false, Reason = "NotAvailable" }
+		end
 	end
 	MarketplaceService:PromptProductPurchase(player, product.ProductId)
 	return { Ok = true }
@@ -256,6 +305,18 @@ function MonetizationService.Start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
+	-- Send the new Featured selection when the day changes.
+	task.spawn(function()
+		while true do
+			task.wait(FEATURED_CHECK_SECONDS)
+			for _, player in Players:GetPlayers() do
+				local data = DataService.GetSnapshot(player)
+				if data then
+					sendIfChanged(player, data)
+				end
+			end
+		end
+	end)
 end
 
 return MonetizationService

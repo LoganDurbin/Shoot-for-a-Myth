@@ -14,6 +14,13 @@
 -- it held on its own meter; the server credits the difference as delay only
 -- up to (ping + frame slack, capped), so lag isn't punished and a client can't
 -- rewind its release beyond what its connection explains.
+--
+-- Second Chance: a miss past the series' starting spot keeps the series for
+-- a short window (state "Missed"). Shot_Continue "Use" spends a saved Second
+-- Chance (bought in MonetizationService) to carry on from the same spot, at
+-- most once per series; "Hold" keeps the window open while the player is in
+-- the purchase prompt; "Decline" ends it. Not offered to players whose
+-- policy restricts paid random items.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,12 +30,14 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local CourtMap = require(ServerScriptService.Util.CourtMap)
 local DataService = require(ServerScriptService.Services.DataService)
 local Net = require(ServerScriptService.Services.Net)
+local PaidRandomPolicy = require(ServerScriptService.Util.PaidRandomPolicy)
 local UnitRoll = require(ServerScriptService.Util.UnitRoll)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
+local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Perks = require(ReplicatedStorage.Shared.Perks)
 
 type Shot = {
@@ -38,11 +47,14 @@ type Shot = {
 }
 
 type Series = {
-	State: "Ready" | "Shooting" | "Decision",
+	State: "Ready" | "Shooting" | "Decision" | "Missed",
 	StartSpot: number, -- where this series began; a miss there pays nothing
 	SpotIndex: number,
 	Makes: number, -- makes so far in this series
 	Shot: Shot?,
+	MissedUntil: number?, -- os.clock() the Second Chance window closes (state "Missed")
+	Held: boolean?, -- the window was already extended for a purchase prompt
+	SecondChanceUsed: boolean?,
 }
 
 local REMOTE_LIMIT = { Capacity = 4, RefillPerSecond = 2 }
@@ -58,6 +70,8 @@ local shotPlayed: RemoteEvent
 local rng = Random.new()
 local seriesByPlayer: { [Player]: Series } = {}
 local inStance: { [Player]: boolean } = {}
+local endMissedSeries: (player: Player, series: Series) -> ()
+local scheduleMissExpiry: (player: Player, series: Series) -> ()
 local entering: { [Player]: boolean } = {}
 local nextShotId = 0
 
@@ -177,6 +191,26 @@ local function leaveCourt(player: Player)
 	return { Ok = true }
 end
 
+-- Ends a "Missed" series once its Second Chance window has closed, and
+-- moves the player back to their starting spot.
+endMissedSeries = function(player: Player, series: Series)
+	if seriesByPlayer[player] ~= series or series.State ~= "Missed" then
+		return
+	end
+	if os.clock() < (series.MissedUntil or 0) then
+		return
+	end
+	seriesByPlayer[player] = nil
+	if inStance[player] then
+		placeAt(player, startSpotFor(player))
+	end
+end
+
+scheduleMissExpiry = function(player: Player, series: Series)
+	local delay = math.max((series.MissedUntil or 0) - os.clock(), 0) + 0.1
+	task.delay(delay, endMissedSeries, player, series)
+end
+
 local function beginShot(player: Player)
 	if not DataService.IsLoaded(player) then
 		return { Ok = false, Reason = "NotLoaded" }
@@ -195,7 +229,7 @@ local function beginShot(player: Player)
 		seriesByPlayer[player] = nil
 		series = nil
 	end
-	if series and series.State == "Decision" then
+	if series and (series.State == "Decision" or series.State == "Missed") then
 		return { Ok = false, Reason = "AwaitingDecision" }
 	end
 
@@ -268,7 +302,9 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 
 	local seriesMakes = if made then series.Makes + 1 else series.Makes
 	series.Makes = seriesMakes
+	local secondChances = 0
 	DataService.Mutate(player, function(data)
+		secondChances = data.Robux.SecondChances
 		data.Stats.Shots += 1
 		if made then
 			data.Stats.Makes += 1
@@ -280,8 +316,16 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 	end)
 
 	series.Shot = nil
+	local offer = not made
+		and spotIndex ~= series.StartSpot
+		and not series.SecondChanceUsed
+		and not PaidRandomPolicy.IsRestricted(player)
 	if made then
 		series.State = "Decision"
+	elseif offer then
+		series.State = "Missed"
+		series.MissedUntil = os.clock() + Monetization.SECOND_CHANCE_WINDOW
+		scheduleMissExpiry(player, series)
 	else
 		seriesByPlayer[player] = nil
 		local startSpot = startSpotFor(player)
@@ -311,7 +355,52 @@ local function releaseShot(player: Player, shotId: unknown, clientElapsed: unkno
 		SpotIndex = spotIndex,
 		Payout = payout,
 		CanStepBack = made and spotIndex < #Spots.List,
+		SecondChance = if offer then { Seconds = Monetization.SECOND_CHANCE_WINDOW, Owned = secondChances } else nil,
 	}
+end
+
+-- Second Chance: Use / Hold / Decline while the series is "Missed".
+local function continueSeries(player: Player, action: unknown)
+	local series = seriesByPlayer[player]
+	if series == nil or series.State ~= "Missed" then
+		return { Ok = false, Reason = "NoMiss" }
+	end
+	if action == "Decline" then
+		series.MissedUntil = 0
+		endMissedSeries(player, series)
+		return { Ok = true }
+	elseif action == "Hold" then
+		if series.Held then
+			return { Ok = false, Reason = "AlreadyHeld" }
+		end
+		series.Held = true
+		series.MissedUntil = os.clock() + Monetization.SECOND_CHANCE_PROMPT_WINDOW
+		scheduleMissExpiry(player, series)
+		return { Ok = true, Seconds = Monetization.SECOND_CHANCE_PROMPT_WINDOW }
+	elseif action == "Use" then
+		if os.clock() > (series.MissedUntil or 0) then
+			return { Ok = false, Reason = "Expired" }
+		end
+		if PaidRandomPolicy.IsRestricted(player) then
+			return { Ok = false, Reason = "Restricted" }
+		end
+		local left = -1
+		DataService.Mutate(player, function(data)
+			if data.Robux.SecondChances >= 1 then
+				data.Robux.SecondChances -= 1
+				left = data.Robux.SecondChances
+			end
+		end)
+		if left < 0 then
+			return { Ok = false, Reason = "NoneOwned" }
+		end
+		series.State = "Ready"
+		series.MissedUntil = nil
+		series.SecondChanceUsed = true
+		placeAt(player, series.SpotIndex)
+		return { Ok = true, SpotIndex = series.SpotIndex, Left = left }
+	end
+	return { Ok = false, Reason = "BadRequest" }
 end
 
 local function cashOut(player: Player, series: Series)
@@ -379,6 +468,7 @@ function ShotService.Start()
 	Net.HandleFunction("Shot_Release", REMOTE_LIMIT, releaseShot)
 	Net.HandleFunction("Shot_Decide", REMOTE_LIMIT, decide)
 	Net.HandleFunction("Shot_Leave", REMOTE_LIMIT, leaveCourt)
+	Net.HandleFunction("Shot_Continue", REMOTE_LIMIT, continueSeries)
 
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character)

@@ -7,12 +7,19 @@
 -- key: hold E (gamepad X) to start the shot animation and meter, release to
 -- shoot. Q (gamepad B) or the Leave Court button leaves. Touch devices get a
 -- SHOOT button only while in stance.
+--
+-- After a miss the server may offer a Second Chance for a few seconds. The
+-- player can use one they own, or buy one: the window is held open during the
+-- purchase prompt, and the new Second Chance is used as soon as the server
+-- reports it (Store_Update).
 
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local ShotStyles = require(ReplicatedStorage.Shared.Config.ShotStyles)
@@ -28,7 +35,7 @@ local ShotUI = require(script.Parent.ShotUI)
 local StanceBall = require(script.Parent.StanceBall)
 local BallHolders = require(script.Parent.BallHolders)
 
-type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Busy"
+type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Offer" | "Busy"
 
 local METER_HIDE_DELAY = 0.9 -- seconds the result stays on the meter
 
@@ -48,12 +55,29 @@ local beginRemote: RemoteFunction
 local releaseRemote: RemoteFunction
 local decideRemote: RemoteFunction
 local leaveRemote: RemoteFunction
+local continueRemote: RemoteFunction
+local storePromptRemote: RemoteFunction
+
+-- The open Second Chance offer, if any.
+type Offer = { SpotIndex: number, EndsAt: number, Buying: boolean }
+local offer: Offer? = nil
+local ownedChances = 0
+local chancePrice = `R$ {Monetization.ProductByKey.SecondChance.Price}`
 
 local REASON_TEXT = {
 	NotLoaded = "Loading your data...",
 	ShotInProgress = "Shot already in progress",
 	AwaitingDecision = "Choose Cash Out or Step Back first",
 }
+
+local CHANCE_REASONS = {
+	Expired = "Too late: the Second Chance ran out.",
+	NoneOwned = "You don't have a Second Chance.",
+	Restricted = "Second Chance isn't available in your region.",
+	NotAvailable = "Second Chance isn't on sale yet.",
+}
+local CHANCE_COLOR = Color3.fromRGB(120, 200, 255)
+local ERROR_COLOR = Color3.fromRGB(255, 110, 90)
 
 local function isTouch(): boolean
 	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -153,12 +177,84 @@ local function playFlight(outcome: BallFlight.Outcome, onDone: () -> ())
 	ShotCamera.Follow(ball)
 end
 
+local function closeOffer()
+	offer = nil
+	ShotUI.HideSecondChance()
+end
+
+local function useSecondChance()
+	local current = offer
+	if current == nil or state ~= "Offer" then
+		return
+	end
+	local result = invoke(continueRemote, "Use")
+	if result and result.Ok then
+		closeOffer()
+		ShotUI.Toast(`Second Chance! Shoot again from {Spots.List[current.SpotIndex].Name}`, CHANCE_COLOR)
+		setIdle()
+		return
+	end
+	local reason = if result then result.Reason else nil
+	ShotUI.Toast(CHANCE_REASONS[reason] or "Couldn't use a Second Chance.", ERROR_COLOR)
+	if reason == "Expired" or reason == "NoMiss" then
+		closeOffer()
+		setIdle()
+	end
+end
+
+local function buySecondChance()
+	local current = offer
+	if current == nil or current.Buying then
+		return
+	end
+	-- Keep the miss open while the purchase prompt is up.
+	local held = invoke(continueRemote, "Hold")
+	if held and held.Ok and type(held.Seconds) == "number" then
+		current.EndsAt = os.clock() + held.Seconds
+	end
+	local result = invoke(storePromptRemote, "SecondChance")
+	if result and result.Ok then
+		current.Buying = true
+		return
+	end
+	local reason = if result then result.Reason else nil
+	ShotUI.Toast(CHANCE_REASONS[reason] or "Couldn't open that purchase.", ERROR_COLOR)
+end
+
+local function declineSecondChance()
+	if offer == nil then
+		return
+	end
+	closeOffer()
+	invoke(continueRemote, "Decline")
+	setIdle()
+end
+
+-- releasedAt: when the server answered the release, which is when its
+-- window started (the ball flight plays out before the offer shows).
+local function offerSecondChance(index: number, info: any, releasedAt: number)
+	local seconds = if type(info.Seconds) == "number" then info.Seconds else 0
+	if type(info.Owned) == "number" then
+		ownedChances = info.Owned
+	end
+	local endsAt = releasedAt + seconds
+	if endsAt <= os.clock() then
+		setIdle()
+		return
+	end
+	offer = { SpotIndex = index, EndsAt = endsAt, Buying = false }
+	setState("Offer")
+	ShotUI.ShowSecondChance(index, ownedChances, chancePrice)
+	ShotUI.SetSecondChanceTime(endsAt - os.clock())
+end
+
 local function release()
 	if state ~= "Shooting" then
 		return
 	end
 	setState("Releasing")
 	local result = invoke(releaseRemote, shotId, os.clock() - shotStartedAt)
+	local releasedAt = os.clock()
 	if result == nil or not result.Ok then
 		ShotMeter.Hide()
 		setIdle()
@@ -187,7 +283,11 @@ local function release()
 			local spot = Spots.List[result.SpotIndex]
 			local payoutText = if result.Payout > 0 then `  +${result.Payout}` else ""
 			ShotUI.Toast(`Miss from {spot.Name}!{payoutText}`, Color3.fromRGB(255, 110, 110))
-			setIdle()
+			if type(result.SecondChance) == "table" then
+				offerSecondChance(result.SpotIndex, result.SecondChance, releasedAt)
+			else
+				setIdle()
+			end
 		end
 	end)
 end
@@ -277,6 +377,7 @@ local function onStanceChanged()
 	end
 	inStance = enabled
 	ShotUI.HideDecision()
+	closeOffer()
 	ShotMeter.Hide()
 	if enabled then
 		ShotAnimation.Preload(ShotStyles.DEFAULT_ID)
@@ -354,6 +455,8 @@ function ShotController.Start()
 	releaseRemote = Remotes.Function("Shot_Release")
 	decideRemote = Remotes.Function("Shot_Decide")
 	leaveRemote = Remotes.Function("Shot_Leave")
+	continueRemote = Remotes.Function("Shot_Continue")
+	storePromptRemote = Remotes.Function("Store_Prompt")
 
 	ShotUI.Mount()
 	createInput()
@@ -364,6 +467,66 @@ function ShotController.Start()
 		decide("StepBack")
 	end)
 	ShotUI.LeaveButton.Activated:Connect(leave)
+	ShotUI.SecondChanceButton.Activated:Connect(function()
+		if ownedChances > 0 then
+			useSecondChance()
+		else
+			buySecondChance()
+		end
+	end)
+	ShotUI.DeclineChanceButton.Activated:Connect(declineSecondChance)
+
+	-- Second Chances owned; a purchase made from the offer is used at once.
+	local function onStore(payload: any)
+		if type(payload) ~= "table" or type(payload.SecondChances) ~= "number" then
+			return
+		end
+		ownedChances = payload.SecondChances
+		local current = offer
+		if current then
+			ShotUI.SetSecondChanceOwned(ownedChances, chancePrice)
+			if current.Buying and ownedChances > 0 then
+				current.Buying = false
+				useSecondChance()
+			end
+		end
+	end
+	Remotes.Event("Store_Update").OnClientEvent:Connect(onStore)
+	task.spawn(function()
+		onStore(Remotes.Function("Store_Get"):InvokeServer())
+	end)
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, purchased)
+		local current = offer
+		local product = Monetization.ProductById[productId]
+		if current and not purchased and userId == player.UserId and product and product.Key == "SecondChance" then
+			current.Buying = false
+		end
+	end)
+	task.spawn(function()
+		local product = Monetization.ProductByKey.SecondChance
+		if product.ProductId ~= 0 then
+			local ok, info =
+				pcall(MarketplaceService.GetProductInfo, MarketplaceService, product.ProductId, Enum.InfoType.Product)
+			if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+				chancePrice = `R$ {info.PriceInRobux}`
+			end
+		end
+	end)
+	-- Count the offer down; when it runs out the server has reset the series.
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			local current = offer
+			if current and state == "Offer" then
+				local left = current.EndsAt - os.clock()
+				ShotUI.SetSecondChanceTime(left)
+				if left <= 0 then
+					closeOffer()
+					setIdle()
+				end
+			end
+		end
+	end)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refreshHud)
 
 	if player.Character then

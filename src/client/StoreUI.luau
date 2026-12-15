@@ -1,5 +1,7 @@
 --!strict
--- The Robux Store (HUD button): gamepasses, 15-minute boosts and cash packs.
+-- The Robux Store (HUD button): gamepasses, 15-minute boosts, Second Chance,
+-- cash packs and today's Featured Beasts (one specific beast each, so they
+-- stay available to restricted players).
 -- Items that are paid random items are not shown to players whose policy
 -- restricts them (the server refuses them too). Prices show Roblox's real
 -- price once read, the draft price until then. Placeholder visuals.
@@ -11,12 +13,16 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local FitPanel = require(script.Parent.FitPanel)
 local Panels = require(script.Parent.Panels)
 local Monetization = require(ReplicatedStorage.Shared.Config.Monetization)
+local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
+local Units = require(ReplicatedStorage.Shared.Config.Units)
 local Perks = require(ReplicatedStorage.Shared.Perks)
 
 export type State = {
 	Restricted: boolean,
 	Passes: { [string]: boolean },
 	Boosts: { [string]: Perks.BoostWindow },
+	SecondChances: number?,
+	Featured: { Day: number, EndsAt: number, Units: { [string]: string } }?,
 }
 
 export type Handlers = {
@@ -107,11 +113,15 @@ button({
 	panel.Visible = false
 end)
 
-local body = Instance.new("Frame")
+local body = Instance.new("ScrollingFrame")
 body.Name = "Body"
 body.Position = UDim2.fromOffset(14, 48)
-body.Size = UDim2.new(1, -28, 1, -60)
+body.Size = UDim2.new(1, -20, 1, -60)
 body.BackgroundTransparency = 1
+body.BorderSizePixel = 0
+body.ScrollBarThickness = 6
+body.CanvasSize = UDim2.new()
+body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 body.Parent = panel
 local list = Instance.new("UIListLayout")
 list.Padding = UDim.new(0, 6)
@@ -120,6 +130,9 @@ list.Parent = body
 
 local function formatTime(seconds: number): string
 	seconds = math.max(math.ceil(seconds), 0)
+	if seconds >= 3600 then
+		return string.format("%d:%02d:%02d", seconds // 3600, seconds // 60 % 60, seconds % 60)
+	end
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
@@ -139,7 +152,7 @@ local function section(order: number, title: string): Frame
 	local row = Instance.new("Frame")
 	row.Name = title
 	row.LayoutOrder = order + 1
-	row.Size = UDim2.new(1, 0, 0, CARD_HEIGHT)
+	row.Size = UDim2.new(1, -10, 0, CARD_HEIGHT)
 	row.BackgroundTransparency = 1
 	row.Parent = body
 	local layout = Instance.new("UIListLayout")
@@ -149,9 +162,10 @@ local function section(order: number, title: string): Frame
 	return row
 end
 
-local function card(row: Frame, name: string, description: string): (Frame, TextButton)
+local function card(row: Frame, name: string, description: string, perRow: number?): (Frame, TextButton)
+	local count = perRow or 3
 	local frame = Instance.new("Frame")
-	frame.Size = UDim2.new(1 / 3, -7, 1, 0)
+	frame.Size = UDim2.new(1 / count, -(10 * (count - 1)) / count, 1, 0)
 	frame.BackgroundColor3 = COLORS.Card
 	frame.Parent = row
 	corner(frame)
@@ -195,6 +209,7 @@ local function wireBuy(action: TextButton, key: string)
 end
 
 local boostLabels: { [string]: TextLabel } = {}
+local featuredLabel: TextLabel? = nil
 
 local function render()
 	local current = state
@@ -207,11 +222,18 @@ local function render()
 		end
 	end
 	table.clear(boostLabels)
+	featuredLabel = nil
 	local perks: Perks.State = { Robux = { Passes = current.Passes, Boosts = current.Boosts } }
 
 	local passes = section(1, "Gamepasses")
+	local shownPasses = {}
 	for _, pass in Monetization.Passes do
-		local _, action = card(passes, pass.Name, pass.Description)
+		if not (pass.PaidRandom and current.Restricted) then
+			table.insert(shownPasses, pass)
+		end
+	end
+	for _, pass in shownPasses do
+		local _, action = card(passes, pass.Name, pass.Description, math.max(#shownPasses, 3))
 		if Perks.HasPass(perks, pass.Key) then
 			action.Text = "Owned"
 			action.BackgroundColor3 = COLORS.Disabled
@@ -222,14 +244,51 @@ local function render()
 		end
 	end
 
-	local boosts = section(3, "15-minute boosts")
-	local cash = section(5, "Cash")
+	-- Paid random sections are left out entirely for restricted players.
+	local boosts = if current.Restricted then nil else section(3, "15-minute boosts")
+	local extras = if current.Restricted then nil else section(5, "Shooting")
+	local cash = if current.Restricted then nil else section(7, "Cash")
+	local featured = current.Featured
+	local featuredRow = section(9, "Featured Beasts (today)")
+	featuredLabel = text({
+		LayoutOrder = 11,
+		Size = UDim2.new(1, 0, 0, 18),
+		Font = Enum.Font.Gotham,
+		TextSize = 12,
+		TextColor3 = COLORS.Muted,
+		Text = "",
+		Parent = body,
+	})
 	for _, product in Monetization.Products do
 		if product.PaidRandom and current.Restricted then
 			continue
 		end
-		local row = if product.Kind == "Boost" then boosts else cash
-		local frame, action = card(row, product.Name, product.Description)
+		if product.Kind == "Featured" then
+			local unitId = if featured then featured.Units[product.Key] else nil
+			local info = if unitId then Units.ById[unitId] else nil
+			local rarity = Rarities.Info[product.Rarity :: any]
+			local frame, action = card(
+				featuredRow,
+				if info then info.Name else product.Name,
+				`{rarity.Name} beast, no mutation. {product.Description}`
+			)
+			local nameLabel = frame:FindFirstChildOfClass("TextLabel")
+			if nameLabel then
+				nameLabel.TextColor3 = rarity.Color
+			end
+			action.Text = priceText(product.Key, product.Price)
+			wireBuy(action, product.Key)
+			continue
+		end
+		local row = if product.Kind == "Boost" then boosts elseif product.Kind == "SecondChance" then extras else cash
+		if row == nil then
+			continue
+		end
+		local description = product.Description
+		if product.Kind == "SecondChance" then
+			description ..= ` You have {current.SecondChances or 0}.`
+		end
+		local frame, action = card(row, product.Name, description)
 		action.Text = priceText(product.Key, product.Price)
 		wireBuy(action, product.Key)
 		if product.Kind == "Boost" then
@@ -246,7 +305,7 @@ local function render()
 	end
 	if current.Restricted then
 		text({
-			LayoutOrder = 7,
+			LayoutOrder = 12,
 			Size = UDim2.new(1, 0, 0, 36),
 			Font = Enum.Font.Gotham,
 			TextSize = 12,
@@ -264,6 +323,10 @@ local function tick()
 		return
 	end
 	local now = workspace:GetServerTimeNow()
+	local featured = current.Featured
+	if featuredLabel and featured then
+		featuredLabel.Text = `New beasts in {formatTime(featured.EndsAt - now)}`
+	end
 	for key, label in boostLabels do
 		local window = current.Boosts[key]
 		if window and now >= window.Start and now < window.End then

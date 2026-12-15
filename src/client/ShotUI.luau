@@ -18,6 +18,8 @@ local COLORS = {
 	Muted = Color3.fromRGB(160, 165, 180),
 	Button = Color3.fromRGB(45, 50, 65),
 	Accent = Color3.fromRGB(255, 140, 40),
+	Robux = Color3.fromRGB(50, 150, 75),
+	Chance = Color3.fromRGB(120, 200, 255),
 }
 
 local ShotUI = {}
@@ -163,6 +165,70 @@ stepBackButton.TextWrapped = true
 stepBackButton.Position = UDim2.new(0.5, 5, 1, -64)
 stepBackButton.Size = UDim2.new(0.5, -25, 0, 48)
 
+-- Second Chance panel: after a miss past the starting spot, for a few
+-- seconds. Shows the cash-out odds the player would be playing on for.
+local secondChance = Instance.new("Frame")
+secondChance.Name = "SecondChance"
+secondChance.AnchorPoint = Vector2.new(0.5, 0.5)
+secondChance.Position = UDim2.fromScale(0.5, 0.56)
+secondChance.Size = UDim2.fromOffset(380, 360)
+secondChance.BackgroundColor3 = COLORS.Panel
+secondChance.BackgroundTransparency = 0.05
+secondChance.Visible = false
+secondChance.Parent = gui
+corner(secondChance, 12)
+
+local chanceTitle = label({
+	Name = "Title",
+	Position = UDim2.fromOffset(0, 10),
+	Size = UDim2.new(1, 0, 0, 30),
+	TextSize = 24,
+	TextColor3 = COLORS.Chance,
+	Text = "Second Chance?",
+	Parent = secondChance,
+})
+
+local chanceInfo = label({
+	Name = "Info",
+	Position = UDim2.fromOffset(20, 42),
+	Size = UDim2.new(1, -40, 0, 36),
+	TextSize = 14,
+	TextColor3 = COLORS.Muted,
+	TextWrapped = true,
+	Parent = secondChance,
+})
+
+local chanceOdds = Instance.new("Frame")
+chanceOdds.Name = "Odds"
+chanceOdds.BackgroundTransparency = 1
+chanceOdds.Position = UDim2.fromOffset(20, 82)
+chanceOdds.Size = UDim2.new(1, -40, 0, 150)
+chanceOdds.Parent = secondChance
+local chanceOddsLayout = Instance.new("UIListLayout")
+chanceOddsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+chanceOddsLayout.Parent = chanceOdds
+
+local chanceTimer = label({
+	Name = "Timer",
+	Position = UDim2.new(0, 20, 1, -116),
+	Size = UDim2.new(1, -40, 0, 20),
+	TextSize = 14,
+	TextColor3 = COLORS.Muted,
+	Parent = secondChance,
+})
+
+local chanceButton = button("Use Second Chance", COLORS.Robux, secondChance)
+chanceButton.Name = "Use"
+chanceButton.TextSize = 16
+chanceButton.Position = UDim2.new(0, 20, 1, -92)
+chanceButton.Size = UDim2.new(1, -40, 0, 44)
+
+local declineButton = button("No thanks", COLORS.Button, secondChance)
+declineButton.Name = "Decline"
+declineButton.TextSize = 14
+declineButton.Position = UDim2.new(0, 20, 1, -42)
+declineButton.Size = UDim2.new(1, -40, 0, 32)
+
 -- Toast: short result messages
 local toast = label({
 	Name = "Toast",
@@ -181,6 +247,8 @@ ShotUI.ShootButton = shootButton
 ShotUI.LeaveButton = leaveButton
 ShotUI.CashOutButton = cashOutButton
 ShotUI.StepBackButton = stepBackButton
+ShotUI.SecondChanceButton = chanceButton
+ShotUI.DeclineChanceButton = declineButton
 
 function ShotUI.Mount()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -208,11 +276,9 @@ function ShotUI.SetRarityLuck(luck: number)
 	rarityLuck = luck
 end
 
-function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
-	local spot = Spots.List[spotIndex]
-	decisionTitle.Text = `Bucket! {spot.Name}`
-
-	for _, child in oddsList:GetChildren() do
+-- The cash-out odds from a spot (with the player's Roll Luck) into a list.
+local function fillOdds(list: Frame, spot: Spots.SpotInfo)
+	for _, child in list:GetChildren() do
 		if child:IsA("TextLabel") then
 			child:Destroy()
 		end
@@ -227,9 +293,15 @@ function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
 			TextColor3 = if entry.Id == "Secret" then COLORS.Text else info.Color,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Text = `{info.Name}   {percent(entry.Chance)}`,
-			Parent = oddsList,
+			Parent = list,
 		})
 	end
+end
+
+function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
+	local spot = Spots.List[spotIndex]
+	decisionTitle.Text = `Bucket! {spot.Name}`
+	fillOdds(oddsList, spot)
 
 	stepBackButton.Visible = canStepBack
 	if canStepBack then
@@ -247,6 +319,29 @@ end
 
 function ShotUI.HideDecision()
 	decision.Visible = false
+end
+
+-- owned: Second Chances the player has; price: the purchase button's text
+-- when they have none.
+function ShotUI.ShowSecondChance(spotIndex: number, owned: number, price: string)
+	local spot = Spots.List[spotIndex]
+	chanceTitle.Text = "Second Chance?"
+	chanceInfo.Text = `Keep your series going: shoot again from {spot.Name}. Cash-out odds from there:`
+	fillOdds(chanceOdds, spot)
+	ShotUI.SetSecondChanceOwned(owned, price)
+	secondChance.Visible = true
+end
+
+function ShotUI.SetSecondChanceOwned(owned: number, price: string)
+	chanceButton.Text = if owned > 0 then `Use Second Chance ({owned} left)` else `Buy Second Chance  {price}`
+end
+
+function ShotUI.SetSecondChanceTime(seconds: number)
+	chanceTimer.Text = `{math.max(math.ceil(seconds), 0)}s left`
+end
+
+function ShotUI.HideSecondChance()
+	secondChance.Visible = false
 end
 
 function ShotUI.Toast(text: string, color: Color3?)
