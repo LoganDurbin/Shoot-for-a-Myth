@@ -126,6 +126,147 @@ def mirror_x(points):
     return [(-p[0], *p[1:]) for p in points]
 
 
+class Builder:
+    """Accumulates verts and faces from several pieces into one mesh."""
+
+    def __init__(self):
+        self.verts = []
+        self.faces = []
+
+    def add(self, verts, faces):
+        off = len(self.verts)
+        self.verts.extend(tuple(v) for v in verts)
+        self.faces.extend(tuple(off + k for k in f) for f in faces)
+
+    def build(self, coll, name, mat=None, smooth=False):
+        return mesh_object(coll, name, self.verts, self.faces, mat=mat, smooth=smooth)
+
+
+def loft(sections, sides=16, up_hint=(0.0, 0.0, 1.0), cap_start=True, cap_end=True):
+    """Verts and faces for a tube through superellipse cross-sections.
+
+    sections: list of (centre, half_width, half_height, exponent[, tilt_degrees]).
+    half_width runs along the section's side axis (horizontal), half_height along its up
+    axis (nearest to up_hint). exponent 2 is an ellipse; 3-5 gives the squarer, chiselled
+    sections a carved statue needs. Rings are aligned so a twisted loft can't happen.
+    """
+    import math
+
+    pts = [Vector(s[0]) for s in sections]
+    hint = Vector(up_hint)
+    verts, faces, rings = [], [], []
+    for i, sec in enumerate(sections):
+        c, w, h, n = Vector(sec[0]), sec[1], sec[2], sec[3]
+        tilt = math.radians(sec[4]) if len(sec) > 4 else 0.0
+        nxt = pts[min(i + 1, len(pts) - 1)]
+        prv = pts[max(i - 1, 0)]
+        axis = (nxt - prv).normalized()
+        up = hint - axis * hint.dot(axis)
+        if up.length < 1e-4:
+            up = axis.orthogonal()
+        up.normalize()
+        side = axis.cross(up).normalized()
+        if tilt:
+            side, up = (
+                side * math.cos(tilt) + up * math.sin(tilt),
+                up * math.cos(tilt) - side * math.sin(tilt),
+            )
+        ring = []
+        for k in range(sides):
+            a = 2 * math.pi * k / sides
+            ca, sa = math.cos(a), math.sin(a)
+            x = w * math.copysign(abs(ca) ** (2.0 / n), ca)
+            y = h * math.copysign(abs(sa) ** (2.0 / n), sa)
+            verts.append(tuple(c + side * x + up * y))
+            ring.append(len(verts) - 1)
+        rings.append(ring)
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            faces.append((a[k], b[k], b[(k + 1) % sides], a[(k + 1) % sides]))
+    if cap_start:
+        verts.append(tuple(pts[0]))
+        ci = len(verts) - 1
+        r = rings[0]
+        for k in range(sides):
+            faces.append((r[(k + 1) % sides], ci, r[k]))
+    if cap_end:
+        verts.append(tuple(pts[-1]))
+        ci = len(verts) - 1
+        r = rings[-1]
+        for k in range(sides):
+            faces.append((r[k], ci, r[(k + 1) % sides]))
+    return verts, faces
+
+
+def box(centre, half):
+    """Verts and faces for an axis-aligned box (outward normals)."""
+    cx, cy, cz = centre
+    hx, hy, hz = half
+    v = [(cx + sx * hx, cy + sy * hy, cz + sz * hz) for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]
+    f = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+    return v, f
+
+
+def recalc_normals(obj):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def surface_veins(target, seeds, rng, steps=10, step_len=0.7, radius=0.14, lift=0.06, sides=4):
+    """Glowing cracks traced over `target`'s evaluated surface.
+
+    seeds: list of (point near the surface, rough direction). Each vein wanders from its
+    seed, snapped back onto the surface every step, and forks once. Returns a Builder.
+    """
+    from mathutils.bvhtree import BVHTree
+
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = target.evaluated_get(dg)
+    bvh = BVHTree.FromObject(ev, dg)
+    mw = target.matrix_world
+    inv = mw.inverted()
+    out = Builder()
+
+    def trace(start, direction, n, r0):
+        loc, nor, _, _ = bvh.find_nearest(inv @ Vector(start))
+        if loc is None:
+            return
+        p = mw @ loc
+        d = Vector(direction).normalized()
+        path, normals = [p], [nor]
+        for _ in range(n):
+            jitter = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.55
+            d = (d + jitter).normalized()
+            loc, nor, _, _ = bvh.find_nearest(inv @ (path[-1] + d * step_len))
+            if loc is None:
+                break
+            q = mw @ loc
+            d = (q - path[-1]).normalized() if (q - path[-1]).length > 1e-4 else d
+            path.append(q)
+            normals.append(nor)
+        if len(path) < 3:
+            return
+        lifted = [p + (mw.to_3x3() @ nr).normalized() * lift for p, nr in zip(path, normals)]
+        radii = [r0 * (1.0 - 0.75 * i / (len(lifted) - 1)) for i in range(len(lifted))]
+        radii[-1] = 0.0
+        out.add(*cone_along([tuple(p) for p in lifted], radii, sides))
+        return lifted
+
+    for start, direction in seeds:
+        main = trace(start, direction, steps, radius)
+        if main and len(main) > 4:
+            k = rng.randint(2, len(main) - 3)
+            side = Vector(direction).cross(Vector((0, 0, 1)))
+            if side.length < 1e-3:
+                side = Vector((1, 0, 0))
+            fork = (Vector(direction) + side.normalized() * rng.choice((-1, 1))).normalized()
+            trace(tuple(main[k]), tuple(fork), steps // 2, radius * 0.7)
+    return out
+
+
 def triangle_count(obj):
     """Triangles after modifiers."""
     dg = bpy.context.evaluated_depsgraph_get()
