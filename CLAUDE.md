@@ -44,12 +44,16 @@ selene src           # lint
 - `src/server/Util/RateLimiter.luau` — per-player token bucket.
 - `src/server/Config/DataTemplate.luau` — default saved-data shape.
 - `src/shared/Remotes.luau` — client lookup of remotes.
-- `src/server/Services/ShotService.luau` — shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`).
+- `src/server/Services/ShotService.luau` — shooting stance (shoot zone → anchored on the starting spot, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
+- `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
+- `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`), never by path.
 - `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
 - `src/server/Util/WeightedRandom.luau` — picks from odds entries.
 - `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
 - `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
-- `src/client/ShotController.luau` — shooting stance, input (Input Action System: hold E / gamepad X; SHOOT button on touch only), shot flow.
+- `src/client/ShotController.luau` — follows the server's stance, input (Input Action System: hold E / gamepad X to shoot, Q / gamepad B to leave; SHOOT button on touch only), shot flow.
+- `src/client/ShotCamera.luau` — over-the-shoulder stance camera; follows the ball during a shot.
+- `src/client/BallFlight.luau` — local ball flight for a result the server already decided (make, rim-out, airball), with a placeholder trail.
 - `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
 - `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's animation (default style has no animation id yet).
@@ -57,7 +61,7 @@ selene src           # lint
 ## Map (built in Studio, not in Rojo)
 
 `Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
-- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, attribute `Zone="Shoot"`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
+- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
 - `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
 - `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.

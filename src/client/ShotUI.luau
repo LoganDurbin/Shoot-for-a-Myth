@@ -91,6 +91,14 @@ shootButton.TextSize = 24
 shootButton.Visible = false
 corner(shootButton, 60)
 
+-- Leave the court, shown in stance between shots (all devices).
+local leaveButton = button("Leave Court", COLORS.Button, gui)
+leaveButton.Name = "LeaveButton"
+leaveButton.AnchorPoint = Vector2.new(0, 1)
+leaveButton.Position = UDim2.new(0, 20, 1, -40)
+leaveButton.Size = UDim2.fromOffset(140, 44)
+leaveButton.Visible = false
+
 -- Decision panel: odds and choices after a make
 local decision = Instance.new("Frame")
 decision.Name = "Decision"
@@ -170,6 +178,7 @@ local toast = label({
 local toastToken = 0
 
 ShotUI.ShootButton = shootButton
+ShotUI.LeaveButton = leaveButton
 ShotUI.CashOutButton = cashOutButton
 ShotUI.StepBackButton = stepBackButton
 
@@ -185,6 +194,10 @@ end
 
 function ShotUI.SetTouchButtonVisible(visible: boolean)
 	shootButton.Visible = visible
+end
+
+function ShotUI.SetLeaveVisible(visible: boolean)
+	leaveButton.Visible = visible
 end
 
 function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)

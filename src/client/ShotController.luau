@@ -1,28 +1,35 @@
 --!strict
--- Client side of the shot series: reads input, animates the meter and the
--- shot, and sends requests. Every outcome shown comes from the server.
+-- Client side of the shot series: reads input, animates the meter, the shot
+-- and the ball, and sends requests. Every outcome shown comes from the server.
 --
--- In shooting stance a prompt shows the key: hold E (gamepad X) to start the
--- shot animation and meter, release to stop the meter and shoot. Touch
--- devices get a SHOOT button only while in stance.
+-- Stance comes from the server (player attributes ShotStance and ShotSpot),
+-- set when the player touches the shoot zone. In stance a prompt shows the
+-- key: hold E (gamepad X) to start the shot animation and meter, release to
+-- shoot. Q (gamepad B) or the Leave Court button leaves. Touch devices get a
+-- SHOOT button only while in stance.
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local MapTags = require(ReplicatedStorage.Shared.MapTags)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local ShotRules = require(ReplicatedStorage.Shared.ShotRules)
 local ShotStyles = require(ReplicatedStorage.Shared.Config.ShotStyles)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
+local BallFlight = require(script.Parent.BallFlight)
 local ShotAnimation = require(script.Parent.ShotAnimation)
+local ShotCamera = require(script.Parent.ShotCamera)
 local ShotMeter = require(script.Parent.ShotMeter)
 local ShotUI = require(script.Parent.ShotUI)
 
-type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Decision" | "Busy"
+type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Busy"
 
 local METER_HIDE_DELAY = 0.9 -- seconds the result stays on the meter
+local AIRBALL_SHARE = 0.5 -- share of red-zone misses shown as airballs
 
 local ShotController = {}
 
@@ -35,10 +42,12 @@ local shotId: number? = nil
 local shotStartedAt = 0
 local shotDuration = ShotRules.METER_DURATION
 local meterToken = 0
+local random = Random.new()
 
 local beginRemote: RemoteFunction
 local releaseRemote: RemoteFunction
 local decideRemote: RemoteFunction
+local leaveRemote: RemoteFunction
 
 local REASON_TEXT = {
 	NotLoaded = "Loading your data...",
@@ -53,18 +62,20 @@ end
 local function promptKeyText(): string
 	local preferred = UserInputService.PreferredInput
 	if preferred == Enum.PreferredInput.Gamepad then
-		return "Hold X to shoot"
+		return "Hold X to shoot  ·  B to leave"
 	elseif preferred == Enum.PreferredInput.Touch then
 		return "Hold SHOOT to shoot"
 	end
-	return "Hold E to shoot"
+	return "Hold E to shoot  ·  Q to leave"
 end
 
 local function refreshHud()
 	local canShoot = inStance and state == "Idle"
-	ShotUI.SetPrompt(if canShoot then `{Spots.List[spotIndex].Name}  ·  {promptKeyText()}` else nil)
+	local spot = Spots.List[spotIndex]
+	ShotUI.SetPrompt(if canShoot and spot then `{spot.Name}  ·  {promptKeyText()}` else nil)
 	local shooting = state == "Starting" or state == "Shooting"
 	ShotUI.SetTouchButtonVisible(inStance and isTouch() and (canShoot or shooting))
+	ShotUI.SetLeaveVisible(canShoot)
 end
 
 local function setState(newState: State)
@@ -82,8 +93,7 @@ local function hideMeterSoon()
 	end)
 end
 
-local function setIdle(nextSpot: number)
-	spotIndex = nextSpot
+local function setIdle()
 	shotId = nil
 	setState("Idle")
 end
@@ -96,6 +106,48 @@ local function invoke(remote: RemoteFunction, ...: any): any
 	return result
 end
 
+local function rimPosition(): Vector3?
+	local rim = CollectionService:GetTagged(MapTags.RimCenter)[1]
+	if rim and rim:IsA("BasePart") then
+		return rim.Position
+	end
+	return nil
+end
+
+-- Where the ball leaves the hands: above the head, slightly toward the rim.
+local function releasePoint(): Vector3?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root == nil then
+		return nil
+	end
+	local look = root.CFrame.LookVector
+	return root.Position + Vector3.yAxis * 3 + Vector3.new(look.X, 0, look.Z).Unit
+end
+
+local function outcomeFor(made: boolean, zone: string): BallFlight.Outcome
+	if made then
+		return "Make"
+	elseif zone == "Miss" and random:NextNumber() < AIRBALL_SHARE then
+		return "Airball"
+	end
+	return "RimOut"
+end
+
+-- Plays the ball flight with the camera following it; calls onDone after.
+local function playFlight(made: boolean, zone: string, onDone: () -> ())
+	local from, rim = releasePoint(), rimPosition()
+	if from == nil or rim == nil then
+		onDone()
+		return
+	end
+	local ball = BallFlight.Launch(from, rim, outcomeFor(made, zone), function()
+		ShotCamera.Stance()
+		onDone()
+	end)
+	ShotCamera.Follow(ball)
+end
+
 local function release()
 	if state ~= "Shooting" then
 		return
@@ -104,31 +156,35 @@ local function release()
 	local result = invoke(releaseRemote, shotId, os.clock() - shotStartedAt)
 	if result == nil or not result.Ok then
 		ShotMeter.Hide()
-		setIdle(1)
+		setIdle()
 		return
 	end
 
 	-- Show where the server judged the release, then fade the meter.
 	ShotMeter.ShowResult(result.Position, result.Zone)
 	hideMeterSoon()
-
-	if result.Made then
-		ShotUI.Toast(
-			if result.Zone == "Green" then "Green release!" else "Lucky bounce!",
-			Color3.fromRGB(110, 235, 130)
-		)
-		setState("Decision")
-		ShotUI.ShowDecision(result.SpotIndex, result.CanStepBack)
-	else
-		local spot = Spots.List[result.SpotIndex]
-		local payoutText = if result.Payout > 0 then `  +${result.Payout}` else ""
-		ShotUI.Toast(`Miss from {spot.Name}!{payoutText}`, Color3.fromRGB(255, 110, 110))
-		task.delay(0.6, function()
-			if state == "Releasing" then
-				setIdle(1)
-			end
-		end)
+	if result.Zone == "Green" then
+		ShotUI.Toast("Green release!", Color3.fromRGB(110, 235, 130))
 	end
+
+	setState("Flight")
+	playFlight(result.Made, result.Zone, function()
+		if state ~= "Flight" then
+			return -- stance ended during the flight
+		end
+		if result.Made then
+			if result.Zone ~= "Green" then
+				ShotUI.Toast("Lucky bounce!", Color3.fromRGB(110, 235, 130))
+			end
+			setState("Decision")
+			ShotUI.ShowDecision(result.SpotIndex, result.CanStepBack)
+		else
+			local spot = Spots.List[result.SpotIndex]
+			local payoutText = if result.Payout > 0 then `  +${result.Payout}` else ""
+			ShotUI.Toast(`Miss from {spot.Name}!{payoutText}`, Color3.fromRGB(255, 110, 110))
+			setIdle()
+		end
+	end)
 end
 
 local function beginShot()
@@ -153,7 +209,6 @@ local function beginShot()
 	shotId = result.ShotId
 	shotDuration = result.Duration
 	shotStartedAt = os.clock()
-	spotIndex = result.SpotIndex
 	meterToken += 1 -- cancel any pending hide from the previous shot
 	ShotMeter.SetZones(result.Zones)
 	ShotMeter.Show()
@@ -191,10 +246,44 @@ local function decide(choice: "CashOut" | "StepBack")
 		local info = Units.ById[unit.Id]
 		local text, color = ShotUI.UnitText(if info then info.Name else unit.Id, unit.Rarity, unit.Mutation)
 		ShotUI.Toast(text, color)
-		setIdle(1)
-	else
-		setIdle(result.SpotIndex)
 	end
+	setIdle()
+end
+
+local function leave()
+	if not inStance or state ~= "Idle" then
+		return
+	end
+	setState("Busy")
+	local result = invoke(leaveRemote)
+	if result == nil or not result.Ok then
+		setState("Idle")
+	end
+	-- On success the ShotStance attribute clears and onStanceChanged resets us.
+end
+
+local function onStanceChanged()
+	local enabled = player:GetAttribute("ShotStance") == true
+	if enabled == inStance then
+		return
+	end
+	inStance = enabled
+	ShotUI.HideDecision()
+	ShotMeter.Hide()
+	if enabled then
+		ShotCamera.Enter()
+	else
+		ShotCamera.Exit()
+	end
+	setIdle()
+end
+
+local function onSpotChanged()
+	local value = player:GetAttribute("ShotSpot")
+	if type(value) == "number" and Spots.List[value] then
+		spotIndex = value
+	end
+	refreshHud()
 end
 
 local function createInput()
@@ -222,16 +311,25 @@ local function createInput()
 	touch.UIButton = ShotUI.ShootButton
 	touch.Parent = action
 
+	local leaveAction = Instance.new("InputAction")
+	leaveAction.Name = "LeaveCourt"
+	leaveAction.Type = Enum.InputActionType.Bool
+	leaveAction.Parent = context
+
+	local leaveKey = Instance.new("InputBinding")
+	leaveKey.Name = "KeyboardBinding"
+	leaveKey.KeyCode = Enum.KeyCode.Q
+	leaveKey.Parent = leaveAction
+
+	local leavePad = Instance.new("InputBinding")
+	leavePad.Name = "GamepadBinding"
+	leavePad.KeyCode = Enum.KeyCode.ButtonB
+	leavePad.Parent = leaveAction
+
 	context.Parent = ReplicatedStorage
 	action.Pressed:Connect(beginShot)
 	action.Released:Connect(onReleased)
-end
-
--- Shooting stance. Until the court exists, players are always in stance;
--- the court milestone will enter and leave stance at the shot spots.
-function ShotController.SetStance(enabled: boolean)
-	inStance = enabled
-	refreshHud()
+	leaveAction.Pressed:Connect(leave)
 end
 
 local function onCharacter(character: Model)
@@ -243,6 +341,7 @@ function ShotController.Start()
 	beginRemote = Remotes.Function("Shot_Begin")
 	releaseRemote = Remotes.Function("Shot_Release")
 	decideRemote = Remotes.Function("Shot_Decide")
+	leaveRemote = Remotes.Function("Shot_Leave")
 
 	ShotUI.Mount()
 	createInput()
@@ -252,12 +351,16 @@ function ShotController.Start()
 	ShotUI.StepBackButton.Activated:Connect(function()
 		decide("StepBack")
 	end)
+	ShotUI.LeaveButton.Activated:Connect(leave)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refreshHud)
 
 	if player.Character then
 		task.spawn(onCharacter, player.Character)
 	end
 	player.CharacterAdded:Connect(onCharacter)
+
+	player:GetAttributeChangedSignal("ShotStance"):Connect(onStanceChanged)
+	player:GetAttributeChangedSignal("ShotSpot"):Connect(onSpotChanged)
 
 	RunService.PreRender:Connect(function()
 		if state ~= "Shooting" then
@@ -271,8 +374,9 @@ function ShotController.Start()
 		end
 	end)
 
-	setIdle(1)
-	ShotController.SetStance(true)
+	onSpotChanged()
+	onStanceChanged()
+	setIdle()
 end
 
 return ShotController
