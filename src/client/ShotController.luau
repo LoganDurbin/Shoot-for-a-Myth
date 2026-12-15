@@ -34,6 +34,7 @@ local ShotMeter = require(script.Parent.ShotMeter)
 local ShotUI = require(script.Parent.ShotUI)
 local StanceBall = require(script.Parent.StanceBall)
 local BallHolders = require(script.Parent.BallHolders)
+local Panels = require(script.Parent.Panels)
 
 type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Offer" | "Busy"
 
@@ -293,7 +294,8 @@ local function release()
 end
 
 local function beginShot()
-	if state ~= "Idle" or not inStance then
+	-- Not while a menu is open (a gamepad's X would shoot while browsing).
+	if state ~= "Idle" or not inStance or Panels.AnyOpen() then
 		return
 	end
 	setState("Starting")
@@ -359,7 +361,8 @@ local function decide(choice: "CashOut" | "StepBack")
 end
 
 local function leave()
-	if not inStance or state ~= "Idle" then
+	-- B closes an open menu first (GamepadController) rather than leaving.
+	if not inStance or state ~= "Idle" or Panels.AnyOpen() then
 		return
 	end
 	setState("Busy")

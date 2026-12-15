@@ -10,6 +10,9 @@ local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Odds = require(ReplicatedStorage.Shared.Odds)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Spots = require(ReplicatedStorage.Shared.Config.Spots)
+local FitPanel = require(script.Parent.FitPanel)
+local HudButtons = require(script.Parent.HudButtons)
+local Panels = require(script.Parent.Panels)
 
 local COLORS = {
 	Panel = Color3.fromRGB(20, 22, 30),
@@ -105,8 +108,9 @@ leaveButton.Visible = false
 local decision = Instance.new("Frame")
 decision.Name = "Decision"
 decision.AnchorPoint = Vector2.new(0.5, 0.5)
-decision.Position = UDim2.fromScale(0.5, 0.45)
+decision.Position = UDim2.fromScale(0.5, 0.5)
 decision.Size = UDim2.fromOffset(380, 330)
+FitPanel.Attach(decision, Vector2.new(380, 330))
 decision.BackgroundColor3 = COLORS.Panel
 decision.BackgroundTransparency = 0.05
 decision.Visible = false
@@ -170,8 +174,9 @@ stepBackButton.Size = UDim2.new(0.5, -25, 0, 48)
 local secondChance = Instance.new("Frame")
 secondChance.Name = "SecondChance"
 secondChance.AnchorPoint = Vector2.new(0.5, 0.5)
-secondChance.Position = UDim2.fromScale(0.5, 0.56)
+secondChance.Position = UDim2.fromScale(0.5, 0.5)
 secondChance.Size = UDim2.fromOffset(380, 360)
+FitPanel.Attach(secondChance, Vector2.new(380, 360))
 secondChance.BackgroundColor3 = COLORS.Panel
 secondChance.BackgroundTransparency = 0.05
 secondChance.Visible = false
@@ -315,10 +320,12 @@ function ShotUI.ShowDecision(spotIndex: number, canStepBack: boolean)
 		cashOutButton.Size = UDim2.new(1, -40, 0, 48)
 	end
 	decision.Visible = true
+	Panels.SelectFirst(decision)
 end
 
 function ShotUI.HideDecision()
 	decision.Visible = false
+	Panels.ClearSelection(decision)
 end
 
 -- owned: Second Chances the player has; price: the purchase button's text
@@ -330,6 +337,7 @@ function ShotUI.ShowSecondChance(spotIndex: number, owned: number, price: string
 	fillOdds(chanceOdds, spot)
 	ShotUI.SetSecondChanceOwned(owned, price)
 	secondChance.Visible = true
+	Panels.SelectFirst(secondChance)
 end
 
 function ShotUI.SetSecondChanceOwned(owned: number, price: string)
@@ -342,6 +350,7 @@ end
 
 function ShotUI.HideSecondChance()
 	secondChance.Visible = false
+	Panels.ClearSelection(secondChance)
 end
 
 function ShotUI.Toast(text: string, color: Color3?)
@@ -349,6 +358,10 @@ function ShotUI.Toast(text: string, color: Color3?)
 	local token = toastToken
 	toast.Text = text
 	toast.TextColor3 = color or COLORS.Text
+	-- On touch screens the panels fill the height: keep the toast at the top.
+	local touch = HudButtons.IsTouch()
+	toast.Position = UDim2.new(0.5, 0, 0, if touch then 4 else 70)
+	toast.TextSize = if touch then 22 else 28
 	toast.TextTransparency = 0
 	toast.TextStrokeTransparency = 0.4
 	task.delay(2.5, function()

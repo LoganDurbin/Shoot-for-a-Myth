@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Events = require(ReplicatedStorage.Shared.Events)
+local HudButtons = require(script.Parent.HudButtons)
 
 local EventHud = {}
 
@@ -99,7 +100,7 @@ local function refresh()
 		detail.Text = event.Description
 		stroke.Color = event.Color
 		stroke.Transparency = 0
-		banner.Size = UDim2.fromOffset(420, 52)
+		banner.Size = UDim2.fromOffset(if HudButtons.IsTouch() then 300 else 420, 52)
 		if lastActiveStart ~= nil and lastActiveStart ~= active.Start then
 			flash(event.Color)
 		end
@@ -112,7 +113,7 @@ local function refresh()
 		detail.Text = `Starts in {formatTime(nextEvent.Start - now)}`
 		stroke.Color = COLORS.Muted
 		stroke.Transparency = 0.6
-		banner.Size = UDim2.fromOffset(300, 52)
+		banner.Size = UDim2.fromOffset(if HudButtons.IsTouch() then 240 else 300, 52)
 		-- Any later event start flashes.
 		lastActiveStart = lastActiveStart or -1
 	end

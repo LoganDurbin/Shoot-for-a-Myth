@@ -13,6 +13,7 @@ local Index = require(ReplicatedStorage.Shared.Index)
 local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 local Rarities = require(ReplicatedStorage.Shared.Config.Rarities)
 local Units = require(ReplicatedStorage.Shared.Config.Units)
+local HudButtons = require(script.Parent.HudButtons)
 
 local COLORS = {
 	Panel = Color3.fromRGB(20, 22, 30),
@@ -83,6 +84,7 @@ local openButton = button({
 	Text = "Index",
 	Parent = gui,
 })
+HudButtons.Add(openButton, 4)
 
 local panel = Instance.new("Frame")
 panel.Name = "Index"
