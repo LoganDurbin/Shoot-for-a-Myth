@@ -47,6 +47,9 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - **Stage 1 (court):** Free Throw → Mid-Range → Three → Logo → Half Court → Full Court.
 - **Stage 2 (Enchanted Forest):** Mossy Stones → Mushroom Ring → Elder Oak → Moonwell. Stepping into it for the first time grants +10% Roll Luck permanently (kept on rebirth).
 - **Stage 3 (Volcanic Forge):** Cinderfall → Obsidian Steps → Dwarven Forge → Dragon's Hoard. A basalt causeway between lava rivers, ending at a dragon's hoard. Stepping into it for the first time grants +15% Roll Luck permanently (added to the forest's, +25% in all).
+- **Stage odds rules** (*tune*, applied in `Odds.rarity` on top of each spot's weights, so future stages follow them):
+  - **Higher tiers:** each stage past the first raises Legendary, Mythic and Secret weights by 15% of the base (forest ×1.15, forge ×1.3, stage 4 ×1.45, …).
+  - **Tier drops:** every 3 stages the lowest remaining tier leaves the pool: Common from stage 4, Uncommon from stage 7, and so on. Progression stays steady rather than jumping at the next stage.
 - **Further stages:** new environments beyond the forge (names and settings TBD). Reaching a stage for the first time grants a small permanent stat bonus (*tune*). Ball arcs grow with distance (apex 2.5 + 0.1 × distance), so every archway lintel and anything hung over the shooting line must clear the longest shot that passes under it.
 - The **Starting Spot** upgrade lets experienced players begin further back. Players may always choose a closer, safer start.
 
@@ -104,6 +107,10 @@ Tuned with `tools/economy_sim.luau` (2026-12-15), a simulation over the real con
 | First rebirth ($50M) | 2–3 h | about 2 h (clumsy players about 3 h) |
 
 What changed from the drafts: deep spots no longer hand out Mythics and Secrets freely (Secret weight is 0.06 at Moonwell, was 10), upgrade costs start 2–5× higher and grow faster, and the first rebirth costs $50M (was $1M). The make chances are unchanged.
+
+**Stage odds rules (2026-12-15).** Simulated before applying them:
+- Removing Commons in stage 2 and Uncommons in stage 3 made progression too quick, so tier drops wait until every third stage.
+- With only the ×1.15 / ×1.3 high-tier raise, clumsy and casual players are unchanged. Average and skilled players settle on Mossy Stones instead of Half Court or Full Court, and average players reach the first rebirth in about 100–125 min instead of 135–140.
 
 **Second run (2026-12-15, with stall eggs and Stage 3).** The simulation now buys stall eggs, values an egg's beast over 30 minutes, and counts stage luck bonuses. Results (3 seeds per player):
 - **Stage 3 changes nothing in the model:** no profile goes past the forest's first spot in 6 hours.

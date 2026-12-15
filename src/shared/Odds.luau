@@ -31,9 +31,22 @@ local function build<T>(order: { T }, weightOf: (T) -> number, luck: number): { 
 	return entries
 end
 
+local rarityIndex: { [Rarities.RarityId]: number } = {}
+for index, id in Rarities.Order do
+	rarityIndex[id] = index
+end
+
+-- A spot's odds, with its stage's rules (Spots.HighTierMultiplier and
+-- Spots.DroppedTiers) applied before luck.
 function Odds.rarity(spot: Spots.SpotInfo, luck: number?): { Entry<Rarities.RarityId> }
+	local dropped = Spots.DroppedTiers(spot.Stage)
+	local high = Spots.HighTierMultiplier(spot.Stage)
 	return build(Rarities.Order, function(id)
-		return spot.RarityWeights[id] or 0
+		if rarityIndex[id] <= dropped then
+			return 0
+		end
+		local weight = spot.RarityWeights[id] or 0
+		return if Spots.HighTiers[id] then weight * high else weight
 	end, luck or 1)
 end
 
