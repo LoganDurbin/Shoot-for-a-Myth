@@ -64,6 +64,9 @@ export type Data = {
 		Passes: { [string]: boolean },
 		Boosts: { [string]: { Start: number, End: number } },
 	},
+	-- The Index (shared Index): "<unitId>:<mutation>" to true for every unit
+	-- and mutation ever obtained, kept when units are sold.
+	Index: { [string]: boolean },
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -102,6 +105,7 @@ local DataTemplate: Data = {
 		Passes = {},
 		Boosts = {},
 	},
+	Index = {},
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,
