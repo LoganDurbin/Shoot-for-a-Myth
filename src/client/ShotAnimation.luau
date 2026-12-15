@@ -84,6 +84,14 @@ local function styleFor(styleId: string): ShotStyles.ShotStyle
 	return ShotStyles.ById[styleId] or ShotStyles.ById[ShotStyles.DEFAULT_ID]
 end
 
+-- Loads the style's tracks ahead of use, so the first shot isn't missing its
+-- animation while the asset downloads.
+function ShotAnimation.Preload(styleId: string)
+	local style = styleFor(styleId)
+	load(style.StanceAnimationId, style.DevStanceKeyframes, Enum.AnimationPriority.Movement, true)
+	load(style.ShotAnimationId, style.DevShotKeyframes, Enum.AnimationPriority.Action, false)
+end
+
 -- Starts the looped stance routine; returns its track (nil if none).
 function ShotAnimation.PlayStance(styleId: string): AnimationTrack?
 	local style = styleFor(styleId)

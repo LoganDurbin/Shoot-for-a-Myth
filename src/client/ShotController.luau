@@ -291,6 +291,7 @@ local function onStanceChanged()
 	ShotUI.HideDecision()
 	ShotMeter.Hide()
 	if enabled then
+		ShotAnimation.Preload(ShotStyles.DEFAULT_ID)
 		ShotCamera.Enter()
 	else
 		ShotCamera.Exit()
