@@ -8,10 +8,12 @@ local _Net = require(ServerScriptService.Services.Net)
 local CharacterService = require(ServerScriptService.Services.CharacterService)
 local DataService = require(ServerScriptService.Services.DataService)
 local LeaderstatsService = require(ServerScriptService.Services.LeaderstatsService)
+local PlotService = require(ServerScriptService.Services.PlotService)
 local ShotService = require(ServerScriptService.Services.ShotService)
 
 -- Listeners and remotes first, then DataService starts loading players.
 CharacterService.Start()
 LeaderstatsService.Start()
 ShotService.Start()
+PlotService.Start()
 DataService.Start()

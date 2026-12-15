@@ -67,9 +67,14 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 - **6 plots per server**, one assigned per player on join and released on leave.
 - Units placed on a plot accrue income: `rarity base × mutation multiplier × global multipliers` (upgrades, gamepasses, boosts, rebirths).
-- Income is computed from seconds since the last claim and capped at an offline limit (upgradeable). No per-tick server loop.
-- Claim at the plot's collect pad.
-- Layout: unit slots line the plot's inner walls (14 on the ground floor). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
+- Income is computed from seconds since the last claim and capped at an offline limit (upgradeable, 2 hours to start). No per-tick server loop. The cap counts from the last collect or placement change.
+- Claim at the plot's collect pad; the pad shows the pending amount.
+- Base income per rarity (*tune*): Common 1/s, Uncommon 3, Rare 8, Epic 20, Legendary 60, Mythic 200, Secret 1000.
+- Placing: an empty slot's prompt opens a picker of unplaced units (highest income first); a filled slot's prompt picks the unit up. Only the owner sees their slot prompts. Placements are saved by slot, so a layout follows the player to whichever plot they get.
+- Unit models are placeholders (a block in the rarity colour with a mutation-coloured cap) until unit art exists.
+- Theme: each plot is a team locker room in its owner's team colour (tiled floor, benches, centre logo). Each slot is a floor spot in front of a locker with a numbered team jersey; the beast stands on the spot, facing into the room. The nameplate on top of the locker shows the number when empty and the beast's name, rarity and income when filled.
+- Unit sizes: every model is scaled, keeping its proportions, to fit a box on its spot (6.5 across, 9 tall, 10 deep), times a share by rarity (*tune*): Common 70%, Uncommon 75%, Rare 80%, Epic 85%, Legendary 92%, Mythic and Secret 100%. Art can be built at any size; rarer beasts read as bigger.
+- Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
 ## Upgrades (bought with in-game cash, saved)
 
@@ -125,7 +130,7 @@ Rules:
 
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
 2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
-3. Plots: assignment, placing units, income and claiming.
+3. ~~Plots: assignment, placing units, income and claiming.~~ Done (placeholder unit models; server size must not exceed 6).
 4. Upgrades, eggs, starting-spot menu, and the cash economy.
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
 6. Robux items: gamepasses, products, `ProcessReceipt`, the PolicyService path.

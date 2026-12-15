@@ -1,6 +1,6 @@
 --!strict
 -- Mutations, lowest to highest. Weights are relative (*tune*). IncomeMultiplier
--- is used by plot income in a later milestone.
+-- scales a placed unit's plot income.
 
 export type MutationId = "None" | "Gold" | "Diamond" | "Rainbow"
 
