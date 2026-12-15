@@ -17,6 +17,15 @@ export type Data = {
 	-- without leaving gaps in an array.
 	Units: { [string]: OwnedUnit },
 	NextUnitUid: number,
+	-- Units placed on the player's plot: slot key ("<floor>-<slot>", e.g. "1-3")
+	-- to unit uid. Plots are assigned per server, so placements are kept by
+	-- slot, not by plot.
+	Placed: { [string]: string },
+	-- Plot income not yet collected, as of IncomeSince (os.time()). Income
+	-- since then is worked out from the placed units when needed, so nothing
+	-- ticks on the server. See shared Income.
+	IncomeBanked: number,
+	IncomeSince: number,
 	Stats: {
 		SeriesStarted: number,
 		Shots: number,
@@ -30,6 +39,9 @@ local DataTemplate: Data = {
 	Cash = 0,
 	Units = {},
 	NextUnitUid = 1,
+	Placed = {},
+	IncomeBanked = 0,
+	IncomeSince = 0,
 	Stats = {
 		SeriesStarted = 0,
 		Shots = 0,
