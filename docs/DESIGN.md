@@ -39,6 +39,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - **Shooting area:** a long rectangular prism with an open top: floor, two side walls and a back wall behind the hoop. It extends away from the hoop, and nothing is built past its far end, so sections can keep being added.
 - **Sections:** the court is section 1. Each further section starts at the same kind of divider line across the floor. Every section is a new environment (stage) with its own spots and either a stat bonus for reaching it or a special item/shop. Section 2 is built as an empty shell to show the pattern.
 - **Plots:** see Plots below.
+- **Scenery (later):** decorative pieces around the hub and court, and a background scene or boundary wall around the whole map so the baseplate edge isn't visible.
 
 ## Spots, stages and environments
 
