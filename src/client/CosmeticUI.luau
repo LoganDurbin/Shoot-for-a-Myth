@@ -40,7 +40,7 @@ local COLORS = {
 }
 local PANEL_SIZE = Vector2.new(640, 460)
 local ACTION_WIDTH = 84
-local SOURCE_TEXT = { Shop = "Shop", Wheel = "Ball Wheel", Default = "" }
+local SOURCE_TEXT = { Shop = "Shop", Wheel = "Ball Wheel", Index = "end of the Index", Default = "" }
 
 local CosmeticUI = {}
 

@@ -3,7 +3,7 @@
 -- same numbers. Income is never ticked: the server keeps a banked amount and
 -- the time it was banked, and works out what has accrued since from the
 -- placed units' rate. Bank before changing which units are placed, or
--- anything that changes the rate (upgrades, passes, boosts).
+-- anything that changes the rate (upgrades, passes, boosts, Index sets).
 
 local Config = script.Parent.Config
 local Mutations = require(Config.Mutations)
@@ -22,6 +22,7 @@ export type IncomeState = {
 	IncomeSince: number,
 	Upgrades: Upgrades.Levels?, -- Income and Offline Cap levels
 	Robux: Perks.RobuxState?, -- 2x Income pass and the Income boost
+	Index: { [string]: boolean }?, -- Index rarity sets
 }
 
 local Income = {}

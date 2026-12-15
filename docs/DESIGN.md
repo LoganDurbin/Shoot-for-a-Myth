@@ -129,7 +129,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 
 ## Retention (later milestones)
 
-- **Index:** rewards for completing rarity and mutation sets.
+- **Index:** *(built)* every unit in every mutation ever obtained (96 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).
 - **Rebirth:** reset cash and upgrades for a permanent multiplier and a cosmetic unlock.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
 - **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.

@@ -13,7 +13,7 @@
 local Rarities = require(script.Parent.Rarities)
 
 export type Category = "Ball" | "Trail" | "Explosion" | "Dribble"
-export type Source = "Default" | "Shop" | "Wheel"
+export type Source = "Default" | "Shop" | "Wheel" | "Index" -- Index: the full-Index reward
 
 export type BallLook = {
 	Color: Color3,
@@ -129,6 +129,18 @@ Cosmetics.List = {
 			Color = Color3.fromRGB(255, 80, 20),
 			Material = Enum.Material.Neon,
 			Glow = Color3.fromRGB(255, 120, 40),
+		},
+	},
+	{
+		Id = "CollectorBall",
+		Category = "Ball",
+		Name = "Collector",
+		Rarity = "Secret",
+		Source = "Index",
+		Ball = {
+			Color = Color3.fromRGB(255, 220, 130),
+			Material = Enum.Material.Neon,
+			Glow = Color3.fromRGB(255, 235, 170),
 		},
 	},
 	{

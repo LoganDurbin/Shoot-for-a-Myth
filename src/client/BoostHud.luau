@@ -91,9 +91,9 @@ end
 
 local function place()
 	if UserInputService.PreferredInput == Enum.PreferredInput.Touch then
-		-- Under the Beasts / Loadout / Store buttons (left, middle).
+		-- Under the Beasts / Loadout / Store / Index buttons (left, middle).
 		tray.AnchorPoint = Vector2.new(0, 0)
-		tray.Position = UDim2.new(0, 12, 0.5, 128)
+		tray.Position = UDim2.new(0, 12, 0.5, 176)
 	else
 		tray.AnchorPoint = Vector2.new(0, 1)
 		tray.Position = UDim2.new(0, 12, 1, -12)
