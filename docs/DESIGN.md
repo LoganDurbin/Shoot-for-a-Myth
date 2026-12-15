@@ -133,7 +133,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 - **Rebirth:** *(built)* from the Upgrades panel, for $1M, then ×3 each time (*tune*). Resets cash, uncollected plot income, upgrades and the starting spot; keeps beasts and their placements, the Index, cosmetics, eggs and Robux items. Each rebirth permanently adds +50% plot income and +10% Roll Luck (*tune*); the first unlocks the Reborn trail. A second click confirms.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
 - **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.
-- **Daily goals:** daily bonus, playtime rewards, simple quests.
+- **Daily goals:** *(built: login streak and quests)* a daily login reward on a 7-day streak (cash on days 1–3 and 5–6; day 4 is a Mythic Egg, delivered once the incubator has room, a big early boost for newer players; day 7 unlocks the exclusive Streak Burst explosion the first time and pays $15,000 after that; a missed day restarts it) and 3 quests a day, the same for everyone (make shots, cash out, start series, hatch eggs, spin the wheel), each paying cash. Rewards grow with rebirths. Days reset at midnight UTC (*tune*). Playtime rewards are not built yet.
 - **Trading:** deferred until the economy is stable.
 
 ## Monetization (Robux)
