@@ -1,17 +1,30 @@
 --!strict
 -- Builds the local basketball part. The equipped ball cosmetic will replace
--- its look; the trail is a placeholder for the trail cosmetic.
+-- its look; the trail is a placeholder for the trail cosmetic. The Smaller
+-- Ball upgrade shrinks it on this player's screen only (visual; the server
+-- judges makes from the meter).
 
 local BallVisual = {}
 
-BallVisual.DIAMETER = 1.5 -- about 1.5 head widths, like a real ball; the rim is 2.8 across
+BallVisual.BASE_DIAMETER = 1.5 -- about 1.5 head widths, like a real ball; the rim is 2.8 across
 BallVisual.COLOR = Color3.fromRGB(230, 110, 30)
+
+local scale = 1
+
+function BallVisual.SetScale(newScale: number)
+	scale = newScale
+end
+
+function BallVisual.Diameter(): number
+	return BallVisual.BASE_DIAMETER * scale
+end
 
 function BallVisual.Create(at: Vector3, withTrail: boolean): Part
 	local ball = Instance.new("Part")
 	ball.Name = "LocalBall"
 	ball.Shape = Enum.PartType.Ball
-	ball.Size = Vector3.one * BallVisual.DIAMETER
+	local diameter = BallVisual.Diameter()
+	ball.Size = Vector3.one * diameter
 	ball.Color = BallVisual.COLOR
 	ball.Material = Enum.Material.SmoothPlastic
 	ball.Anchored = true
@@ -24,10 +37,10 @@ function BallVisual.Create(at: Vector3, withTrail: boolean): Part
 
 	if withTrail then
 		local top = Instance.new("Attachment")
-		top.Position = Vector3.new(0, 0.6, 0)
+		top.Position = Vector3.new(0, diameter * 0.4, 0)
 		top.Parent = ball
 		local bottom = Instance.new("Attachment")
-		bottom.Position = Vector3.new(0, -0.6, 0)
+		bottom.Position = Vector3.new(0, -diameter * 0.4, 0)
 		bottom.Parent = ball
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = top

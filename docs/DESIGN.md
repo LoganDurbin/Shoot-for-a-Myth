@@ -93,6 +93,7 @@ Other upgrades: Roll Luck, Mutation Luck, Income Multiplier, Offline Cap *(built
 - Starting Spot: each level unlocks the next spot as a start, but only after the player has made a shot from it. The panel lets the player pick any unlocked start, including closer ones.
 - A miss from the spot a series started at pays nothing, whichever spot that is.
 - Shown cash-out odds include the player's Roll Luck.
+- Bigger Rim and Smaller Ball are also visible: each player sees the shared hoop drawn larger (3% per level) and their ball smaller (4% per level) on their own screen only. Other players see the normal hoop; makes are decided by the server from the meter, never from these sizes.
 
 ## Cosmetics and styles (planned)
 

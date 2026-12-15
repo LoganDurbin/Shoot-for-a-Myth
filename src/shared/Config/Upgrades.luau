@@ -41,6 +41,8 @@ end
 local GREEN_PER_LEVEL = 0.06 -- green width +6% of its size
 local RIM_PER_LEVEL = 0.03 -- grey make chance +3 points
 local BALL_PER_LEVEL = 0.008 -- grey band +0.8% of the meter on each side
+local RIM_SCALE_PER_LEVEL = 0.03 -- the hoop drawn 3% larger (visual only)
+local BALL_SCALE_PER_LEVEL = 0.04 -- the ball drawn 4% smaller (visual only)
 local ROLL_LUCK_PER_LEVEL = 0.05
 local MUTATION_LUCK_PER_LEVEL = 0.08
 local INCOME_PER_LEVEL = 0.1
@@ -62,7 +64,7 @@ Upgrades.List = {
 	{
 		Id = "BiggerRim",
 		Name = "Bigger Rim",
-		Description = "Grey releases go in more often.",
+		Description = "A larger hoop: grey releases go in more often.",
 		MaxLevel = 10,
 		BaseCost = 300,
 		CostGrowth = 1.6,
@@ -73,7 +75,7 @@ Upgrades.List = {
 	{
 		Id = "SmallerBall",
 		Name = "Smaller Ball",
-		Description = "The edges of red turn grey.",
+		Description = "A smaller ball: the edges of red turn grey.",
 		MaxLevel = 8,
 		BaseCost = 400,
 		CostGrowth = 1.7,
@@ -169,6 +171,16 @@ function Upgrades.ShotModifiers(levels: Levels?): ShotRules.Modifiers
 		GreyWidthBonus = BALL_PER_LEVEL * Upgrades.Level(levels, "SmallerBall"),
 		GreyChanceBonus = RIM_PER_LEVEL * Upgrades.Level(levels, "BiggerRim"),
 	}
+end
+
+-- How much larger the hoop and smaller the ball are drawn for this player.
+-- Visual only, on their own screen; the server uses ShotModifiers.
+function Upgrades.RimScale(levels: Levels?): number
+	return 1 + RIM_SCALE_PER_LEVEL * Upgrades.Level(levels, "BiggerRim")
+end
+
+function Upgrades.BallScale(levels: Levels?): number
+	return 1 - BALL_SCALE_PER_LEVEL * Upgrades.Level(levels, "SmallerBall")
 end
 
 -- (rarity luck, mutation luck) for Odds.

@@ -8,6 +8,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local BallVisual = require(script.Parent.BallVisual)
+local HoopVisual = require(script.Parent.HoopVisual)
 local ShotUI = require(script.Parent.ShotUI)
 local UpgradeUI = require(script.Parent.UpgradeUI)
 local Upgrades = require(ReplicatedStorage.Shared.Config.Upgrades)
@@ -34,9 +36,12 @@ local function apply(payload: any)
 	end
 	UpgradeUI.SetState(payload)
 	ShotUI.SetRarityLuck((Upgrades.Luck(payload.Levels)))
+	HoopVisual.SetScale(Upgrades.RimScale(payload.Levels))
+	BallVisual.SetScale(Upgrades.BallScale(payload.Levels))
 end
 
 function UpgradeController.Start()
+	HoopVisual.Start()
 	local buyRemote = Remotes.Function("Upgrade_Buy")
 	local startRemote = Remotes.Function("Upgrade_SetStartSpot")
 	UpgradeUI.Mount({
