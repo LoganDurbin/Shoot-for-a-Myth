@@ -90,7 +90,7 @@ Each style type is separate, owned per player, and equipped in the loadout menu:
 
 | Style | What it changes | Sources |
 |---|---|---|
-| **Shot style** | The shooting animation | Default jumper for everyone; special styles sold for Robux; some free but hard to obtain (index, rebirth, events) |
+| **Shot style** | The shooting animation and the routine while waiting in stance (default: a two-hand free-throw dribble) | Default jumper for everyone; special styles sold for Robux; some free but hard to obtain (index, rebirth, events) |
 | **Dribble style** | The dribble animation while moving with the ball | Same sources as shot styles |
 | **Ball** | The basketball's look; special balls may carry small stats (size, luck, income) | Rolled on a separate **ball wheel**; some from shop, index or rebirth rewards |
 | **Shot trail** | A trail behind the ball in flight | Shop, Robux, rewards |

@@ -4,8 +4,10 @@
 -- make, or leave the court. Series state is per server session and is not saved.
 --
 -- Stance: touching the shoot zone puts the player in shooting stance. The
--- server places them on their starting spot facing the rim, anchored, and
--- moves them as the series moves. Player attributes ShotStance and ShotSpot
+-- server places them on their starting spot facing the rim, with walking,
+-- jumping and turning switched off, and moves them as the series moves.
+-- (Not anchored: an anchored Humanoid never reports its speed dropping, so
+-- the default Animate script would keep playing the run cycle.) Player attributes ShotStance and ShotSpot
 -- tell the client what to show.
 --
 -- Timing: the server notes when it starts a shot. The client reports how long
@@ -16,6 +18,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local StarterPlayer = game:GetService("StarterPlayer")
 
 local CourtMap = require(ServerScriptService.Util.CourtMap)
 local DataService = require(ServerScriptService.Services.DataService)
@@ -72,24 +75,30 @@ local function shotExpired(shot: Shot): boolean
 		> ShotRules.METER_DURATION + ShotRules.MAX_LATENCY_COMPENSATION + ShotRules.RELEASE_GRACE
 end
 
-local function liveCharacter(player: Player): (Model?, BasePart?)
+local function liveCharacter(player: Player): (Model?, Humanoid?)
 	local character = player.Character
 	if character == nil then
 		return nil, nil
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if humanoid == nil or humanoid.Health <= 0 or root == nil then
+	if humanoid == nil or humanoid.Health <= 0 or character:FindFirstChild("HumanoidRootPart") == nil then
 		return nil, nil
 	end
-	return character, root
+	return character, humanoid
 end
 
--- Anchors the player on a spot, facing the rim.
+local function setMovementLocked(humanoid: Humanoid, locked: boolean)
+	humanoid.WalkSpeed = if locked then 0 else StarterPlayer.CharacterWalkSpeed
+	humanoid.JumpHeight = if locked then 0 else StarterPlayer.CharacterJumpHeight
+	humanoid.JumpPower = if locked then 0 else StarterPlayer.CharacterJumpPower
+	humanoid.AutoRotate = not locked
+end
+
+-- Puts the player on a spot facing the rim, unable to walk away.
 local function placeAt(player: Player, spotIndex: number): boolean
-	local character, root = liveCharacter(player)
+	local character, humanoid = liveCharacter(player)
 	local spot = Spots.List[spotIndex]
-	if character == nil or root == nil or spot == nil then
+	if character == nil or humanoid == nil or spot == nil then
 		return false
 	end
 	local target = CourtMap.StandCFrame(spot.Id, character)
@@ -97,7 +106,7 @@ local function placeAt(player: Player, spotIndex: number): boolean
 		warn(`[ShotService] No marker for spot {spot.Id}`)
 		return false
 	end
-	root.Anchored = true
+	setMovementLocked(humanoid, true)
 	character:PivotTo(target)
 	player:SetAttribute("ShotSpot", spotIndex)
 	return true
@@ -114,10 +123,10 @@ local function enterStance(player: Player)
 	if inStance[player] or entering[player] or not DataService.IsLoaded(player) then
 		return
 	end
-	local character, root = liveCharacter(player)
+	local character = liveCharacter(player)
 	local spot = Spots.List[startSpotFor(player)]
 	local marker = CourtMap.SpotMarker(spot.Id)
-	if character == nil or root == nil or marker == nil then
+	if character == nil or marker == nil then
 		return
 	end
 	entering[player] = true
@@ -144,10 +153,10 @@ local function leaveCourt(player: Player)
 		return { Ok = false, Reason = "ShotInProgress" }
 	end
 	clearStance(player)
-	local character, root = liveCharacter(player)
-	if character and root then
+	local character, humanoid = liveCharacter(player)
+	if character and humanoid then
 		local exit = CourtMap.ExitCFrame(character)
-		root.Anchored = false
+		setMovementLocked(humanoid, false)
 		if exit then
 			character:PivotTo(exit)
 		end

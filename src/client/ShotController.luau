@@ -25,6 +25,7 @@ local ShotAnimation = require(script.Parent.ShotAnimation)
 local ShotCamera = require(script.Parent.ShotCamera)
 local ShotMeter = require(script.Parent.ShotMeter)
 local ShotUI = require(script.Parent.ShotUI)
+local StanceBall = require(script.Parent.StanceBall)
 
 type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Busy"
 
@@ -78,9 +79,28 @@ local function refreshHud()
 	ShotUI.SetLeaveVisible(canShoot)
 end
 
+-- The stance routine (dribble with a local ball) runs while the player waits
+-- in stance, and stops for the shot and the ball's flight.
+local routineActive = false
+local function updateRoutine()
+	local want = inStance and (state == "Idle" or state == "Decision" or state == "Busy")
+	if want == routineActive then
+		return
+	end
+	routineActive = want
+	local character = player.Character
+	if want and character then
+		StanceBall.Start(character, ShotAnimation.PlayStance(ShotStyles.DEFAULT_ID))
+	else
+		StanceBall.Stop()
+		ShotAnimation.StopStance()
+	end
+end
+
 local function setState(newState: State)
 	state = newState
 	refreshHud()
+	updateRoutine()
 end
 
 local function hideMeterSoon()
@@ -194,7 +214,7 @@ local function beginShot()
 	setState("Starting")
 	releaseQueued = false
 	-- Start the animation immediately so the press feels responsive.
-	ShotAnimation.Play(ShotStyles.DEFAULT_ID)
+	ShotAnimation.PlayShot(ShotStyles.DEFAULT_ID)
 
 	local result = invoke(beginRemote)
 	if result == nil or not result.Ok then
@@ -333,8 +353,11 @@ local function createInput()
 end
 
 local function onCharacter(character: Model)
+	routineActive = false
+	StanceBall.Stop()
 	ShotMeter.Attach(character, player:WaitForChild("PlayerGui"))
 	ShotAnimation.Attach(character)
+	updateRoutine()
 end
 
 function ShotController.Start()

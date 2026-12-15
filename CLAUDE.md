@@ -44,7 +44,7 @@ selene src           # lint
 - `src/server/Util/RateLimiter.luau` — per-player token bucket.
 - `src/server/Config/DataTemplate.luau` — default saved-data shape.
 - `src/shared/Remotes.luau` — client lookup of remotes.
-- `src/server/Services/ShotService.luau` — shooting stance (shoot zone → anchored on the starting spot, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
+- `src/server/Services/ShotService.luau` — shooting stance (shoot zone → placed on the starting spot with walking, jumping and turning off, not anchored, moved as the series moves; player attributes `ShotStance`, `ShotSpot`), shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`, `Shot_Leave`).
 - `src/server/Services/CharacterService.luau` — `Characters` collision group, so players don't collide with each other.
 - `src/server/Util/CourtMap.luau` + `src/shared/MapTags.luau` — map parts found by CollectionService tag (`ShotSpot`, `RimCenter`, `ShootZone`, `CourtExit`), never by path.
 - `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
@@ -56,7 +56,8 @@ selene src           # lint
 - `src/client/BallFlight.luau` — local ball flight for a result the server already decided (make, rim-out, airball), with a placeholder trail.
 - `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
-- `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's animation (default style has no animation id yet).
+- `src/client/ShotAnimation.luau` + `src/shared/Config/ShotStyles.luau` — plays the equipped shot style's looped stance routine and its shot. While an animation id is empty, Studio playtests fall back to the KeyframeSequence in `ReplicatedStorage.DevAnimations` (live games play nothing).
+- `src/client/StanceBall.luau` + `src/client/BallVisual.luau` — the local ball dribbled in stance, timed from the stance animation; shared ball builder.
 
 ## Map (built in Studio, not in Rojo)
 
@@ -65,7 +66,7 @@ selene src           # lint
 - `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
 - `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
-- `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES`: the unpublished JumpShot KeyframeSequence; remove after publishing.
+- `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES` + `ReplicatedStorage.DevAnimations`: the unpublished `JumpShot` and `StanceDribble` KeyframeSequences; remove after publishing.
 
 ## Decisions
 

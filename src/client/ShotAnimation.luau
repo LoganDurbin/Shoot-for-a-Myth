@@ -1,18 +1,28 @@
 --!strict
--- Plays the equipped shot style's animation on the local character. Tracks
--- played from the local player's Animator replicate to other players.
+-- Plays the equipped shot style's animations on the local character: the
+-- looped stance routine while waiting, and the shot itself. Tracks played
+-- from the local player's Animator replicate to other players.
+--
+-- Unpublished animations: in Studio only, an empty animation id falls back
+-- to a KeyframeSequence in ReplicatedStorage.DevAnimations, registered for
+-- the session. Those temporary ids only exist on this client.
 
+local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local ShotStyles = require(ReplicatedStorage.Shared.Config.ShotStyles)
 
 local ShotAnimation = {}
 
-local tracks: { [string]: AnimationTrack } = {}
 local animator: Animator? = nil
+local tracks: { [string]: AnimationTrack } = {}
+local devIds: { [string]: string } = {}
+local stanceTrack: AnimationTrack? = nil
 
 function ShotAnimation.Attach(character: Model)
 	table.clear(tracks)
+	stanceTrack = nil
 	animator = nil
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if humanoid then
@@ -20,32 +30,82 @@ function ShotAnimation.Attach(character: Model)
 	end
 end
 
-local function trackFor(styleId: string): AnimationTrack?
-	local style = ShotStyles.ById[styleId] or ShotStyles.ById[ShotStyles.DEFAULT_ID]
-	if style.AnimationId == "" or animator == nil then
+local function devAnimationId(name: string?): string?
+	if name == nil or not RunService:IsStudio() then
 		return nil
 	end
-	local track = tracks[style.Id]
+	if devIds[name] then
+		return devIds[name]
+	end
+	local folder = ReplicatedStorage:FindFirstChild("DevAnimations")
+	local sequence = folder and folder:FindFirstChild(name)
+	if sequence == nil or not sequence:IsA("KeyframeSequence") then
+		return nil
+	end
+	local ok, id = pcall(KeyframeSequenceProvider.RegisterKeyframeSequence, KeyframeSequenceProvider, sequence)
+	if not ok then
+		warn(`[ShotAnimation] Could not register {name}: {id}`)
+		return nil
+	end
+	devIds[name] = id
+	return id
+end
+
+local function load(
+	published: string,
+	devName: string?,
+	priority: Enum.AnimationPriority,
+	looped: boolean
+): AnimationTrack?
+	local id = if published ~= "" then published else devAnimationId(devName)
+	if id == nil or animator == nil then
+		return nil
+	end
+	local track = tracks[id]
 	if track == nil then
 		local animation = Instance.new("Animation")
-		animation.AnimationId = style.AnimationId
+		animation.AnimationId = id
 		local ok, loaded = pcall(function()
 			return (animator :: Animator):LoadAnimation(animation)
 		end)
 		if not ok then
-			warn(`[ShotAnimation] Could not load {style.AnimationId}: {loaded}`)
+			warn(`[ShotAnimation] Could not load {id}: {loaded}`)
 			return nil
 		end
 		track = loaded
-		track.Priority = Enum.AnimationPriority.Action
-		track.Looped = false
-		tracks[style.Id] = track
+		track.Priority = priority
+		track.Looped = looped
+		tracks[id] = track
 	end
 	return track
 end
 
-function ShotAnimation.Play(styleId: string)
-	local track = trackFor(styleId)
+local function styleFor(styleId: string): ShotStyles.ShotStyle
+	return ShotStyles.ById[styleId] or ShotStyles.ById[ShotStyles.DEFAULT_ID]
+end
+
+-- Starts the looped stance routine; returns its track (nil if none).
+function ShotAnimation.PlayStance(styleId: string): AnimationTrack?
+	local style = styleFor(styleId)
+	local track = load(style.StanceAnimationId, style.DevStanceKeyframes, Enum.AnimationPriority.Movement, true)
+	if track and not track.IsPlaying then
+		track:Play(0.2)
+	end
+	stanceTrack = track
+	return track
+end
+
+function ShotAnimation.StopStance()
+	if stanceTrack then
+		stanceTrack:Stop(0.1)
+		stanceTrack = nil
+	end
+end
+
+function ShotAnimation.PlayShot(styleId: string)
+	ShotAnimation.StopStance()
+	local style = styleFor(styleId)
+	local track = load(style.ShotAnimationId, style.DevShotKeyframes, Enum.AnimationPriority.Action, false)
 	if track then
 		track:Play(0.1)
 	end

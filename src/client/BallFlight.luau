@@ -8,51 +8,16 @@
 
 local RunService = game:GetService("RunService")
 
+local BallVisual = require(script.Parent.BallVisual)
+
 export type Outcome = "Make" | "RimOut" | "Airball"
 
-local BALL_DIAMETER = 0.8
-local BALL_COLOR = Color3.fromRGB(230, 110, 30)
 local SETTLE_TIME = 1.2 -- seconds of loose physics after the scripted part
 local NET_DROP_TIME = 0.22
 
 local BallFlight = {}
 
 local random = Random.new()
-
-local function makeBall(at: Vector3): Part
-	local ball = Instance.new("Part")
-	ball.Name = "ShotBall"
-	ball.Shape = Enum.PartType.Ball
-	ball.Size = Vector3.one * BALL_DIAMETER
-	ball.Color = BALL_COLOR
-	ball.Material = Enum.Material.SmoothPlastic
-	ball.Anchored = true
-	ball.CanCollide = true
-	ball.CanQuery = false
-	ball.CastShadow = true
-	ball.CustomPhysicalProperties = PhysicalProperties.new(0.3, 0.5, 0.75, 1, 1)
-	ball.CFrame = CFrame.new(at)
-
-	-- Placeholder shot trail; the trail cosmetic will replace its look.
-	local top = Instance.new("Attachment")
-	top.Position = Vector3.new(0, 0.3, 0)
-	top.Parent = ball
-	local bottom = Instance.new("Attachment")
-	bottom.Position = Vector3.new(0, -0.3, 0)
-	bottom.Parent = ball
-	local trail = Instance.new("Trail")
-	trail.Attachment0 = top
-	trail.Attachment1 = bottom
-	trail.Lifetime = 0.35
-	trail.FaceCamera = true
-	trail.LightEmission = 0.6
-	trail.Color = ColorSequence.new(Color3.new(1, 1, 1), BALL_COLOR)
-	trail.Transparency = NumberSequence.new(0.2, 1)
-	trail.Parent = ball
-
-	ball.Parent = workspace
-	return ball
-end
 
 -- Moves the anchored ball along a parabola from `from` to `to`, yielding.
 local function arc(ball: BasePart, from: Vector3, to: Vector3, duration: number, apex: number)
@@ -66,6 +31,7 @@ local function arc(ball: BasePart, from: Vector3, to: Vector3, duration: number,
 end
 
 local function release(ball: BasePart, velocity: Vector3)
+	ball.CanCollide = true
 	ball.Anchored = false
 	ball.AssemblyLinearVelocity = velocity
 end
@@ -73,7 +39,8 @@ end
 -- Starts the flight and returns the ball at once; onDone runs when the
 -- sequence ends and the ball has been cleaned up.
 function BallFlight.Launch(from: Vector3, rim: Vector3, outcome: Outcome, onDone: () -> ()): BasePart
-	local ball = makeBall(from)
+	local ball = BallVisual.Create(from, true)
+	ball.Name = "ShotBall"
 	local flat = Vector3.new(rim.X - from.X, 0, rim.Z - from.Z)
 	local distance = flat.Magnitude
 	local forward = if distance > 0.01 then flat.Unit else Vector3.zAxis
