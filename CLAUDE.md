@@ -64,7 +64,7 @@ selene src           # lint
 - `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
 - `src/server/Services/LeaderboardService.luau` + `src/server/Util/PullScore.luau` — persistent leaderboards: Most Cash, Longest Series (`Stats.LongestSeries`, most makes in one series) and Rarest Pull (`Stats.BestPull`, a PullScore: rarity, then the unit's index in `Units.List`, then mutation; a higher rarity or index always wins). One OrderedDataStore each (`LB_Cash_v1`, `LB_Series_v1`, `LB_RarestPull_v2`, `_Studio` in Studio), key `User_<UserId>`, written by the server when a score changes (every 2 min) and on leave; the hub boards (tag `Leaderboard`, attribute `BoardId`) show the Global top 10, refreshed every minute (both every 15 s in Studio).
 - `src/server/Util/WeightedRandom.luau` — picks from odds entries.
-- `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
+- `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*). `tools/economy_sim.luau` simulates progression over the real config (run it in Studio's command bar or with `execute_luau` in Edit mode; it requires a fresh copy of `Shared`, so edits are picked up); `docs/DESIGN.md` "Economy pacing" has the targets and the last result.
 - `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
 - `src/client/ShotController.luau` — follows the server's stance, input (Input Action System: hold E / gamepad X to shoot, Q / gamepad B to leave; SHOOT button on touch only), shot flow.
 - `src/client/ShotCamera.luau` — stance camera 65° around from behind the shooter toward their right (tuned with Logan); follows the ball during a shot.

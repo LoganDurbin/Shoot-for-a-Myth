@@ -91,6 +91,19 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Unit sizes: every model is scaled, keeping its proportions, to fit a box on its spot (6.5 across, 9 tall, 10 deep), times a share by rarity (*tune*): Common 70%, Uncommon 75%, Rare 80%, Epic 85%, Legendary 92%, Mythic and Secret 100%. Art can be built at any size; rarer beasts read as bigger.
 - Layout: lockers line the plot's inner walls (14 on the ground floor: 6 on the back wall, 4 on each side), numbered 1–14 left to right as seen from the entrance. More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
+## Economy pacing (*tune*)
+
+Tuned with `tools/economy_sim.luau` (2026-12-15), a simulation over the real config. It models four players by timing accuracy, a 4-second shot, the best spot to cash out from, cheapest-first upgrades and a 14-spot plot. Eggs, the shop, events, boosts, Index sets and offline income are not in it, so real pacing will be somewhat faster. Targets and the simulated result (minutes, 5 seeds per player):
+
+| Milestone | Target | Simulated |
+|---|---|---|
+| First Legendary | 20–30 | about 10–20 (clumsy players 20–40) |
+| First Mythic | 45–60 | about 25–35 (clumsy players 35–70) |
+| First Secret | a multi-hour chase | about 50 min to over 6 h |
+| First rebirth ($50M) | 2–3 h | about 2 h (clumsy players about 3 h) |
+
+What changed from the drafts: deep spots no longer hand out Mythics and Secrets freely (Secret weight is 0.06 at Moonwell, was 10), upgrade costs start 2–5× higher and grow faster, and the first rebirth costs $50M (was $1M). The make chances are unchanged.
+
 ## Upgrades (bought with in-game cash, saved)
 
 Each shot upgrade changes a different part of the shot:
@@ -146,7 +159,7 @@ Every 30 minutes a 10-minute event starts, the same in every server (worked out 
 ## Retention (later milestones)
 
 - **Index:** *(built)* every unit in every mutation ever obtained (96 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).
-- **Rebirth:** *(built)* from the Upgrades panel, for $1M, then ×3 each time (*tune*). Resets cash, uncollected plot income, upgrades and the starting spot; keeps beasts and their placements, the Index, cosmetics, eggs and Robux items. Each rebirth permanently adds +50% plot income and +10% Roll Luck (*tune*); the first unlocks the Reborn trail. A second click confirms.
+- **Rebirth:** *(built)* from the Upgrades panel, for $50M, then ×3 each time (*tune*). Resets cash, uncollected plot income, upgrades and the starting spot; keeps beasts and their placements, the Index, cosmetics, eggs and Robux items. Each rebirth permanently adds +50% plot income and +10% Roll Luck (*tune*); the first unlocks the Reborn trail. A second click confirms.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
 - **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.
 - **Daily goals:** *(built: login streak and quests)* a daily login reward on a 7-day streak (cash on days 1–3 and 5–6; day 4 is a Mythic Egg, delivered once the incubator has room, a big early boost for newer players; day 7 unlocks the exclusive Streak Burst explosion the first time and pays $15,000 after that; a missed day restarts it) and 3 quests a day, the same for everyone (make shots, cash out, start series, hatch eggs, spin the wheel), each paying cash. Rewards grow with rebirths. Days reset at midnight UTC (*tune*). Playtime rewards are not built yet.

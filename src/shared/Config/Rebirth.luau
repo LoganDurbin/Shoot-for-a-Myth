@@ -5,7 +5,7 @@
 
 local Rebirth = {}
 
-Rebirth.BASE_COST = 1000000 -- cash needed for the first rebirth
+Rebirth.BASE_COST = 50000000 -- cash needed for the first rebirth
 Rebirth.COST_GROWTH = 3 -- each rebirth costs this much more than the last
 Rebirth.INCOME_PER_REBIRTH = 0.5 -- +50% plot income per rebirth
 Rebirth.LUCK_PER_REBIRTH = 0.1 -- +10% Roll Luck per rebirth
