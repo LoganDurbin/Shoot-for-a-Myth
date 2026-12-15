@@ -44,12 +44,18 @@ selene src           # lint
 - `src/server/Util/RateLimiter.luau` — per-player token bucket.
 - `src/server/Config/DataTemplate.luau` — default saved-data shape.
 - `src/shared/Remotes.luau` — client lookup of remotes.
+- `src/server/Services/ShotService.luau` — shot series state, server-judged makes, cash-out rolls, miss payouts (remotes `Shot_Begin`, `Shot_Release`, `Shot_Decide`).
+- `src/server/Services/LeaderstatsService.luau` — shows Cash in the player list.
+- `src/server/Util/WeightedRandom.luau` — picks from odds entries.
+- `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
+- `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
+- `src/client/ShotController.luau` / `ShotUI.luau` — input (Input Action System: E, gamepad X, SHOOT button) and placeholder meter UI.
 
 ## Decisions
 
 - **Persistence:** ProfileStore, vendored at a pinned upstream commit (see `vendor/ProfileStore/SOURCE.md`). The public Wally index has only third-party forks, none from the author.
 - **Data keys:** store `PlayerData_v1` (`PlayerData_v1_Studio` when running in Studio, so tests never touch live data), key `User_<UserId>`, with `AddUserId` on load, so Roblox's right-to-be-forgotten tooling can match them.
-- **Version control:** local git only for now (no remote configured). Revisit when Logan decides.
+- **Version control:** GitHub `LoganDurbin/Shoot-for-a-Myth` (`origin`). `main` is pushed; feature work goes on `feature/*` branches.
 - **Studio place:** "Shoot for a Brainrot" (placeId 89359511155776, universeId 10787814603), a published baseplate. Studio API access is on; Studio playtests save to the `PlayerData_v1_Studio` store.
 - **Testing note:** `execute_luau` gets its own copy of each required ModuleScript, separate from the running game's. To test a service from it, start a separate copy (e.g. `DataService.Start()`) rather than reading the live one.
 
@@ -60,10 +66,10 @@ selene src           # lint
 - **Eggs** are a separate purchase with in-game cash only, hatching passively on a timer that grows with tier.
 - **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
 - **Plots:** 6 per server.
-- **Theme:** moving away from brainrot; original collectible characters, theme undecided.
+- **Theme:** mythical creatures (title: Shoot for a Myth). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
+- **Miss payout** is zero at the first spot, so deliberate misses can't be farmed.
 
 ## Open questions
 
-- Character theme and the unit roster.
-- GitHub remote: waiting for Logan to create an empty private repository (or install `gh`).
+- Final unit roster, art, and the original myths.
 - Whether to enable Workspace `AuthorityMode = Server` (Server Authority).

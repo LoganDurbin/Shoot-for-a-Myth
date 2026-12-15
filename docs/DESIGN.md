@@ -1,6 +1,6 @@
 # Game Design (working draft)
 
-Working title: TBD. Theme: original collectible characters (not brainrot memes); theme not yet chosen.
+Title: **Shoot for a Myth**. Theme: mythical creatures. Well-known myths fill the lower tiers; myths with grander lore sit higher; original myths created for the game fill gaps and the top tiers.
 Numbers marked *tune* are placeholders to balance during playtesting.
 
 ## Core loop
@@ -9,14 +9,15 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 2. **After a make, choose:**
    - **Cash out:** roll a unit directly, using the odds for the current spot.
    - **Step back:** move to the next spot (harder shot, better odds).
-3. **After a miss:** the series ends and the pending roll is lost. The player gets a small cash payout that grows with distance, always worth clearly less than cashing out at that spot (*tune*).
+3. **After a miss:** the series ends and the pending roll is lost. The player gets a small cash payout that grows with distance, always worth clearly less than cashing out at that spot (*tune*). A miss from the first spot (Free Throw) pays nothing, so deliberately missing can't be farmed with an autoclicker.
 4. **Place units on a plot** to earn income, and claim it at the plot's collect pad.
 5. **Spend cash** on upgrades and eggs, and push further next series.
 
 ## Shot meter
 
 - Zones: **green** (near-certain make), **yellow** (chance), **red/grey** (miss).
-- The server starts each shot, chooses meter speed and green-zone position (slightly randomised per shot), and judges the release from its own arrival time, adjusted by the player's measured ping. The client only animates and sends "release".
+- The server starts each shot, chooses the green-zone position (randomised per shot), and judges the release. The client reports how long it held on its own meter; the server credits that only within (measured ping + 0.1 s frame slack, capped at 0.35 s) of its own measurement, so lag isn't punished and timing can't be rewound further than the connection explains.
+- Playtest measurement: using ping alone left releases ~55 ms late (frame scheduling isn't in `GetNetworkPing`); with the bounded client report, honest releases land within ~20 ms.
 - The client never reports a result, a distance, or a reward.
 
 ## Spots, stages and environments
@@ -29,7 +30,8 @@ Numbers marked *tune* are placeholders to balance during playtesting.
 ## Units
 
 - Each cash-out makes two rolls: **rarity** (shaped by spot and Roll Luck), then **mutation** (shaped by Mutation Luck).
-- Rarity tiers: Common → … → Secret (list TBD). Mutations: None → Gold → Diamond → Rainbow → … (list TBD).
+- Rarity tiers (draft): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret. Mutations (draft): None, Gold, Diamond, Rainbow.
+- Roster (draft, in `src/shared/Config/Units.luau`): folklore creatures such as Pixie and Gnome at Common, rising through Griffin and Minotaur, Phoenix and Kraken, to Fenrir and Jormungandr at Mythic. Secret holds original myths (first: the Hoopwyrm).
 - Odds are always shown as percentages, including any active boosts.
 - Sell unwanted units for cash. Fusing duplicates for a mutation chance is a later candidate.
 
