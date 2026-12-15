@@ -19,11 +19,13 @@ local Daily = {}
 
 Daily.DAY_SECONDS = 86400
 Daily.QUESTS_PER_DAY = 3
--- Cash for days 1..6 of a streak; day 7 gives STREAK_EGG instead (into the
--- incubator, or held until there is room), and the first day 7 ever also
--- unlocks STREAK_COSMETIC. Day 8 starts again at day 1.
-Daily.LOGIN_REWARDS = { 500, 1000, 2000, 3500, 5000, 7500, 0 }
-Daily.STREAK_DAY = 7
+-- Cash for each day of a streak; day 8 starts again at day 1. EGG_DAY gives
+-- STREAK_EGG instead (into the incubator, or held until there is room).
+-- COSMETIC_DAY unlocks STREAK_COSMETIC the first time, and pays its cash
+-- once the cosmetic is owned.
+Daily.LOGIN_REWARDS = { 500, 1000, 2000, 0, 5000, 7500, 15000 }
+Daily.EGG_DAY = 4
+Daily.COSMETIC_DAY = 7
 Daily.STREAK_EGG = "Mythic" -- Config/Eggs id
 Daily.STREAK_COSMETIC = "StreakBurst" -- Config/Cosmetics id
 

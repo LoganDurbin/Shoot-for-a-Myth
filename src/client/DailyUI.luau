@@ -23,7 +23,8 @@ export type State = {
 	LoginClaimed: boolean,
 	Streak: number,
 	CycleDay: number,
-	StreakDay: number,
+	EggDay: number,
+	CosmeticDay: number,
 	StreakEgg: string,
 	StreakCosmetic: string?, -- nil once owned
 	PendingEggs: number,
@@ -332,8 +333,10 @@ local function render()
 	badge.Visible = claimable(current)
 	resetLabel.Text = `New day in {formatTime(current.EndsAt - workspace:GetServerTimeNow())}`
 
-	streakNote.Text = `Day {current.StreakDay}: a {current.StreakEgg}`
-		.. (if current.StreakCosmetic then ` + the exclusive {current.StreakCosmetic} explosion (first time)` else "")
+	streakNote.Text = `Day {current.EggDay}: a {current.StreakEgg}`
+		.. (if current.StreakCosmetic
+			then ` · Day {current.CosmeticDay}: the exclusive {current.StreakCosmetic} explosion`
+			else "")
 		.. (
 			if current.PendingEggs > 0
 				then `. {current.PendingEggs} egg{if current.PendingEggs == 1 then "" else "s"} waiting for incubator room.`
@@ -342,16 +345,21 @@ local function render()
 	streakLabel.Text = if current.LoginClaimed
 		then `Login streak: {current.Streak} day{if current.Streak == 1 then "" else "s"}. Come back tomorrow!`
 		else `Login streak: day {current.Streak}`
-	local streakToday = current.CycleDay == current.StreakDay
-	loginClaim.Text = if current.LoginClaimed
-		then "Claimed"
-		elseif streakToday then `Claim {current.StreakEgg}`
-		else `Claim {formatCash(current.LoginRewards[current.CycleDay])}`
+	-- What a day of the cycle gives: (short text, is a special reward)
+	local function dayReward(i: number): (string, boolean)
+		if i == current.EggDay then
+			return current.StreakEgg, true
+		elseif i == current.CosmeticDay and current.StreakCosmetic then
+			return current.StreakCosmetic, true
+		end
+		return formatCash(current.LoginRewards[i] or 0), false
+	end
+	loginClaim.Text = if current.LoginClaimed then "Claimed" else `Claim {(dayReward(current.CycleDay))}`
 	loginClaim.BackgroundColor3 = if current.LoginClaimed then COLORS.Disabled else COLORS.Claim
 	loginClaim.AutoButtonColor = not current.LoginClaimed
 	for i, box in dayBoxes do
-		local isStreak = i == current.StreakDay
-		box.Amount.Text = if isStreak then current.StreakEgg else formatCash(current.LoginRewards[i] or 0)
+		local label, isStreak = dayReward(i)
+		box.Amount.Text = label
 		box.Amount.TextColor3 = if isStreak then COLORS.Egg else COLORS.Cash
 		local done = i < current.CycleDay or (i == current.CycleDay and current.LoginClaimed)
 		box.Frame.BackgroundColor3 = if done

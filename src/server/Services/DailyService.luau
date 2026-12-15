@@ -58,7 +58,8 @@ local function payload(data: Data): { [string]: any }
 		LoginClaimed = claimedToday,
 		Streak = streak,
 		CycleDay = Daily.CycleDay(streak),
-		StreakDay = Daily.STREAK_DAY,
+		EggDay = Daily.EGG_DAY,
+		CosmeticDay = Daily.COSMETIC_DAY,
 		StreakEgg = Eggs.ById[Daily.STREAK_EGG].Name,
 		StreakCosmetic = if data.Cosmetics.Owned[Daily.STREAK_COSMETIC]
 			then nil

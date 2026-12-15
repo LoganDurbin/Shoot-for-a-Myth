@@ -25,11 +25,13 @@ local function report(result: any, what: string)
 		local egg = Eggs.ById[result.Egg]
 		local name = if egg then egg.Name else "egg"
 		local where = if result.EggHeld then " (it goes in your incubator once there's room)" else " in your incubator"
-		ShotUI.Toast(`7-day streak! A {name}{where}`, REWARD_COLOR)
-		local cosmetic = if type(result.Cosmetic) == "string" then Cosmetics.ById[result.Cosmetic] else nil
-		if cosmetic then
-			task.delay(2.5, ShotUI.Toast, `Unlocked the exclusive {cosmetic.Name} explosion!`, REWARD_COLOR)
-		end
+		ShotUI.Toast(`Login streak reward: a {name}{where}!`, REWARD_COLOR)
+	elseif type(result) == "table" and result.Ok and type(result.Cosmetic) == "string" then
+		local cosmetic = Cosmetics.ById[result.Cosmetic]
+		ShotUI.Toast(
+			`7-day streak! Unlocked the exclusive {if cosmetic then cosmetic.Name else "cosmetic"} explosion!`,
+			REWARD_COLOR
+		)
 	elseif type(result) == "table" and result.Ok and type(result.Cash) == "number" then
 		ShotUI.Toast(`{what}: +{formatCash(result.Cash)}`, REWARD_COLOR)
 	else

@@ -65,16 +65,17 @@ function DailyState.ClaimLogin(data: Data, day: number, now: number): (string?, 
 	local reward: LoginReward = { Cash = Daily.Cash(Daily.LOGIN_REWARDS[cycleDay], data.Rebirths) }
 	data.Daily.LoginDay = day
 	data.Daily.Streak = streak
-	data.Cash += reward.Cash
-	if cycleDay == Daily.STREAK_DAY then
+	if cycleDay == Daily.EGG_DAY then
 		data.Daily.PendingEggs += 1
 		reward.Egg = Daily.STREAK_EGG
 		reward.EggHeld = DailyState.DeliverEggs(data, now) == 0
-		if not data.Cosmetics.Owned[Daily.STREAK_COSMETIC] then
-			data.Cosmetics.Owned[Daily.STREAK_COSMETIC] = true
-			reward.Cosmetic = Daily.STREAK_COSMETIC
-		end
 	end
+	if cycleDay == Daily.COSMETIC_DAY and not data.Cosmetics.Owned[Daily.STREAK_COSMETIC] then
+		data.Cosmetics.Owned[Daily.STREAK_COSMETIC] = true
+		reward.Cosmetic = Daily.STREAK_COSMETIC
+		reward.Cash = 0
+	end
+	data.Cash += reward.Cash
 	return nil, reward
 end
 
