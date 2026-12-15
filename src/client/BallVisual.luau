@@ -4,7 +4,7 @@
 
 local BallVisual = {}
 
-BallVisual.DIAMETER = 0.8
+BallVisual.DIAMETER = 1 -- fits the 1.5-stud rim; smaller reads poorly next to R15 hands
 BallVisual.COLOR = Color3.fromRGB(230, 110, 30)
 
 function BallVisual.Create(at: Vector3, withTrail: boolean): Part
@@ -24,10 +24,10 @@ function BallVisual.Create(at: Vector3, withTrail: boolean): Part
 
 	if withTrail then
 		local top = Instance.new("Attachment")
-		top.Position = Vector3.new(0, 0.3, 0)
+		top.Position = Vector3.new(0, 0.35, 0)
 		top.Parent = ball
 		local bottom = Instance.new("Attachment")
-		bottom.Position = Vector3.new(0, -0.3, 0)
+		bottom.Position = Vector3.new(0, -0.35, 0)
 		bottom.Parent = ball
 		local trail = Instance.new("Trail")
 		trail.Attachment0 = top

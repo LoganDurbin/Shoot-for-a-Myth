@@ -52,7 +52,7 @@ selene src           # lint
 - `src/shared/Config/` — Spots, Rarities, Mutations, Units (draft numbers marked *tune*).
 - `src/shared/ShotRules.luau` — meter zones, make chances, latency credit; `src/shared/Odds.luau` — odds shown to players and used by the server.
 - `src/client/ShotController.luau` — follows the server's stance, input (Input Action System: hold E / gamepad X to shoot, Q / gamepad B to leave; SHOOT button on touch only), shot flow.
-- `src/client/ShotCamera.luau` — over-the-shoulder stance camera; follows the ball during a shot.
+- `src/client/ShotCamera.luau` — stance camera 65° around from behind the shooter toward their right (tuned with Logan); follows the ball during a shot.
 - `src/client/BallFlight.luau` — local ball flight for a result the server already decided (make, rim-out, airball), with a placeholder trail.
 - `src/client/ShotMeter.luau` — 2K-style curved meter, a ScreenGui projected beside the character each frame. (BillboardGuis don't show in Studio MCP screenshots, so a projected ScreenGui keeps it verifiable.)
 - `src/client/ShotUI.luau` — prompt, touch SHOOT button, cash-out panel, result toasts.
@@ -66,7 +66,7 @@ selene src           # lint
 - `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
 - `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
-- `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES` + `ReplicatedStorage.DevAnimations`: the unpublished `JumpShot` and `StanceDribble` KeyframeSequences; remove after publishing.
+- Animations are published (ids in `Config/ShotStyles`); the rig and unpublished copies were removed. To edit one, import it into the Clip Editor by id. A new style can still preview in Studio by putting its KeyframeSequence in `ReplicatedStorage.DevAnimations`.
 
 ## Decisions
 

@@ -1,6 +1,8 @@
 --!strict
--- Camera while in shooting stance: an offset view over the shooter's right
--- shoulder toward the rim. During a shot it follows the ball, then eases back.
+-- Camera while in shooting stance: an offset view from behind and to the
+-- shooter's right (STANCE_ANGLE off their back), so the ball in their hands
+-- and the rim are both in view. During a shot it follows the ball, then
+-- eases back.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -12,10 +14,11 @@ local MapTags = require(ReplicatedStorage.Shared.MapTags)
 type Mode = "Off" | "Stance" | "Follow"
 
 local BIND_NAME = "ShotCamera"
-local STANCE_BACK = 9 -- studs behind the shooter
-local STANCE_RIGHT = 3.5 -- studs to the shooter's right
-local STANCE_UP = 3
-local STANCE_LOOK_AHEAD = 14 -- focus point ahead of the shooter
+local STANCE_DISTANCE = 10 -- studs from the shooter, measured flat
+local STANCE_ANGLE = math.rad(65) -- around the shooter, from directly behind toward their right
+local STANCE_UP = 3.5
+local STANCE_LOOK_AHEAD = 8 -- focus point ahead of the shooter...
+local STANCE_LOOK_UP = 1 -- ...and above their root, tilting the view down onto the ball
 local FOLLOW_BACK = 11
 local FOLLOW_UP = 4
 local STANCE_RATE = 10 -- higher = snappier easing
@@ -64,8 +67,9 @@ local function targetCFrame(): (CFrame?, number)
 		return CFrame.lookAt(position, ball.Position), FOLLOW_RATE
 	end
 	local right = forward:Cross(Vector3.yAxis)
-	local position = root.Position - forward * STANCE_BACK + right * STANCE_RIGHT + Vector3.yAxis * STANCE_UP
-	local focus = root.Position + forward * STANCE_LOOK_AHEAD + Vector3.yAxis * 4
+	local offset = -forward * math.cos(STANCE_ANGLE) + right * math.sin(STANCE_ANGLE)
+	local position = root.Position + offset * STANCE_DISTANCE + Vector3.yAxis * STANCE_UP
+	local focus = root.Position + forward * STANCE_LOOK_AHEAD + Vector3.yAxis * STANCE_LOOK_UP
 	return CFrame.lookAt(position, focus), STANCE_RATE
 end
 

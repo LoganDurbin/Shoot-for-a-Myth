@@ -11,7 +11,8 @@ local BallVisual = require(script.Parent.BallVisual)
 local LEAVE_HANDS = 0.26
 local HIT_FLOOR = 0.47
 local BACK_IN_HANDS = 0.71
-local BELOW_HANDS = 0.15 -- ball centre sits a little under the palms
+local BELOW_HANDS = 0.1 -- ball centre sits a little under the palms...
+local AHEAD_OF_HANDS = 0.4 -- ...and out in front of them, so the stance camera can see it
 
 local StanceBall = {}
 
@@ -40,7 +41,9 @@ function StanceBall.Start(character: Model, track: AnimationTrack?)
 	end
 
 	local held = function(): Vector3
-		return (rightHand.Position + leftHand.Position) / 2 - Vector3.yAxis * BELOW_HANDS
+		local look = root.CFrame.LookVector
+		local ahead = Vector3.new(look.X, 0, look.Z).Unit * AHEAD_OF_HANDS
+		return (rightHand.Position + leftHand.Position) / 2 - Vector3.yAxis * BELOW_HANDS + ahead
 	end
 	local newBall = BallVisual.Create(held(), false)
 	newBall.Name = "StanceBall"
