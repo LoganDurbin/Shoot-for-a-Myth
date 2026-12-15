@@ -57,10 +57,10 @@ selene src           # lint
 ## Map (built in Studio, not in Rojo)
 
 `Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
-- `Lobby`: `Plaza`, `Spawn` (z −45), `ShootZone` (attribute `Zone="Shoot"`).
+- `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, attribute `Zone="Shoot"`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
 - `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
-- `Plots.Plot1..6` (`PlotIndex`): `Base`, `Slots.Slot1..10`, `CollectPad`, `OwnerSign`, `Home`.
+- `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
 - `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES`: the unpublished JumpShot KeyframeSequence; remove after publishing.
 
 ## Decisions

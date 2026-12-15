@@ -35,10 +35,10 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 ## Map
 
-- **Lobby / spawn** sits behind the hoop end of the court, with the shoot zone pad and the path to the plots.
+- **Hub:** a pathway runs away from the court. The court teleporter (shoot zone) is at the court end; three plots line each side of the path; the misc area (shop, upgrades, eggs, ball wheel, leaderboards) is at the far end. Players spawn mid-path.
 - **Shooting area:** a long rectangular prism with an open top: floor, two side walls and a back wall behind the hoop. It extends away from the hoop, and nothing is built past its far end, so sections can keep being added.
 - **Sections:** the court is section 1. Each further section starts at the same kind of divider line across the floor. Every section is a new environment (stage) with its own spots and either a stat bonus for reaching it or a special item/shop. Section 2 is built as an empty shell to show the pattern.
-- **Plot area:** six plots beside the lobby, each with unit slots, a collect pad and an owner sign.
+- **Plots:** see Plots below.
 
 ## Spots, stages and environments
 
@@ -68,6 +68,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 - Units placed on a plot accrue income: `rarity base × mutation multiplier × global multipliers` (upgrades, gamepasses, boosts, rebirths).
 - Income is computed from seconds since the last claim and capped at an offline limit (upgradeable). No per-tick server loop.
 - Claim at the plot's collect pad.
+- Layout: unit slots line the plot's inner walls (14 on the ground floor). More slots come from **extra floors** stacked above (Plot Slots upgrade, VIP), each repeating the ring of slots one floor higher, reached by stairs or a lift in a reserved front corner.
 
 ## Upgrades (bought with in-game cash, saved)
 
