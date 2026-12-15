@@ -82,7 +82,7 @@ Monetization.Passes = {
 	},
 	{
 		Key = "LuckyShooter",
-		PassId = 0,
+		PassId = 2124076277,
 		Name = "Lucky Shooter",
 		Description = "+25% Roll Luck on every cash-out and hatch, forever.",
 		Price = 299,
@@ -153,7 +153,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "SecondChance",
-		ProductId = 0,
+		ProductId = 3746354166,
 		Name = "Second Chance",
 		Description = "Missed? Keep your series going from the same spot. Kept until used.",
 		Price = 25,
@@ -162,7 +162,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "FeaturedEpic",
-		ProductId = 0,
+		ProductId = 3746354218,
 		Name = "Featured Epic",
 		Description = "Today's featured Epic beast.",
 		Price = 99,
@@ -172,7 +172,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "FeaturedLegendary",
-		ProductId = 0,
+		ProductId = 3746354221,
 		Name = "Featured Legendary",
 		Description = "Today's featured Legendary beast.",
 		Price = 249,
@@ -182,7 +182,7 @@ Monetization.Products = {
 	},
 	{
 		Key = "FeaturedMythic",
-		ProductId = 0,
+		ProductId = 3746354228,
 		Name = "Featured Mythic",
 		Description = "Today's featured Mythic beast.",
 		Price = 599,
