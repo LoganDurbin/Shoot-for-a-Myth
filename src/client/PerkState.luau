@@ -3,10 +3,11 @@
 -- the server last sent them (Upgrades_Update, Store_Update, Index_Update),
 -- for menus that show numbers
 -- that depend on them (shared Perks). OnLuckChanged also fires when a boost
--- starts or runs out, so shown odds always match what the server will use.
+-- or a server-wide event starts or runs out, so shown odds always match what the server will use.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Events = require(ReplicatedStorage.Shared.Events)
 local Perks = require(ReplicatedStorage.Shared.Perks)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 
@@ -47,18 +48,19 @@ local function scheduleExpiry()
 		expiryTimer = nil
 	end
 	local robux = state.Robux
-	if robux == nil then
-		return
-	end
 	local soonest = math.huge
 	local current = now()
-	for _, window in robux.Boosts do
+	for _, window in if robux then robux.Boosts else {} do
 		for _, edge in { window.Start, window.End } do
 			if edge > current and edge < soonest then
 				soonest = edge
 			end
 		end
 	end
+	-- Event edges change luck too.
+	local active = Events.Active(current)
+	local eventEdge = if active then active.End else Events.Next(current).Start
+	soonest = math.min(soonest, eventEdge)
 	if soonest < math.huge then
 		expiryTimer = task.delay(soonest - current + 0.25, function()
 			expiryTimer = nil
@@ -108,6 +110,7 @@ function PerkState.Start()
 			notify()
 		end
 	end
+	scheduleExpiry()
 	Remotes.Event("Upgrades_Update").OnClientEvent:Connect(applyUpgrades)
 	Remotes.Event("Index_Update").OnClientEvent:Connect(applyIndex)
 	task.spawn(function()
