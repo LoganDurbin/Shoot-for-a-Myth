@@ -124,7 +124,7 @@ Rules:
 ## Build order
 
 1. Shot series: meter, spots, make/miss, miss payout, cash-out roll, units saved to inventory. *(done)*
-2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot animation *(waiting on publish)*.
+2. Shooting flow: shoot zone, teleport to starting spot, stance, shot camera, ball flight and follow camera *(done)*; published jump-shot and stance-dribble animations *(done)*.
 3. Plots: assignment, placing units, income and claiming.
 4. Upgrades, eggs, starting-spot menu, and the cash economy.
 5. Loadout and cosmetics: shot styles, basketball tool and dribble styles, balls and the ball wheel, trails, explosions.
