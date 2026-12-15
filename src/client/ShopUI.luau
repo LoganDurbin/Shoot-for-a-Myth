@@ -41,7 +41,7 @@ local COLORS = {
 	Cash = Color3.fromRGB(255, 205, 60),
 }
 local PANEL_SIZE = Vector2.new(580, 480)
-local KIND_TEXT = { Ball = "Ball", Trail = "Shot Trail", Explosion = "Shot Explosion" }
+local KIND_TEXT = { Ball = "Ball", Trail = "Shot Trail", Explosion = "Shot Explosion", Dribble = "Dribble Style" }
 
 local ShopUI = {}
 
@@ -166,6 +166,8 @@ local function swatchColors(entry: ShopRotation.Entry): ({ Color3 }, boolean)
 		return item.Trail.Colors, false
 	elseif item.Explosion then
 		return item.Explosion.Colors, false
+	elseif item.Dribble then
+		return { item.Dribble.Color }, false
 	end
 	return { COLORS.Muted }, false
 end

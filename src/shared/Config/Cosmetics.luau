@@ -1,5 +1,7 @@
 --!strict
--- Cosmetics: balls, shot trails and shot explosions. Each category has one
+-- Cosmetics: balls, shot trails, shot explosions and dribble styles (how the
+-- Basketball tool dribbles; procedural until dribble animations exist). Each
+-- category has one
 -- default every player owns; the rest come from the cash shop (Shop stall),
 -- the ball wheel, and later Robux and rewards. Ids are saved in player data:
 -- never rename or remove a shipped id. Prices and odds are drafts (*tune*).
@@ -10,7 +12,7 @@
 
 local Rarities = require(script.Parent.Rarities)
 
-export type Category = "Ball" | "Trail" | "Explosion"
+export type Category = "Ball" | "Trail" | "Explosion" | "Dribble"
 export type Source = "Default" | "Shop" | "Wheel"
 
 export type BallLook = {
@@ -34,6 +36,17 @@ export type ExplosionLook = {
 	Light: boolean, -- particles glow
 }
 
+-- A dribble drawn without an animation: the ball bounces from the hand to
+-- the floor and back (Pattern "Right"), or from one hand across to the other
+-- (Pattern "Crossover"). Period: seconds per bounce while moving (standing
+-- still is slower). HandHeight: studs below the hip the ball is caught.
+export type DribbleLook = {
+	Pattern: "Right" | "Crossover",
+	Period: number,
+	HandHeight: number,
+	Color: Color3, -- menu swatch
+}
+
 export type Item = {
 	Id: string,
 	Category: Category,
@@ -44,6 +57,7 @@ export type Item = {
 	Ball: BallLook?,
 	Trail: TrailLook?,
 	Explosion: ExplosionLook?,
+	Dribble: DribbleLook?,
 }
 
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
@@ -52,13 +66,14 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 
 local Cosmetics = {}
 
-Cosmetics.Categories = { "Ball", "Trail", "Explosion" } :: { Category }
-Cosmetics.CategoryNames = { Ball = "Balls", Trail = "Trails", Explosion = "Explosions" }
+Cosmetics.Categories = { "Ball", "Trail", "Explosion", "Dribble" } :: { Category }
+Cosmetics.CategoryNames = { Ball = "Balls", Trail = "Trails", Explosion = "Explosions", Dribble = "Dribbles" }
 
 Cosmetics.Defaults = {
 	Ball = "ClassicBall",
 	Trail = "ClassicTrail",
 	Explosion = "NoExplosion",
+	Dribble = "ClassicDribble",
 } :: { [Category]: string }
 
 Cosmetics.List = {
@@ -256,6 +271,33 @@ Cosmetics.List = {
 			Texture = SMOKE,
 			Light = false,
 		},
+	},
+	-- Dribble styles
+	{
+		Id = "ClassicDribble",
+		Category = "Dribble",
+		Name = "Classic",
+		Rarity = "Common",
+		Source = "Default",
+		Dribble = { Pattern = "Right", Period = 0.5, HandHeight = 0.3, Color = Color3.fromRGB(160, 165, 180) },
+	},
+	{
+		Id = "LowDribble",
+		Category = "Dribble",
+		Name = "Low Handle",
+		Rarity = "Rare",
+		Source = "Shop",
+		Price = 15000,
+		Dribble = { Pattern = "Right", Period = 0.3, HandHeight = 1.1, Color = Color3.fromRGB(90, 200, 255) },
+	},
+	{
+		Id = "CrossoverDribble",
+		Category = "Dribble",
+		Name = "Crossover",
+		Rarity = "Epic",
+		Source = "Shop",
+		Price = 40000,
+		Dribble = { Pattern = "Crossover", Period = 0.45, HandHeight = 0.5, Color = Color3.fromRGB(190, 110, 255) },
 	},
 } :: { Item }
 

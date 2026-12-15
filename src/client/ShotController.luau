@@ -26,6 +26,7 @@ local ShotCamera = require(script.Parent.ShotCamera)
 local ShotMeter = require(script.Parent.ShotMeter)
 local ShotUI = require(script.Parent.ShotUI)
 local StanceBall = require(script.Parent.StanceBall)
+local BallHolders = require(script.Parent.BallHolders)
 
 type State = "Idle" | "Starting" | "Shooting" | "Releasing" | "Flight" | "Decision" | "Busy"
 
@@ -376,7 +377,10 @@ function ShotController.Start()
 		local from = releasePoint(shooter.Character)
 		local rim, rimRadius = HoopVisual.Rim()
 		if from and rim then
-			BallFlight.Launch(from, rim, rimRadius, outcome, BallVisual.LookFor(shooter, true), function() end)
+			BallHolders.SetFlying(shooter, true)
+			BallFlight.Launch(from, rim, rimRadius, outcome, BallVisual.LookFor(shooter, true), function()
+				BallHolders.SetFlying(shooter, false)
+			end)
 		end
 	end)
 

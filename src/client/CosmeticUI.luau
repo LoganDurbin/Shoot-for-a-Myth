@@ -105,6 +105,8 @@ local function swatch(item: Cosmetics.Item, parent: Instance)
 		colors = item.Trail.Colors
 	elseif item.Explosion then
 		colors = item.Explosion.Colors
+	elseif item.Dribble then
+		colors = { item.Dribble.Color }
 	end
 	if #colors == 0 then
 		text({ Size = UDim2.fromScale(1, 1), Text = "-", TextXAlignment = Enum.TextXAlignment.Center, Parent = frame })
