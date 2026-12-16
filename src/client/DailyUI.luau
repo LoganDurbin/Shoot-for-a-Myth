@@ -39,19 +39,19 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Row = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Row = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(150, 155, 170),
+	Muted = Color3.fromRGB(200, 212, 240),
 	Cash = Color3.fromRGB(255, 205, 60),
-	Claim = Color3.fromRGB(50, 150, 75),
-	Disabled = Color3.fromRGB(70, 74, 86),
+	Claim = Color3.fromRGB(70, 205, 90),
+	Disabled = Color3.fromRGB(110, 118, 140),
 	Today = Color3.fromRGB(60, 110, 200),
-	Done = Color3.fromRGB(40, 90, 55),
+	Done = Color3.fromRGB(40, 140, 70),
 	Bar = Color3.fromRGB(110, 200, 120),
-	BarBack = Color3.fromRGB(25, 28, 36),
-	Close = Color3.fromRGB(120, 45, 45),
-	Hud = Color3.fromRGB(30, 34, 46),
+	BarBack = Color3.fromRGB(24, 32, 70),
+	Close = Color3.fromRGB(235, 64, 64),
+	Hud = Color3.fromRGB(46, 62, 122),
 	Badge = Color3.fromRGB(220, 60, 60),
 	Streak = Color3.fromRGB(120, 60, 170),
 	Egg = Color3.fromRGB(255, 120, 200),
@@ -125,7 +125,7 @@ local openButton = button({
 	Text = "Daily",
 	Parent = gui,
 })
-HudButtons.Add(openButton, 5)
+HudButtons.Add(openButton, 5, "📅", Color3.fromRGB(240, 80, 95))
 local badge = text({
 	Name = "Badge",
 	AnchorPoint = Vector2.new(0.5, 0.5),

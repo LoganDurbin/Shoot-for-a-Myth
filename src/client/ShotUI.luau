@@ -15,13 +15,13 @@ local HudButtons = require(script.Parent.HudButtons)
 local Panels = require(script.Parent.Panels)
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
+	Panel = Color3.fromRGB(32, 44, 92),
 	Green = Color3.fromRGB(60, 210, 90),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
-	Button = Color3.fromRGB(45, 50, 65),
+	Muted = Color3.fromRGB(200, 212, 240),
+	Button = Color3.fromRGB(70, 120, 230),
 	Accent = Color3.fromRGB(255, 140, 40),
-	Robux = Color3.fromRGB(50, 150, 75),
+	Robux = Color3.fromRGB(70, 205, 90),
 	Chance = Color3.fromRGB(120, 200, 255),
 }
 

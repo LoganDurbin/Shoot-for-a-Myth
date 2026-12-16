@@ -150,12 +150,17 @@ local views: { [string]: View } = {}
 local function label(props: { [string]: any }): TextLabel
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.GothamBold
+	l.FontFace = Font.fromEnum(Enum.Font.FredokaOne) -- the game's UI font (client UIStyle)
 	l.TextColor3 = COLORS.Text
 	l.TextScaled = true
 	for k, v in props do
 		(l :: any)[k] = v
 	end
+	local outline = Instance.new("UIStroke")
+	outline.Color = Color3.fromRGB(16, 16, 28)
+	outline.Thickness = 3
+	outline.LineJoinMode = Enum.LineJoinMode.Round
+	outline.Parent = l
 	return l
 end
 
