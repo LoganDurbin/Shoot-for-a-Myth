@@ -26,19 +26,19 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Row = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Row = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
+	Muted = Color3.fromRGB(200, 212, 240),
 	Effect = Color3.fromRGB(120, 230, 120),
-	Buy = Color3.fromRGB(50, 150, 75),
-	Disabled = Color3.fromRGB(70, 74, 86),
-	Arrow = Color3.fromRGB(55, 60, 78),
-	Close = Color3.fromRGB(120, 45, 45),
+	Buy = Color3.fromRGB(70, 205, 90),
+	Disabled = Color3.fromRGB(110, 118, 140),
+	Arrow = Color3.fromRGB(70, 120, 230),
+	Close = Color3.fromRGB(235, 64, 64),
 	Cash = Color3.fromRGB(255, 205, 60),
 	Rebirth = Color3.fromRGB(120, 70, 200),
-	RebirthRow = Color3.fromRGB(46, 36, 70),
-	Confirm = Color3.fromRGB(200, 60, 60),
+	RebirthRow = Color3.fromRGB(98, 58, 170),
+	Confirm = Color3.fromRGB(235, 64, 64),
 }
 local CONFIRM_SECONDS = 3
 

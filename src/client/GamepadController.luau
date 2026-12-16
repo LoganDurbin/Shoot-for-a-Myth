@@ -91,7 +91,7 @@ local function createHint()
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Position = UDim2.new(0, 12, 0.5, -26)
 	hint.Size = UDim2.fromOffset(96, 22)
-	hint.BackgroundColor3 = Color3.fromRGB(20, 22, 30)
+	hint.BackgroundColor3 = Color3.fromRGB(32, 44, 92)
 	hint.BackgroundTransparency = 0.2
 	hint.Font = Enum.Font.GothamBold
 	hint.TextSize = 13

@@ -2,6 +2,9 @@
 -- Client entry point. The client only renders state and sends requests;
 -- the server validates every request and decides the outcome.
 
+local Players = game:GetService("Players")
+
+local UIStyle = require(script.Parent.UIStyle)
 local PlotController = require(script.Parent.PlotController)
 local ShotController = require(script.Parent.ShotController)
 local CosmeticController = require(script.Parent.CosmeticController)
@@ -18,6 +21,9 @@ local InventoryController = require(script.Parent.InventoryController)
 local IndexController = require(script.Parent.IndexController)
 local DailyController = require(script.Parent.DailyController)
 local UpgradeController = require(script.Parent.UpgradeController)
+
+-- Every ScreenGui gets the game's look, including those mounted below.
+UIStyle.Watch(Players.LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui)
 
 ShotController.Start()
 PlotController.Start()

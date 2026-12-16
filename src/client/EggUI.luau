@@ -28,15 +28,15 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Card = Color3.fromRGB(38, 42, 56),
-	Slot = Color3.fromRGB(30, 33, 45),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Card = Color3.fromRGB(56, 78, 150),
+	Slot = Color3.fromRGB(46, 62, 122),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
-	Buy = Color3.fromRGB(50, 150, 75),
+	Muted = Color3.fromRGB(200, 212, 240),
+	Buy = Color3.fromRGB(70, 205, 90),
 	Hatch = Color3.fromRGB(230, 150, 30),
-	Disabled = Color3.fromRGB(70, 74, 86),
-	Close = Color3.fromRGB(120, 45, 45),
+	Disabled = Color3.fromRGB(110, 118, 140),
+	Close = Color3.fromRGB(235, 64, 64),
 	Cash = Color3.fromRGB(255, 205, 60),
 }
 local MAX_SLOTS_SHOWN = 6
