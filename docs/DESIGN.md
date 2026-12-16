@@ -158,7 +158,7 @@ New players get five steps, one at a time, with a hint card and a beam showing w
 
 ## Server-wide events *(built)*
 
-Every 30 minutes a 10-minute event starts, the same in every server (worked out from the clock, no storage). Events are dealt in shuffled cycles, so each comes up equally often and never twice in a row. A banner at the top of the screen shows the running event and its time left, or the next event and when it starts. Numbers are *tune*.
+Every hour a 15-minute event starts (then a 45-minute gap), the same in every server (worked out from the clock, no storage). Events are dealt in shuffled cycles, so each comes up equally often and never twice in a row. A banner at the top of the screen shows the running event and its time left, or the next event and when it starts. Numbers are *tune*.
 
 | Event | Effect |
 |---|---|

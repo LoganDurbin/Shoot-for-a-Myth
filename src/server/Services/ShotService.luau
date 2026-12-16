@@ -144,6 +144,7 @@ local function clearStance(player: Player)
 	seriesByPlayer[player] = nil
 	player:SetAttribute("ShotStance", nil)
 	player:SetAttribute("ShotSpot", nil)
+	player.DevEnableMouseLock = StarterPlayer.EnableMouseLockOption
 end
 
 local function enterStance(player: Player)
@@ -166,6 +167,9 @@ local function enterStance(player: Player)
 	seriesByPlayer[player] = nil
 	inStance[player] = true
 	player:SetAttribute("ShotStance", true)
+	-- Shift-lock turns the character to face the camera, which would swing the
+	-- shooter away from the rim; it can only be switched off from the server.
+	player.DevEnableMouseLock = false
 end
 
 local function leaveCourt(player: Player)

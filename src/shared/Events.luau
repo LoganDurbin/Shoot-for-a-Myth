@@ -19,8 +19,8 @@ local Events = {}
 
 -- TESTING: Studio playtests run a 25 s event every 60 s; set STUDIO_PERIOD
 -- to nil to test the real timing in Studio.
-local LIVE_PERIOD = 30 * 60
-local LIVE_DURATION = 10 * 60
+local LIVE_PERIOD = 60 * 60 -- a 15-minute event, then a 45-minute gap
+local LIVE_DURATION = 15 * 60
 local STUDIO_PERIOD: number? = 60
 local STUDIO_DURATION = 25
 local SEED_SALT = 70913
