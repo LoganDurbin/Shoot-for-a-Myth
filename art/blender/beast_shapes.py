@@ -111,3 +111,11 @@ def build(builder, name, at_x, smooth=True):
 def mirror(fn):
     for s in (-1, 1):
         fn(s)
+
+
+def disc(b, centre, normal, r, thick, sides=8):
+    """A closed flat disc (a coin, a spot) facing along `normal`."""
+    c, n = Vector(centre), Vector(normal).normalized()
+    h = thick / 2
+    pts = [c - n * h, c - n * (h * 0.9), c + n * (h * 0.9), c + n * h]
+    b.add(*C.cone_along([tuple(p) for p in pts], [0.0, r, r, 0.0], sides=sides))

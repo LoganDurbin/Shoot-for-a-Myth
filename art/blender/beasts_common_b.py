@@ -21,7 +21,7 @@ import beast_shapes as B  # noqa: E402
 
 importlib.reload(B)
 import bpy  # noqa: E402
-from beast_shapes import ball, bell, build, eyes, membrane, mirror, tube  # noqa: E402
+from beast_shapes import ball, bell, build, disc, eyes, membrane, mirror, tube  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 coll = C.fresh_collection("SFAM_BeastsCommonB")
@@ -81,8 +81,8 @@ tube(sack, [(0.6, 0.25, 2.95), (0.62, 0.16, 3.12)], [0.12, 0.17], sides=7)
 for k in range(5):
     a = 2 * math.pi * k / 5
     c = (0.62 + 0.09 * math.cos(a), 0.14 + 0.09 * math.sin(a), 3.16 + 0.03 * k)
-    tube(coins, [c, (c[0], c[1], c[2] + 0.03)], [0.07, 0.07], sides=8)
-tube(coins, [(-0.6, -0.55, 1.12), (-0.6, -0.55, 1.15)], [0.08, 0.08], sides=8)  # a coin in the other hand
+    disc(coins, c, (0, 0, 1), 0.07, 0.03)
+disc(coins, (-0.6, -0.55, 1.135), (0, 0, 1), 0.08, 0.03)  # a coin in the other hand
 
 for bld, n in ((glegs, "Legs"), (gfeet, "Feet"), (tunic, "Tunic"), (belt, "Belt"), (garms, "Arms"), (ghead, "Head"),
                (teeth, "Mouth"), (sack, "Sack"), (coins, "Coins")):
@@ -215,7 +215,7 @@ for sx in (-1, 1):
             tube(mlegs, [foot, (foot[0] + k * 0.1, foot[1] - 0.2, 0.02)], [0.05, 0.0], sides=4)
 # a few gold coins on the tongue and in the box
 for p in ((0.05, -D - 0.3, Z0 + H - 0.3), (-0.4, -0.1, Z0 + H + 0.05), (0.45, 0.15, Z0 + H + 0.05), (0.2, -0.3, Z0 + H + 0.1)):
-    tube(gold, [p, (p[0], p[1], p[2] + 0.04)], [0.11, 0.11], sides=8)
+    disc(gold, (p[0], p[1], p[2] + 0.02), (0, 0, 1), 0.11, 0.04)
 
 for bld, n in ((chest, "Chest"), (trim, "Trim"), (lid, "Lid"), (inside, "Inside"), (mteeth, "Teeth"), (tongue, "Tongue"),
                (mlegs, "Legs"), (gold, "Coins")):
@@ -246,16 +246,6 @@ CAP = 2.35
 cap_prof = [(0.0, 1.5), (0.12, 1.58), (0.3, 1.55), (0.6, 1.38), (0.95, 1.05), (1.25, 0.62), (1.45, 0.25), (1.52, 0.05)]
 bell(cap, (0, 0.08, CAP), cap_prof, sides=16)
 bell(gills, (0, 0.08, CAP - 0.04), [(0.0, 0.45), (0.06, 1.48), (0.1, 1.45)], sides=16)
-# spots: flattened discs sitting on the cap surface
-for k in range(9):
-    a = rng.uniform(0, 2 * math.pi)
-    t = rng.uniform(0.2, 0.85)  # height along the dome
-    r = 1.55 * math.cos(t * math.pi / 2) ** 0.8
-    z = CAP + 0.15 + 1.3 * math.sin(t * math.pi / 2)
-    n = Vector((math.cos(a) * math.cos(t), 0.08 + math.sin(a) * math.cos(t), math.sin(t) + 0.2)).normalized()
-    c = Vector((r * math.cos(a), 0.08 + r * math.sin(a), z))
-    size = rng.uniform(0.16, 0.26)
-    spots.add(*C.cone_along([tuple(c - n * 0.03), tuple(c + n * 0.06)], [size, size * 0.8], sides=8))
 # a baby mushroom sprouting off the top
 tube(sprout, [(0.35, 0.2, CAP + 1.4), (0.45, 0.22, CAP + 1.75)], [0.08, 0.07], sides=6)
 bell(sprout, (0.47, 0.22, CAP + 1.72), [(0.0, 0.26), (0.08, 0.27), (0.2, 0.18), (0.28, 0.02)], sides=10)
@@ -263,7 +253,16 @@ mirror(lambda s: ball(blush, (s * 0.38, -0.6, 1.62), 0.12, 0.04, 0.07, sides=8, 
 # a small smile
 tube(blush, [(-0.14, -0.7, 1.55), (0.0, -0.72, 1.5), (0.14, -0.7, 1.55)], [0.03, 0.035, 0.03], sides=5)
 
-for bld, n in ((feet, "Feet"), (stem, "Body"), (arms, "Arms"), (cap, "Cap"), (spots, "Spots"), (gills, "Gills"),
+# spots: flat discs laid on the cap's real surface (closest point and its normal)
+cap_obj = build(cap, "Mushling_Cap", X)
+for k in range(9):
+    a = rng.uniform(0, 2 * math.pi)
+    t = rng.uniform(0.15, 0.8)
+    guess = Vector((2.0 * math.cos(a) * math.cos(t), 0.08 + 2.0 * math.sin(a) * math.cos(t), CAP + 0.2 + 1.8 * math.sin(t)))
+    ok, c, n, _ = cap_obj.closest_point_on_mesh(guess)
+    size = rng.uniform(0.16, 0.26)
+    disc(spots, c + n * 0.01, n, size, 0.06)
+for bld, n in ((feet, "Feet"), (stem, "Body"), (arms, "Arms"), (spots, "Spots"), (gills, "Gills"),
                (sprout, "Sprout"), (blush, "Blush")):
     build(bld, f"Mushling_{n}", X)
 eyes("Mushling", X, [(-0.24, -0.6, 1.85), (0.24, -0.6, 1.85)], (0.14, 0.08, 0.18), (0.1, 0.05, 0.13), 0.04)
