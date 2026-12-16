@@ -1,4 +1,4 @@
-"""Shared helpers for the Shoot for a Myth Blender asset scripts.
+"""Shared helpers for the Mythical Basketball Blender asset scripts.
 
 Run an asset script inside Blender (Scripting tab, or the MCP add-on) with:
     exec(open(r"<repo>/art/blender/<asset>.py").read())

@@ -1,6 +1,6 @@
 # Game Design (working draft)
 
-Title: **Shoot for a Myth**. Theme: mythical creatures. Well-known myths fill the lower tiers; myths with grander lore sit higher; original myths created for the game fill gaps and the top tiers.
+Title: **Mythical Basketball** (formerly Shoot for a Myth). Theme: mythical creatures. Well-known myths fill the lower tiers; myths with grander lore sit higher; original myths created for the game fill gaps and the top tiers.
 Numbers marked *tune* are placeholders to balance during playtesting.
 
 ## Core loop

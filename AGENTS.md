@@ -63,7 +63,7 @@ selene src           # lint
 
 `Workspace.Map` is built content, saved in the place file, not in the repo. Floor top is y = 1; the court runs toward +Z from the hoop at z ≈ 0.
 - `Hub`: `Plaza`; `Pathway` running along −Z from the court; `Spawn` (0, −132); `CourtTeleporter.ShootZone` (z −16, tag `ShootZone`) and `CourtTeleporter.ReturnPoint` (tag `CourtExit`); `MiscArea` at the far end (stalls `Shop`, `Upgrades`, `Eggs`, `BallWheel`, each with an `Interact` part, and `Leaderboards`), all placeholders.
-- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 11, 11.25)), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
+- `ShootingArea.Section1_Court`: `Floor`, `Lines`, `Walls` (open top), `Hoop` (`RimCenter` is the primary part, at (0, 13, 11.25); raised 2 studs on 2026-12-15, the scripts read it from the tag), `ShotSpots` (parts named by Spot id with `SpotIndex`), `LobbyReturn` pad.
 - `ShootingArea.Section2_Shell`: `Divider` at z = 104 (the line every new section starts with) and an empty shell with a `BonusPedestal` placeholder. Nothing is built past z = 208.
 - `Plots.Plot1..6` (`PlotIndex`; 1–3 on the −X side, 4–6 on the +X side, entrances facing the path): `Base`, `Walls`, `Floors.Floor1.Slots.Slot1..14` (along the inner walls), `LiftSpot` (reserved for stairs to the next floor), `CollectPad`, `OwnerSign`, `Home`. Attributes `FloorHeight` (14) and `FloorsBuilt` (1) for vertical expansion.
 - `Workspace.AnimationRigs.JumpShotRig` + `ServerStorage.RBX_ANIMSAVES` + `ReplicatedStorage.DevAnimations`: the unpublished `JumpShot` and `StanceDribble` KeyframeSequences; remove after publishing.
@@ -83,7 +83,7 @@ selene src           # lint
 - **Eggs** are a separate purchase with in-game cash only, hatching passively on a timer that grows with tier.
 - **Shot spots** start on the court and continue past it into new environments (stages); reaching a stage grants a small permanent bonus.
 - **Plots:** 6 per server.
-- **Theme:** mythical creatures (title: Shoot for a Myth). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
+- **Theme:** mythical creatures (title: Mythical Basketball, renamed from Shoot for a Myth on 2026-12-15). Well-known myths at lower tiers, grander lore higher, original myths filling gaps and the top tiers.
 - **Miss payout** is zero at the first spot, so deliberate misses can't be farmed.
 
 ## Open questions
