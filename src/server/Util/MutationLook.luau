@@ -3,6 +3,12 @@
 -- gold, Diamond to clear crystal, Rainbow to bands of colour by height.
 -- Every mutation adds sparkles and a soft light in its colour. Eyes and light
 -- holders are left alone so faces still read.
+--
+-- Textured models (free or imported art with a painted SurfaceAppearance) would
+-- hide the mutation colour, so a mutated copy drops the painted texture. If the
+-- model has a `MutationSurfaces` folder, the part gets the SurfaceAppearance of
+-- the same name from it instead: the same normal and roughness maps without the
+-- colour map, so the sculpted detail stays under the gold, crystal or rainbow.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,7 +21,22 @@ local GOLD = Color3.fromRGB(255, 200, 60)
 local DIAMOND = Color3.fromRGB(190, 240, 255)
 local SPARKLES = "rbxasset://textures/particles/sparkles_main.dds"
 
-local function restyle(part: BasePart, mutation: string, height: number, bottom: number)
+local function stripTexture(part: BasePart, surfaces: Instance?)
+	local painted = part:FindFirstChildOfClass("SurfaceAppearance")
+	if painted then
+		painted:Destroy()
+		local detail = surfaces and surfaces:FindFirstChild(part.Name)
+		if detail and detail:IsA("SurfaceAppearance") then
+			detail:Clone().Parent = part
+		end
+	end
+	if part:IsA("MeshPart") and part.TextureID ~= "" then
+		part.TextureID = ""
+	end
+end
+
+local function restyle(part: BasePart, mutation: string, height: number, bottom: number, surfaces: Instance?)
+	stripTexture(part, surfaces)
 	if mutation == "Gold" then
 		part.Color = part.Color:Lerp(GOLD, 0.8)
 		part.Material = Enum.Material.Metal
@@ -42,9 +63,10 @@ function MutationLook.Apply(model: Model, mutation: string)
 	local boxCFrame, size = model:GetBoundingBox()
 	local bottom = boxCFrame.Position.Y - size.Y / 2
 	local largest: BasePart? = nil
+	local surfaces = model:FindFirstChild("MutationSurfaces")
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part.Transparency < 1 and not KEEP[part.Name] then
-			restyle(part, mutation, size.Y, bottom)
+			restyle(part, mutation, size.Y, bottom, surfaces)
 			if largest == nil or part.Size.Magnitude > largest.Size.Magnitude then
 				largest = part
 			end
