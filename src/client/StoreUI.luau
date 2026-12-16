@@ -31,14 +31,14 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Card = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Card = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
-	Robux = Color3.fromRGB(50, 150, 75),
-	Disabled = Color3.fromRGB(70, 74, 86),
-	Close = Color3.fromRGB(120, 45, 45),
-	Hud = Color3.fromRGB(30, 33, 44),
+	Muted = Color3.fromRGB(200, 212, 240),
+	Robux = Color3.fromRGB(70, 205, 90),
+	Disabled = Color3.fromRGB(110, 118, 140),
+	Close = Color3.fromRGB(235, 64, 64),
+	Hud = Color3.fromRGB(46, 62, 122),
 	Gold = Color3.fromRGB(255, 205, 60),
 	Active = Color3.fromRGB(110, 235, 130),
 }
@@ -377,7 +377,7 @@ function StoreUI.Mount(newHandlers: Handlers)
 		Text = "Store",
 		Parent = gui,
 	})
-	HudButtons.Add(storeButton, 3)
+	HudButtons.Add(storeButton, 3, "🛒", Color3.fromRGB(255, 185, 35))
 	storeButton.Activated:Connect(function()
 		panel.Visible = not panel.Visible
 		render()

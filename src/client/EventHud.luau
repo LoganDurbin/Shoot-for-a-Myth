@@ -14,9 +14,9 @@ local HudButtons = require(script.Parent.HudButtons)
 local EventHud = {}
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
+	Panel = Color3.fromRGB(32, 44, 92),
 	Text = Color3.fromRGB(240, 240, 245),
-	Muted = Color3.fromRGB(165, 170, 185),
+	Muted = Color3.fromRGB(200, 212, 240),
 }
 
 local gui = Instance.new("ScreenGui")

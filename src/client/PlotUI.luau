@@ -15,12 +15,12 @@ local Panels = require(script.Parent.Panels)
 export type Choice = { Uid: string, Id: string, Mutation: string }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Row = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Row = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
+	Muted = Color3.fromRGB(200, 212, 240),
 	Income = Color3.fromRGB(120, 230, 120),
-	Close = Color3.fromRGB(120, 45, 45),
+	Close = Color3.fromRGB(235, 64, 64),
 }
 
 local PlotUI = {}

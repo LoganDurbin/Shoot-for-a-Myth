@@ -16,16 +16,16 @@ local Units = require(ReplicatedStorage.Shared.Config.Units)
 local HudButtons = require(script.Parent.HudButtons)
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Section = Color3.fromRGB(30, 33, 44),
-	Card = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Section = Color3.fromRGB(46, 62, 122),
+	Card = Color3.fromRGB(56, 78, 150),
 	Silhouette = Color3.fromRGB(14, 15, 20),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(150, 155, 170),
+	Muted = Color3.fromRGB(200, 212, 240),
 	Done = Color3.fromRGB(120, 220, 140),
-	DotOff = Color3.fromRGB(60, 64, 78),
-	Close = Color3.fromRGB(120, 45, 45),
-	Hud = Color3.fromRGB(30, 34, 46),
+	DotOff = Color3.fromRGB(80, 96, 150),
+	Close = Color3.fromRGB(235, 64, 64),
+	Hud = Color3.fromRGB(46, 62, 122),
 }
 local PANEL_SIZE = Vector2.new(720, 500)
 local CARD_SIZE = Vector2.new(158, 78)
@@ -85,7 +85,7 @@ local openButton = button({
 	Text = "Index",
 	Parent = gui,
 })
-HudButtons.Add(openButton, 4)
+HudButtons.Add(openButton, 4, "📖", Color3.fromRGB(150, 90, 235))
 
 local panel = Instance.new("Frame")
 panel.Name = "Index"
