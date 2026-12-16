@@ -187,11 +187,12 @@ local function setNameplate(plot: Plot, key: string, unit: { Id: string, Mutatio
 		color = Color3.fromRGB(230, 230, 235) -- keep very dark rarities readable on the dark plate
 	end
 	plate.Part.Color = PLATE_FILLED
-	plate.Title.Text = info.Name
-	plate.Title.TextColor3 = Color3.new(1, 1, 1)
-	plate.Detail.Text =
-		`{if mutated then mutation.Name .. " " else ""}{rarity.Name} · {formatCash(Income.UnitRate(unit))}/s`
-	plate.Detail.TextColor3 = color
+	-- A mutation is named in the title, in its colour ("Gold Goblin"): the model
+	-- itself only gains a subtle aura (MutationLook).
+	plate.Title.Text = if mutated then `{mutation.Name} {info.Name}` else info.Name
+	plate.Title.TextColor3 = if mutated then color else Color3.new(1, 1, 1)
+	plate.Detail.Text = `{rarity.Name} · {formatCash(Income.UnitRate(unit))}/s`
+	plate.Detail.TextColor3 = if mutated then Color3.new(1, 1, 1) else color
 end
 
 local function clearSlot(slot: BasePart)
