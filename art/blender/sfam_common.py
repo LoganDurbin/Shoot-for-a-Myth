@@ -207,6 +207,15 @@ def box(centre, half):
     return v, f
 
 
+def set_origin(obj, origin):
+    """Move obj's origin to `origin` (world) without moving its geometry."""
+    from mathutils import Matrix
+
+    o = Vector(origin) - obj.location
+    obj.data.transform(Matrix.Translation(-o))
+    obj.location = Vector(origin)
+
+
 def recalc_normals(obj):
     bm = bmesh.new()
     bm.from_mesh(obj.data)
@@ -297,7 +306,6 @@ def export_glb(coll, path):
 
     Mesh data is renamed to match its object, so the MeshParts get clean names.
     """
-    bpy.ops.object.select_all(action="DESELECT")
     meshes = [o for o in coll.objects if o.type == "MESH"]
     for obj in meshes:
         clash = bpy.data.meshes.get(obj.name)
@@ -305,15 +313,23 @@ def export_glb(coll, path):
             if not any(o.data == clash for o in bpy.data.objects):
                 bpy.data.meshes.remove(clash, do_unlink=True)
         obj.data.name = obj.name
-        obj.select_set(True)
+    # Export the collection itself, not the selection: hidden objects in other
+    # collections can stay selected and would otherwise be exported too.
+    layer = bpy.context.view_layer.layer_collection.children[coll.name]
+    was_hidden = layer.hide_viewport
+    layer.hide_viewport = False
+    bpy.context.view_layer.active_layer_collection = layer
     bpy.ops.export_scene.gltf(
         filepath=path,
         export_format="GLB",
-        use_selection=True,
+        use_active_collection=True,
+        use_active_collection_with_nested=False,
+        use_selection=False,
         export_apply=True,
         export_yup=True,
         export_cameras=False,
         export_lights=False,
         export_materials="EXPORT",
     )
+    layer.hide_viewport = was_hidden
     return path
