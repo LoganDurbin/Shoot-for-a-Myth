@@ -18,6 +18,7 @@ export type Outcome = "Make" | "RimOut" | "Airball"
 local SETTLE_TIME = 1.2 -- seconds of loose physics after the scripted part
 local NET_DROP_TIME = 0.25
 local NET_LENGTH = 2.2
+local MAX_APEX = 32 -- studs above the line from release to rim
 
 local BallFlight = {}
 
@@ -58,7 +59,10 @@ function BallFlight.Launch(
 	local forward = if distance > 0.01 then flat.Unit else Vector3.zAxis
 	local right = forward:Cross(Vector3.yAxis)
 	local duration = 0.75 + distance * 0.011
-	local apex = 2.5 + distance * 0.1
+	-- Capped so arcs never climb past y ≈ 42 however far later stages reach; the
+	-- longest current shot (289 studs) peaks at 31.4, under the cap. Anything
+	-- built over the shooting line needs its underside above about y 45.
+	local apex = math.min(2.5 + distance * 0.1, MAX_APEX)
 
 	task.spawn(function()
 		if outcome == "Make" then
