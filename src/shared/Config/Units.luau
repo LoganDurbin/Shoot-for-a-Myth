@@ -45,6 +45,41 @@ Units.List = {
 	{ Id = "Leviathan", Name = "Leviathan", Rarity = "Mythic" },
 	-- Secret (original myths)
 	{ Id = "Hoopwyrm", Name = "Hoopwyrm", Rarity = "Secret" },
+
+	-- Added 2026-12-15. New units always go at the end, whatever their rarity:
+	-- Rarest Pull scores (PullScore) store each unit's place in this list.
+	-- Common
+	{ Id = "Goblin", Name = "Goblin", Rarity = "Common" },
+	{ Id = "Mandrake", Name = "Mandrake", Rarity = "Common" },
+	{ Id = "Mimic", Name = "Mimic", Rarity = "Common" },
+	{ Id = "Mushling", Name = "Mushling", Rarity = "Common" }, -- original
+	-- Uncommon
+	{ Id = "Kelpie", Name = "Kelpie", Rarity = "Uncommon" },
+	{ Id = "Gargoyle", Name = "Gargoyle", Rarity = "Uncommon" },
+	{ Id = "Treant", Name = "Treant", Rarity = "Uncommon" },
+	{ Id = "Cockatrice", Name = "Cockatrice", Rarity = "Uncommon" },
+	-- Rare
+	{ Id = "Cyclops", Name = "Cyclops", Rarity = "Rare" },
+	{ Id = "Pegasus", Name = "Pegasus", Rarity = "Rare" },
+	{ Id = "Unicorn", Name = "Unicorn", Rarity = "Rare" },
+	{ Id = "CrystalGolem", Name = "Crystal Golem", Rarity = "Rare" },
+	-- Epic
+	{ Id = "Sphinx", Name = "Sphinx", Rarity = "Epic" },
+	{ Id = "Roc", Name = "Roc", Rarity = "Epic" },
+	{ Id = "Wyvern", Name = "Wyvern", Rarity = "Epic" },
+	{ Id = "Starhorn", Name = "Starhorn", Rarity = "Epic" }, -- original
+	-- Legendary
+	{ Id = "Cerberus", Name = "Cerberus", Rarity = "Legendary" },
+	{ Id = "Simurgh", Name = "Simurgh", Rarity = "Legendary" },
+	{ Id = "ElderDragon", Name = "Elder Dragon", Rarity = "Legendary" },
+	{ Id = "Skywhale", Name = "Skywhale", Rarity = "Legendary" }, -- original
+	-- Mythic
+	{ Id = "Behemoth", Name = "Behemoth", Rarity = "Mythic" },
+	{ Id = "Ziz", Name = "Ziz", Rarity = "Mythic" },
+	{ Id = "WorldTurtle", Name = "World Turtle", Rarity = "Mythic" },
+	-- Secret (original myths)
+	{ Id = "Slamander", Name = "Slamander", Rarity = "Secret" },
+	{ Id = "Dunkatrice", Name = "Dunkatrice", Rarity = "Secret" },
 } :: { UnitInfo }
 
 Units.ById = {} :: { [string]: UnitInfo }

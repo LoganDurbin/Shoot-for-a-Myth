@@ -54,7 +54,7 @@ Multiple players shoot at the same hoop. Player-to-player collision should be of
 
 - Each cash-out makes two rolls: **rarity** (shaped by spot and Roll Luck), then **mutation** (shaped by Mutation Luck).
 - Rarity tiers (draft): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret. Mutations (draft): None, Gold, Diamond, Rainbow.
-- Roster (draft, in `src/shared/Config/Units.luau`): folklore creatures such as Pixie and Gnome at Common, rising through Griffin and Minotaur, Phoenix and Kraken, to Fenrir and Jormungandr at Mythic. Secret holds original myths (first: the Hoopwyrm).
+- Roster (in `src/shared/Config/Units.luau`, 49 units): 8 each at Common to Legendary, 6 at Mythic, 3 at Secret. Folklore creatures such as Pixie, Gnome, Goblin and Mimic at Common, rising through Griffin, Unicorn and Pegasus, Wyvern and Sphinx, Phoenix, Kraken and the Elder Dragon, to Fenrir, Jormungandr, Behemoth and the World Turtle at Mythic. Original creatures fill gaps (Mushling, Starhorn, Skywhale) and the Secret tier (Hoopwyrm, Slamander, Dunkatrice). Chosen over a fusion mechanic (2026-12-15): more units need only art and config, while fusion would need a model for every result plus its own systems.
 - Odds are always shown as percentages, including any active boosts.
 - Sell unwanted units for cash *(built)*: 60 seconds of the unit's base income (rarity × mutation, *tune*), from the Beasts panel. A unit on the plot must be picked up first. Epic and rarer or mutated units ask for a second click; a button sells every unplaced plain Common at once. Fusing duplicates for a mutation chance is a later candidate.
 
@@ -169,7 +169,7 @@ Every hour a 15-minute event starts (then a 45-minute gap), the same in every se
 
 ## Retention (later milestones)
 
-- **Index:** *(built)* every unit in every mutation ever obtained (96 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).
+- **Index:** *(built)* every unit in every mutation ever obtained (196 entries), kept when units are sold; units not yet found show as silhouettes. Each complete rarity set (every unit of the rarity, any mutation) gives +5% plot income; each complete Gold, Diamond or Rainbow set gives +10% Mutation Luck; the full Index unlocks the Collector ball. Bonuses are permanent and automatic (*tune*).
 - **Rebirth:** *(built)* from the Upgrades panel, for $50M, then ×3 each time (*tune*). Resets cash, uncollected plot income, upgrades and the starting spot; keeps beasts and their placements, the Index, cosmetics, eggs and Robux items. Each rebirth permanently adds +50% plot income and +10% Roll Luck (*tune*); the first unlocks the Reborn trail. A second click confirms.
 - **Server moments:** periodic "Hot Hand" luck boost for the whole server; announcements for Full Court makes and top-rarity pulls.
 - **Leaderboards:** *(built)* hub boards for Most Cash, Longest Series (most makes in one series) and Rarest Pull (rarity first, then the unit's index, then mutation: mutation only separates pulls of the same unit), Global top 10. Friends and Global tabs in the player list once one store is registered in Creator Hub.

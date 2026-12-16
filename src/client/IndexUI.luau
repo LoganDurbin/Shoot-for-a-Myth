@@ -29,6 +29,7 @@ local COLORS = {
 }
 local PANEL_SIZE = Vector2.new(720, 500)
 local CARD_SIZE = Vector2.new(158, 78)
+local CARDS_PER_ROW = 4 -- a rarity with more units wraps onto further rows
 
 local IndexUI = {}
 
@@ -183,7 +184,8 @@ for order, rarity in Rarities.Order do
 	local section = Instance.new("Frame")
 	section.Name = rarity
 	section.LayoutOrder = order
-	section.Size = UDim2.new(1, -8, 0, 34 + CARD_SIZE.Y + 10)
+	local rows = math.ceil(#pool / CARDS_PER_ROW)
+	section.Size = UDim2.new(1, -8, 0, 34 + rows * (CARD_SIZE.Y + 8) + 2)
 	section.BackgroundColor3 = COLORS.Section
 	section.Parent = scroll
 	corner(section, 8)
@@ -209,7 +211,8 @@ for order, rarity in Rarities.Order do
 	for i, unit in pool do
 		local card = Instance.new("Frame")
 		card.Name = unit.Id
-		card.Position = UDim2.fromOffset(10 + (i - 1) * (CARD_SIZE.X + 8), 34)
+		local column, row = (i - 1) % CARDS_PER_ROW, (i - 1) // CARDS_PER_ROW
+		card.Position = UDim2.fromOffset(10 + column * (CARD_SIZE.X + 8), 34 + row * (CARD_SIZE.Y + 8))
 		card.Size = UDim2.fromOffset(CARD_SIZE.X, CARD_SIZE.Y)
 		card.BackgroundColor3 = COLORS.Card
 		card.Parent = section
