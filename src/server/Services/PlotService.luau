@@ -165,11 +165,23 @@ end
 
 -- The locker nameplate shows the slot number when empty, and the unit's
 -- name, rarity and income when filled.
+-- The nameplate labels' dark outline (a UIStroke, if the label has one) is
+-- shown only on the dark filled plate; the empty plate is light with dark text.
+local function setOutlines(plate: PlotMap.Nameplate, shown: boolean)
+	for _, text in { plate.Title, plate.Detail } do
+		local outline = text:FindFirstChildOfClass("UIStroke")
+		if outline then
+			outline.Enabled = shown
+		end
+	end
+end
+
 local function setNameplate(plot: Plot, key: string, unit: { Id: string, Mutation: string }?)
 	local plate = plot.Nameplates[key]
 	if plate == nil then
 		return
 	end
+	setOutlines(plate, unit ~= nil)
 	if unit == nil then
 		local _, slotIndex = string.match(key, "^(%d+)-(%d+)$")
 		plate.Part.Color = PLATE_EMPTY

@@ -26,17 +26,17 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Card = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Card = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
-	Action = Color3.fromRGB(50, 150, 75),
+	Muted = Color3.fromRGB(200, 212, 240),
+	Action = Color3.fromRGB(70, 205, 90),
 	Equipped = Color3.fromRGB(60, 110, 200),
-	Disabled = Color3.fromRGB(70, 74, 86),
-	Tab = Color3.fromRGB(45, 50, 66),
-	Close = Color3.fromRGB(120, 45, 45),
+	Disabled = Color3.fromRGB(110, 118, 140),
+	Tab = Color3.fromRGB(70, 120, 230),
+	Close = Color3.fromRGB(235, 64, 64),
 	Cash = Color3.fromRGB(255, 205, 60),
-	Hud = Color3.fromRGB(30, 34, 46),
+	Hud = Color3.fromRGB(46, 62, 122),
 	Highlight = Color3.fromRGB(255, 230, 120),
 }
 local PANEL_SIZE = Vector2.new(640, 460)
@@ -105,7 +105,7 @@ local function swatch(item: Cosmetics.Item, parent: Instance)
 	frame.Name = "Swatch"
 	frame.Position = UDim2.fromOffset(10, 10)
 	frame.Size = UDim2.fromOffset(40, 40)
-	frame.BackgroundColor3 = Color3.fromRGB(25, 27, 36)
+	frame.BackgroundColor3 = Color3.fromRGB(40, 54, 108)
 	frame.Parent = parent
 	corner(frame)
 	local colors: { Color3 } = {}
@@ -339,7 +339,7 @@ local loadoutButton = button({
 	Text = "Loadout",
 	Parent = gui,
 })
-HudButtons.Add(loadoutButton, 2)
+HudButtons.Add(loadoutButton, 2, "🏀", Color3.fromRGB(60, 140, 240))
 loadoutButton.Activated:Connect(function()
 	loadout.Frame.Visible = not loadout.Frame.Visible
 	renderLoadout()

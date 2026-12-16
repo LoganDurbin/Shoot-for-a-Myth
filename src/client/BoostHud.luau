@@ -60,7 +60,7 @@ for index, key in ORDER do
 	frame.Name = key
 	frame.LayoutOrder = index
 	frame.Size = UDim2.fromOffset(BADGE_SIZE.X, BADGE_SIZE.Y)
-	frame.BackgroundColor3 = Color3.fromRGB(28, 30, 40)
+	frame.BackgroundColor3 = Color3.fromRGB(40, 54, 108)
 	frame.BackgroundTransparency = 0.1
 	frame.Visible = false
 	frame.Parent = tray

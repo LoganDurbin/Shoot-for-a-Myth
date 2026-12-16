@@ -25,15 +25,15 @@ export type Handlers = {
 }
 
 local COLORS = {
-	Panel = Color3.fromRGB(20, 22, 30),
-	Row = Color3.fromRGB(38, 42, 56),
+	Panel = Color3.fromRGB(32, 44, 92),
+	Row = Color3.fromRGB(56, 78, 150),
 	Text = Color3.fromRGB(240, 240, 240),
-	Muted = Color3.fromRGB(160, 165, 180),
-	Sell = Color3.fromRGB(190, 120, 40),
-	Confirm = Color3.fromRGB(200, 60, 60),
-	Placed = Color3.fromRGB(70, 74, 86),
-	Close = Color3.fromRGB(120, 45, 45),
-	Hud = Color3.fromRGB(30, 34, 46),
+	Muted = Color3.fromRGB(200, 212, 240),
+	Sell = Color3.fromRGB(245, 150, 40),
+	Confirm = Color3.fromRGB(235, 64, 64),
+	Placed = Color3.fromRGB(110, 118, 140),
+	Close = Color3.fromRGB(235, 64, 64),
+	Hud = Color3.fromRGB(46, 62, 122),
 }
 local CONFIRM_FROM_RARITY = 4 -- index in Rarities.Order: Epic and above ask twice
 local CONFIRM_SECONDS = 3
@@ -94,7 +94,7 @@ local openButton = button({
 	Text = "Beasts",
 	Parent = gui,
 })
-HudButtons.Add(openButton, 1)
+HudButtons.Add(openButton, 1, "🐾", Color3.fromRGB(70, 200, 90))
 
 local panel = Instance.new("Frame")
 panel.Name = "Panel"
