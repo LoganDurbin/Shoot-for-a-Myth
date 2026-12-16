@@ -184,20 +184,28 @@ co = build(cb, "TreeCanopyB", "leaf", 20.0, smooth=True, normals=False)
 carve(co, 0, 1.4, 1.7)
 
 # --- Elder Oak (x = 40): face side +X ---------------------------------------------
+# Five limbs leave the trunk at about z 22 and climb into the crown (its underside is
+# about z 30-33), each forking once inside it, so no leaves float above bare stubs.
 pts = [
     (0, 0, 1.2, 3.6),
     (0.2, 0, 8, 3.3),
     (0.0, 0.2, 15, 3.0),
-    (0.3, 0.0, 22, 2.6),
-    (6.5, 4.5, 28.5, 1.2),
-    (7.0, -5.5, 28.0, 1.2),
-    (-5.5, -4.5, 29.5, 1.2),
-    (-4.5, 4.5, 31.0, 1.1),
-    (1.5, 0.5, 32.0, 1.3),
+    (0.3, 0.0, 21, 2.7),  # 3: the crown of the trunk, where the limbs part
 ]
-eds = [(0, 1), (1, 2), (2, 3), (3, 4), (3, 5), (3, 6), (3, 7), (3, 8)]
+eds = [(0, 1), (1, 2), (2, 3)]
+LIMBS = [  # (mid point, radius), (tip inside the crown, radius), (fork tip, radius)
+    (((4.5, 3.0, 27.0), 1.5), ((8.5, 6.0, 34.5), 0.8), ((11.0, 2.0, 35.5), 0.5)),
+    (((4.5, -3.5, 26.5), 1.5), ((9.0, -7.0, 34.0), 0.8), ((5.0, -9.5, 36.0), 0.5)),
+    (((-4.0, -3.0, 27.5), 1.5), ((-7.5, -6.5, 35.0), 0.8), ((-9.5, -2.0, 36.0), 0.5)),
+    (((-3.5, 3.5, 28.0), 1.4), ((-6.0, 6.5, 37.0), 0.75), ((-1.0, 8.0, 38.0), 0.5)),
+    (((0.8, 0.3, 29.0), 1.6), ((1.5, 0.5, 38.5), 0.9), ((4.0, -2.5, 40.0), 0.55)),
+]
+for (m, mr), (t, tr), (f, fr) in LIMBS:
+    i = len(pts)
+    pts += [(*m, mr), (*t, tr), (*f, fr)]
+    eds += [(3, i), (i, i + 1), (i, i + 2)]
 pts, eds = tree_skin(pts, eds, rng, 7, 7.0, 3.6)
-oak = skin_at("OakTrunk", pts, eds, "wood", 40.0, subdiv=2)
+oak = skin_at("OakTrunk", pts, eds, "wood", 40.0, subdiv=1)
 carve(oak, 0, 0.35, 0.9)
 cb = C.Builder()
 cb.add(*canopy((1.5, 0, 36), [((0, 0, 36), 9.0), ((8, 6, 38), 8.0), ((-6, -6, 35), 9.0), ((9, -7, 37), 7.0),
