@@ -1,14 +1,12 @@
 --!strict
--- Restyles a unit's art model for its mutation: Gold turns it to polished
--- gold, Diamond to clear crystal, Rainbow to bands of colour by height.
--- Every mutation adds sparkles and a soft light in its colour. Eyes and light
--- holders are left alone so faces still read.
+-- Marks a unit's art model with its mutation without changing the art: a soft
+-- haze in the mutation's colour drifting up around it, a few sparkles and a
+-- gentle light (Rainbow cycles through the hues). The model keeps its own
+-- colours, materials and textures; the locker nameplate names the mutation.
 --
--- Textured models (free or imported art with a painted SurfaceAppearance) would
--- hide the mutation colour, so a mutated copy drops the painted texture. If the
--- model has a `MutationSurfaces` folder, the part gets the SurfaceAppearance of
--- the same name from it instead: the same normal and roughness maps without the
--- colour map, so the sculpted detail stays under the gold, crystal or rainbow.
+-- Everything is added under an invisible `MutationAura` part the size of the
+-- model's bounding box, so fitting the model to its spot (Model:ScaleTo) keeps
+-- the effect in proportion and the box doesn't grow.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,81 +14,87 @@ local Mutations = require(ReplicatedStorage.Shared.Config.Mutations)
 
 local MutationLook = {}
 
-local KEEP = { Eye = true, Pupil = true, Glint = true, LightSource = true }
-local GOLD = Color3.fromRGB(255, 200, 60)
-local DIAMOND = Color3.fromRGB(190, 240, 255)
+local HAZE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARKLES = "rbxasset://textures/particles/sparkles_main.dds"
 
-local function stripTexture(part: BasePart, surfaces: Instance?)
-	local painted = part:FindFirstChildOfClass("SurfaceAppearance")
-	if painted then
-		painted:Destroy()
-		local detail = surfaces and surfaces:FindFirstChild(part.Name)
-		if detail and detail:IsA("SurfaceAppearance") then
-			detail:Clone().Parent = part
+local function tint(mutation: string, colour: Color3): ColorSequence
+	if mutation == "Rainbow" then
+		local keys = {}
+		for i = 0, 6 do
+			table.insert(keys, ColorSequenceKeypoint.new(i / 6, Color3.fromHSV(i / 6 * 0.85, 0.7, 1)))
 		end
+		return ColorSequence.new(keys)
 	end
-	if part:IsA("MeshPart") and part.TextureID ~= "" then
-		part.TextureID = ""
-	end
+	return ColorSequence.new(colour)
 end
 
-local function restyle(part: BasePart, mutation: string, height: number, bottom: number, surfaces: Instance?)
-	stripTexture(part, surfaces)
-	if mutation == "Gold" then
-		part.Color = part.Color:Lerp(GOLD, 0.8)
-		part.Material = Enum.Material.Metal
-		part.Reflectance = 0.15
-	elseif mutation == "Diamond" then
-		part.Color = part.Color:Lerp(DIAMOND, 0.75)
-		part.Material = Enum.Material.Glass
-		part.Transparency = math.max(part.Transparency, 0.1)
-		part.Reflectance = 0.25
-	elseif mutation == "Rainbow" then
-		local t = if height > 0 then (part.Position.Y - bottom) / height else 0
-		part.Color = Color3.fromHSV((t * 0.85) % 1, 0.75, 1)
-		part.Material = Enum.Material.SmoothPlastic
-	end
-end
-
--- Applies the look to `model` in place. Does nothing for "None" or an
--- unknown mutation.
+-- Adds the aura to `model` in place. Does nothing for "None" or an unknown
+-- mutation.
 function MutationLook.Apply(model: Model, mutation: string)
 	local info = (Mutations.Info :: any)[mutation]
 	if mutation == "None" or info == nil then
 		return
 	end
 	local boxCFrame, size = model:GetBoundingBox()
-	local bottom = boxCFrame.Position.Y - size.Y / 2
-	local largest: BasePart? = nil
-	local surfaces = model:FindFirstChild("MutationSurfaces")
-	for _, part in model:GetDescendants() do
-		if part:IsA("BasePart") and part.Transparency < 1 and not KEEP[part.Name] then
-			restyle(part, mutation, size.Y, bottom, surfaces)
-			if largest == nil or part.Size.Magnitude > largest.Size.Magnitude then
-				largest = part
-			end
-		end
-	end
-	if largest then
-		local emitter = Instance.new("ParticleEmitter")
-		emitter.Name = "MutationSparkles"
-		emitter.Texture = SPARKLES
-		emitter.Color = ColorSequence.new(info.Color)
-		emitter.LightEmission = 1
-		emitter.Size = NumberSequence.new(0.4, 0)
-		emitter.Lifetime = NumberRange.new(0.8, 1.4)
-		emitter.Rate = 6
-		emitter.Speed = NumberRange.new(0.5, 1.5)
-		emitter.SpreadAngle = Vector2.new(180, 180)
-		emitter.Parent = largest
-		local light = Instance.new("PointLight")
-		light.Name = "MutationLight"
-		light.Color = info.Color
-		light.Range = 8
-		light.Brightness = 1
-		light.Parent = largest
-	end
+	local height = size.Y
+	local colours = tint(mutation, info.Color)
+
+	local aura = Instance.new("Part")
+	aura.Name = "MutationAura"
+	aura.Transparency = 1
+	aura.Anchored = true
+	aura.CanCollide = false
+	aura.CanTouch = false
+	aura.CanQuery = false
+	aura.CastShadow = false
+	aura.Size = size
+	aura.CFrame = boxCFrame
+
+	-- The haze: large, faint, glowing puffs rising slowly round the body.
+	local haze = Instance.new("ParticleEmitter")
+	haze.Name = "MutationHaze"
+	haze.Texture = HAZE
+	haze.Color = colours
+	haze.LightEmission = 1
+	haze.LightInfluence = 0
+	haze.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.55),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	haze.Size = NumberSequence.new(height * 0.3, height * 0.5)
+	haze.Lifetime = NumberRange.new(1.8, 2.6)
+	haze.Rate = 9
+	haze.Speed = NumberRange.new(height * 0.05, height * 0.12)
+	haze.EmissionDirection = Enum.NormalId.Top
+	haze.Shape = Enum.ParticleEmitterShape.Box
+	haze.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	haze.Rotation = NumberRange.new(0, 360)
+	haze.RotSpeed = NumberRange.new(-20, 20)
+	haze.Parent = aura
+
+	local sparkles = Instance.new("ParticleEmitter")
+	sparkles.Name = "MutationSparkles"
+	sparkles.Texture = SPARKLES
+	sparkles.Color = colours
+	sparkles.LightEmission = 1
+	sparkles.Size = NumberSequence.new(height * 0.09, 0)
+	sparkles.Lifetime = NumberRange.new(0.8, 1.4)
+	sparkles.Rate = 8
+	sparkles.Speed = NumberRange.new(height * 0.05, height * 0.15)
+	sparkles.SpreadAngle = Vector2.new(180, 180)
+	sparkles.Shape = Enum.ParticleEmitterShape.Box
+	sparkles.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	sparkles.Parent = aura
+
+	local light = Instance.new("PointLight")
+	light.Name = "MutationLight"
+	light.Color = info.Color
+	light.Range = math.max(size.X, size.Y, size.Z) * 1.2
+	light.Brightness = 0.8
+	light.Parent = aura
+
+	aura.Parent = model
 end
 
 return MutationLook
